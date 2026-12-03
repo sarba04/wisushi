@@ -22,23 +22,23 @@ const tpl = {
 ---
 <section class="order section" id="commander" data-theme="light" aria-labelledby="order-title">
   <div class="container">
-    <div class="cta-wrap" data-reveal="mask">
+    <div class="cta-wrap" data-reveal="open">
     <div class="cta grain" data-theme="orange">
       <div class="cta__body">
-        <Logo variant="orange" alt="WITISUSHI" class="cta__logo" />
-        <p class="eyebrow">{t('order.eyebrow')}</p>
-        <h2 class="h2 cta__title" id="order-title" {...d('order.title')} set:html={lines('order.title').join('<br />')} />
-        <ol class="howto" role="list">
+        <div class="rv-child" style="--i:0"><Logo variant="orange" alt="WITISUSHI" class="cta__logo" /></div>
+        <p class="eyebrow rv-child" style="--i:1">{t('order.eyebrow')}</p>
+        <h2 class="h2 cta__title rv-child" style="--i:2" id="order-title" {...d('order.title')} set:html={lines('order.title').join('<br />')} />
+        <ol class="howto rv-child" style="--i:3" role="list">
           {steps.map((s, i) => (
             <li class="howto__step"><span class="howto__n tabular" aria-hidden="true">{i + 1}</span><span><span class="sr-only">Étape {i + 1} : </span>{clean(s.title)}</span></li>
           ))}
         </ol>
-        <p class="cta__text" {...d('order.ctaText')}>{t('order.ctaText')}</p>
+        <p class="cta__text rv-child" style="--i:4" {...d('order.ctaText')}>{t('order.ctaText')}</p>
         <div data-cart-fallback><WhatsAppButton placement="steps" variant="dark" size="lg" /></div>
       </div>
 
       {hasWhatsApp && (
-        <div class="ticket" data-ticket hidden data-products={JSON.stringify(items)} data-tpl={JSON.stringify(tpl)} data-phone={site.whatsappNumber}>
+        <div class="ticket rv-ticket" data-ticket hidden data-products={JSON.stringify(items)} data-tpl={JSON.stringify(tpl)} data-phone={site.whatsappNumber}>
           <div class="ticket__head">
             <img src="/assets/brand/03_monogramme_WT.svg" alt="" width="56" height="40" class="ticket__mono" />
             <p class="eyebrow">{t('order.ticketTitle')}</p>

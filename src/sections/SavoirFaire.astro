@@ -12,7 +12,7 @@ import { productSrc, productSrcset } from '../lib/image';
 const markers = list<{ value: string; label: string }[]>('craft.markers');
 const visuals = list<{ src: string; caption: string; alt: string }[]>('craft.visuals');
 ---
-<section class="craft section grain" id="savoir-faire" data-theme="dark" aria-labelledby="craft-title">
+<section class="craft section grain" data-reveal="section" id="savoir-faire" data-theme="dark" aria-labelledby="craft-title">
   <div class="container grid craft__grid">
     <div class="craft__intro">
       <SectionTitle ns="craft" id="craft-title" ghost={false} />
@@ -20,8 +20,8 @@ const visuals = list<{ src: string; caption: string; alt: string }[]>('craft.vis
     </div>
     <div class="craft__visuals" data-craft-visuals>
       {visuals.map((v, i) => (
-        <figure class="craft__v" data-reveal="mask" style={`--i:${i}`}>
-          <div class="craft__frame">
+        <figure class="craft__v" data-reveal="img" style={`--i:${i}`}>
+          <div class="craft__frame rv-frame">
             <picture>
               <source type="image/webp" srcset={productSrcset(v.src)} sizes="(min-width: 1024px) 26vw, 50vw" />
               <img src={productSrc(v.src, 800)} alt={v.alt} width="800" height="1000" loading="lazy" decoding="async" />
@@ -36,7 +36,7 @@ const visuals = list<{ src: string; caption: string; alt: string }[]>('craft.vis
       {markers.map((m, i) => (
         <li class="marker" data-reveal style={`--i:${i}`}>
           <span class="marker__rule rule-draw" data-reveal-rule aria-hidden="true" style={`transition-delay:${0.15 + i * 0.2}s`}></span>
-          <p class="marker__value">{m.value}</p>
+          <p class="marker__value" data-reveal="rise" style={`--i:${i}`}><span class="rise">{m.value}</span></p>
           <p class="muted">{m.label}</p>
         </li>
       ))}
@@ -64,7 +64,7 @@ const visuals = list<{ src: string; caption: string; alt: string }[]>('craft.vis
   .marker__value { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.95; color: var(--ivoire-100); letter-spacing: -0.02em; }
   @media (min-width: 768px) { .craft__markers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); } }
   @media (min-width: 1024px) {
-    .craft__intro { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--space-8)); align-self: start; }
+    .craft__intro { grid-column: 1 / span 5; align-self: center; }
     .craft__visuals { grid-column: 7 / -1; }
     .craft__v:nth-of-type(2) { margin-top: var(--space-10); }
     .craft__markers { margin-top: var(--space-6); }

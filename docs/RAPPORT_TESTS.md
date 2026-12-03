@@ -47,13 +47,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 - Un badge de quantité s'affiche sur la carte.
 - Quand le bon est vidé, le message général revient.
 - Sans JavaScript, le ticket reste masqué et le bouton WhatsApp général s'affiche.
-- Lighthouse de l'accueil avec le récit au scroll : performance 94, accessibilité 100, bonnes pratiques 100, CLS 0. Le LCP simulé (2,9 s) inclut l'image du récit (62 Ko), située juste sous le Hero et chargée tôt par le navigateur : à mesurer sur un vrai téléphone en 4G.
-
-## Récit au scroll « Du manioc au rouleau »
-
-- Desktop 1440 px et mobile 390 px : les 4 chapitres s'enchaînent ; la fenêtre s'ouvre du gros plan au plein cadre et l'index du chapitre actif suit.
-- Aimantation douce sur chaque chapitre, sans blocage du scroll.
-- Mouvement réduit ou sans JavaScript : chapitres empilés, photo en plein cadre, aucun épinglage.
+- Lighthouse de l'accueil : voir la mesure à jour ci-dessous.
 
 ## Fonction `submit-review` (services Supabase et Turnstile simulés) : 14 cas, tous réussis
 

@@ -44,34 +44,6 @@
     "videoLabel": "Vidéo de présentation d'une création WITISUSHI",
     "priceFrom": "À partir de"
   },
-  "story": {
-    "eyebrow": "Du manioc au rouleau",
-    "chapters": [
-      {
-        "kicker": "La terre",
-        "title": "[À VALIDER] Tout commence\n*en Côte d'Ivoire.*",
-        "text": "[À VALIDER] Le manioc et les produits vivriers : un répertoire de marchés et de tables, transmis de génération en génération."
-      },
-      {
-        "kicker": "La matière",
-        "title": "[À VALIDER] Le manioc entre\n*dans le rouleau.*",
-        "text": "[À VALIDER] Il ne décore pas : il construit la pièce, sa texture, son caractère."
-      },
-      {
-        "kicker": "Le geste",
-        "title": "[À VALIDER] La précision\n*du geste japonais.*",
-        "text": "[À VALIDER] Couper, rouler, dresser. Rien n'est laissé au hasard."
-      },
-      {
-        "kicker": "La création",
-        "title": "[À VALIDER] De la terre ivoirienne\n*à l'art du rouleau.*",
-        "text": "[À VALIDER] Quatre créations signatures, à commander en un message."
-      }
-    ],
-    "cta": "Découvrir la carte",
-    "bigword": "manioc · vivriers · précision · création",
-    "imageAlt": "Pièces de sushi WITISUSHI : de la coupe en gros plan jusqu'au dressage complet sur ardoise"
-  },
   "concept": {
     "number": "01",
     "eyebrow": "Le concept",

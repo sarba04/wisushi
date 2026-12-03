@@ -18,8 +18,6 @@ export function initMotion() {
   gsap.defaults({ ease: ease.out, duration: dur.reveal });
   const lenis = initLenis();
   heroParallax();
-  storyScrub();
-  ticketPrint();
   marqueeVelocity();
   craft();
   steps();
@@ -50,82 +48,6 @@ function heroParallax() {
   const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
   gsap.to(media, { yPercent: 10, scale: 1.06, ease: 'none', scrollTrigger: st });
   if (content) gsap.to(content, { yPercent: -12, opacity: 0.2, ease: 'none', scrollTrigger: { ...st, end: 'bottom 20%' } });
-}
-
-/* — Récit « Du manioc au rouleau » : scène épinglée, pilotée par le scroll (scrub).
- *   Une fenêtre (clip-path) s'ouvre sur le gros plan de la coupe, s'élargit, puis libère le dressage en plein cadre ;
- *   l'image dézoome (2 → 1), un mot géant glisse en fond, 4 chapitres se relaient ligne par ligne.
- *   Aimantation douce sur chaque chapitre (snap) : le lecteur n'est jamais bloqué entre deux états. — */
-function storyScrub() {
-  const section = $('[data-story]');
-  const stage = $('[data-story-stage]');
-  const mask = $('[data-story-mask]');
-  const img = $('[data-story-img]');
-  if (!section || !stage || !mask || !img) return;
-  const chapters = $$('[data-story-ch]', section);
-  const dots = $$('[data-story-dot]', section);
-  const word = $('[data-story-word]', section);
-  const shade = $('[data-story-shade]', section);
-  const n = chapters.length;
-
-  // Fenêtres successives (haut, droite, bas, gauche, arrondi), animées via des variables CSS :
-  // le navigateur abrège les inset() symétriques, ce qui fausserait une interpolation de chaîne.
-  type Win = [number, number, number, number, number];
-  const windows: Record<'desktop' | 'mobile', Win[]> = {
-    desktop: [[30, 14, 30, 56, 999], [18, 10, 18, 48, 999], [9, 6, 9, 42, 24], [0, 0, 0, 0, 0]],
-    mobile: [[14, 26, 52, 26, 999], [9, 12, 46, 12, 999], [6, 6, 40, 6, 20], [0, 0, 0, 0, 0]],
-  };
-  const vars = ([t, r, b, l, rad]: Win) => ({ '--wt': `${t}%`, '--wr': `${r}%`, '--wb': `${b}%`, '--wl': `${l}%`, '--wrad': `${rad}px` });
-  const zoom = [2, 1.55, 1.22, 1];
-
-  gsap.matchMedia().add({ desktop: '(min-width: 1024px)', mobile: '(max-width: 1023px)' }, (ctx) => {
-    const shapes = ctx.conditions!.desktop ? windows.desktop : windows.mobile;
-    gsap.set(mask, vars(shapes[0]));
-    gsap.set(img, { scale: zoom[0], transformOrigin: '20% 46%' });
-    gsap.set(chapters, { autoAlpha: 0 });
-    gsap.set(chapters[0], { autoAlpha: 1 });
-    if (shade) gsap.set(shade, { opacity: 0 });
-
-    const setActive = (i: number) => dots.forEach((d, k) => d.toggleAttribute('data-active', k === i));
-    setActive(0);
-
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: section, start: 'top top', end: () => `+=${innerHeight * (n - 1) * 1.1}`,
-        pin: stage, scrub: 0.9, anticipatePin: 1, invalidateOnRefresh: true,
-        snap: { snapTo: 'labels', duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
-        onUpdate: (self) => setActive(Math.min(n - 1, Math.round(self.progress * (n - 1)))),
-      },
-    });
-    tl.addLabel('c0', 0);
-    if (word) tl.fromTo(word, { xPercent: 4 }, { xPercent: -46, duration: n - 1 }, 0);
-
-    for (let i = 1; i < n; i++) {
-      const at = i - 1;
-      const prev = chapters[i - 1], next = chapters[i];
-      tl.fromTo(mask, vars(shapes[i - 1]), { ...vars(shapes[i]), duration: 1, ease: 'power1.inOut', immediateRender: false }, at)
-        .fromTo(img, { scale: zoom[i - 1] }, { scale: zoom[i], duration: 1, ease: 'power1.inOut', immediateRender: false }, at)
-        .to(prev.querySelectorAll('.line > span'), { yPercent: -110, duration: 0.35, stagger: 0.04, ease: 'power2.in' }, at)
-        .to(prev, { autoAlpha: 0, duration: 0.3 }, at + 0.15)
-        .fromTo(next, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, at + 0.45)
-        .fromTo(next.querySelectorAll('.line > span'), { yPercent: 110 }, { yPercent: 0, duration: 0.45, stagger: 0.06, ease: 'power3.out', immediateRender: false }, at + 0.45)
-        .fromTo(next.querySelectorAll('.story__kicker, .story__text, .story__cta'), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power2.out', immediateRender: false }, at + 0.55)
-        .addLabel(`c${i}`, at + 1);
-      if (i === n - 1 && shade) tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.6, immediateRender: false }, at + 0.4);
-    }
-    return () => { tl.scrollTrigger?.kill(); tl.kill(); };
-  });
-}
-
-/* — Bon de commande : le ticket « s'imprime » (sort de la fente) au fil du scroll — */
-function ticketPrint() {
-  const ticket = $('[data-ticket]');
-  if (!ticket) return;
-  gsap.fromTo(ticket, { clipPath: 'inset(0% 0% 100% 0%)', yPercent: -6 }, {
-    clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, ease: 'none',
-    scrollTrigger: { trigger: ticket, start: 'top 88%', end: 'top 38%', scrub: 0.6 },
-  });
 }
 
 /* — Marquee : vitesse modulée par la vélocité du scroll (et sens inversé en remontant) — */
