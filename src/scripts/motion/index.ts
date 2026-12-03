@@ -38,7 +38,9 @@ export function initMotion() {
 
 /* — Lenis : smooth scroll soyeux sur la molette, jamais sur le toucher (syncTouch: false) — */
 function initLenis() {
-  const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, syncTouch: false });
+  // prevent : Lenis ignore les zones qui défilent seules (tiroir d'avis, menu) — sinon il bloque la molette et le toucher.
+  const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, syncTouch: false,
+    prevent: (node) => !!(node as Element).closest?.('dialog, [role="dialog"], [data-lenis-prevent]') });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

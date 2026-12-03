@@ -56,6 +56,25 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.close();
 }
 
+// 1 ter. Tiroir d'avis sur ordinateur : la molette fait défiler le formulaire (le smooth scroll ne la bloque pas)
+{
+  const p = await b.newPage({ viewport: { width: 1440, height: 800 } });
+  await p.addInitScript(() => sessionStorage.setItem('wt-intro', '1'));
+  await p.goto(base + '/');
+  await p.waitForFunction(() => document.documentElement.classList.contains('motion-ready'), null, { timeout: 15000 });
+  await p.evaluate(() => document.querySelector('[data-open-drawer]').scrollIntoView());
+  await p.waitForTimeout(500);
+  await p.click('[data-open-drawer]');
+  await p.waitForTimeout(600);
+  const box = await p.locator('.drawer__body').boundingBox();
+  await p.mouse.move(box.x + 100, box.y + 200);
+  for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 300); await p.waitForTimeout(80); }
+  await p.waitForTimeout(500);
+  const visible = await p.locator('.drawer button[type=submit]').evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight);
+  ok(visible, 'Tiroir d’avis : la molette descend jusqu’au bouton « Envoyer »');
+  await p.close();
+}
+
 // 2. Formulaire d'avis (drawer) : validation, photo sans EXIF, envoi
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });

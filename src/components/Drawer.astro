@@ -7,7 +7,7 @@ import Icon from './Icon.astro';
 interface Props { id: string; title: string; closeLabel: string }
 const { id, title, closeLabel } = Astro.props;
 ---
-<dialog class="drawer" id={id} aria-labelledby={`${id}-title`} data-drawer>
+<dialog class="drawer" id={id} aria-labelledby={`${id}-title`} data-drawer data-lenis-prevent>
   <div class="drawer__panel" data-theme="light">
     <header class="drawer__head">
       <h2 class="h3" id={`${id}-title`}>{title}</h2>
@@ -28,6 +28,7 @@ const { id, title, closeLabel } = Astro.props;
     padding: var(--space-5) var(--space-6); border-bottom: var(--hairline) solid var(--sable-300); }
   .drawer__close { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; }
   .drawer__close:hover { background: var(--ivoire-200); }
-  .drawer__body { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-6); }
+  .drawer__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: var(--space-6) var(--space-6) calc(var(--space-8) + env(safe-area-inset-bottom)); }
   @starting-style { .drawer[open]::backdrop { opacity: 0; } }
 </style>
