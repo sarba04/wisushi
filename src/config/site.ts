@@ -32,8 +32,9 @@ export const site = {
   themeColor: '#3A1F0F',
   backgroundColor: '#F7E9D8',
   supabase: {
-    url: env.PUBLIC_SUPABASE_URL || '',
-    anonKey: env.PUBLIC_SUPABASE_ANON_KEY || '',
+    /** Projet Supabase WITISUSHI. La clé « anon » est publique par conception : la base est protégée par RLS. */
+    url: env.PUBLIC_SUPABASE_URL || 'https://qzyqwhrdqgrphjaonqjn.supabase.co',
+    anonKey: env.PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF6eXF3aHJkcWdycGhqYW9ucWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTg4OTUsImV4cCI6MjExMTg5NDg5NX0.IiqFlDRwtUmnBKqD6BVJ6rDUPmonRsFYoZEQcS2i9m8',
     photoBucket: 'review-photos',
   },
   turnstileSiteKey: env.PUBLIC_TURNSTILE_SITE_KEY || '',

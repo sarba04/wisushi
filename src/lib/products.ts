@@ -1,3 +1,4 @@
+import { site } from '../config/site';
 /**
  * Source unique de la carte, lue AU BUILD.
  * - Supabase configuré (PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_ANON_KEY) : table public.products,
@@ -33,8 +34,8 @@ export const getProducts = () => (cache ??= load());
 export const getAvailableProducts = async () => (await getProducts()).filter((p) => p.available);
 
 async function load(): Promise<Product[]> {
-  const url = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
-  const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY as string | undefined;
+  const url = site.supabase.url;
+  const key = site.supabase.anonKey;
   const sorted = (list: Product[]) => [...list].sort((a, b) => a.order - b.order);
   if (!url || !key) return sorted(local as Product[]);
   const res = await fetch(`${url.replace(/\/$/, '')}/rest/v1/products?select=*&order=sort_order.asc`, {
