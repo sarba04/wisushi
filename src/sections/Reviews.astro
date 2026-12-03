@@ -39,7 +39,7 @@ const examples = [
   data-i18n={JSON.stringify({ count: t('reviews.count'), countOne: t('reviews.countOne'), ordered: t('reviews.ordered'), photoOf: t('reviews.photoOf'), error: t('reviews.error') })}>
   <div class="container rv__inner">
     <div class="rv__head">
-      <SectionTitle ns="reviews" id="rv-title" />
+      <SectionTitle ns="reviews" id="rv-title" ghost />
       <div class="rv__summary" data-summary hidden={!approved.length}>
         <p class="rv__avg tabular"><span class="sr-only">{t('reviews.average')} : </span><span data-avg>{avg.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><small>/5</small></p>
         <div data-avg-stars><StarRating value={avg} size={20} /></div>

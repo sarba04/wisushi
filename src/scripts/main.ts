@@ -83,7 +83,7 @@ function initIntro() {
 
 /* — Révélations à l'entrée dans le viewport (une fois) — */
 function initReveals() {
-  const els = $$('[data-reveal], [data-reveal-rule], .pc, [data-stars]');
+  const els = $$('[data-reveal], [data-reveal-rule], .pc, .pillar, [data-stars]');
   if (!('IntersectionObserver' in window)) return els.forEach((el) => (el.dataset.in = 'true'));
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = 'true'; io.unobserve(e.target); }

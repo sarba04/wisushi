@@ -8,7 +8,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 
 | Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| `/` (staging) | 96 | 100 | 100 | 69* | 2,5 s** | 0 | 70 ms |
+| `/` (staging) | 96 | 100 | 100 | 69* | 2,4 s** | 0 | 90 ms |
 | `/avis` (staging) | 100 | 100 | 100 | 69* | 1,5 s | 0 | 0 ms |
 | `/` (production) | — | — | — | **100** | — | — | — |
 
@@ -89,3 +89,9 @@ Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet S
 - Manifeste : les mots s'encrent au fil du scroll (opacité seule). Capture `manifeste-encre-1440.png`.
 - Ancres du menu testées depuis des sections collées : arrivée juste sous le header (16 px), Accueil → haut de page.
 - Mouvement réduit et sans JS : aucun empilement, aucune parallaxe (tests e2e).
+
+## Concept (vérifié à 390 et 1440 px)
+
+- Chiffre « 01 » géant en filigrane (parallaxe), manifeste en très grand corps qui s'encre au scroll, geste de pinceau dessiné dans la marge.
+- Les 4 piliers en cartes empilées (sticky, CSS pur, lisible sans JS) ; la carte posée recule et s'assombrit à l'arrivée de la suivante. Captures `concept-*.png`.
+- Monogramme en filigrane : fichiers officiels uniquement (03_monogramme_WT.svg, app_WITISUSHI.svg sur la carte brune), jamais recoloré.

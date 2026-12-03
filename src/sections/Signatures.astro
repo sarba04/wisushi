@@ -16,7 +16,7 @@ const items = (products as Product[]).filter((p) => p.available).sort((a, b) => 
 <section class="sig section grain" id="carte" data-theme="light" aria-labelledby="sig-title" data-signatures>
   <div class="container sig__inner">
     <div class="sig__head">
-      <SectionTitle ns="signatures" id="sig-title" />
+      <SectionTitle ns="signatures" id="sig-title" ghost />
       <div class="sig__aside">
         <p class="body muted" {...d('signatures.intro')}>{t('signatures.intro')}</p>
         <p class="eyebrow sig__hint" data-cart-hint hidden>{t('signatures.scrollHint')}</p>

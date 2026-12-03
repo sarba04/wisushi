@@ -21,6 +21,9 @@ export function initMotion() {
   stack();
   heroParallax();
   conceptWords();
+  deck();
+  brushes();
+  ghosts();
   marqueeVelocity();
   craft();
   framesParallax();
@@ -102,6 +105,46 @@ function heroParallax() {
   if (content) gsap.to(content, { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: () => `+=${hero.offsetHeight * 0.7}` } });
 }
 
+/* — Concept : cartes empilées. La carte posée recule et s'assombrit quand la suivante arrive.
+     Positions calculées depuis le conteneur (non collé) : une carte collée mentirait sur sa position. — */
+function deck() {
+  $$('[data-deck]').forEach((deckEl) => {
+    const cards = $$('[data-pillar]', deckEl);
+    const gap = () => parseFloat(getComputedStyle(deckEl).rowGap) || 0;
+    const deckTop = () => deckEl.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(deckEl).paddingTop || '0');
+    const natural = (k: number) => cards.slice(0, k).reduce((s, c) => s + c.offsetHeight + gap(), 0);
+    const stickTop = (c: HTMLElement) => parseFloat(getComputedStyle(c).top) || 0;
+    cards.forEach((card, i) => {
+      const next = cards[i + 1];
+      if (!next) return;
+      const dim = $('[data-pillar-dim]', card);
+      const st = { start: () => deckTop() + natural(i + 1) - innerHeight, end: () => deckTop() + natural(i + 1) - stickTop(next), scrub: true };
+      gsap.timeline({ scrollTrigger: st })
+        .fromTo(card, { scale: 1 }, { scale: 0.92, ease: 'none' }, 0)
+        .fromTo(dim, { opacity: 0 }, { opacity: 0.45, ease: 'none' }, 0);
+      // Le grand numéro de la carte suivante glisse pendant qu'elle monte.
+      const num = $('[data-pillar-num]', next);
+      if (num) gsap.fromTo(num, { yPercent: 18 }, { yPercent: 0, ease: 'none', scrollTrigger: st });
+    });
+  });
+}
+
+/* — Geste de pinceau : la courbe se dessine au scroll (stroke-dashoffset) — */
+function brushes() {
+  $$('[data-brush] path').forEach((path) => {
+    gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
+      scrollTrigger: { trigger: path.closest('svg')!, start: 'top 80%', end: 'bottom 50%', scrub: 0.6 } });
+  });
+}
+
+/* — Chiffres géants en filigrane : dérive lente, à contre-courant du texte — */
+function ghosts() {
+  $$('[data-ghost]').forEach((el) => {
+    gsap.fromTo(el, { yPercent: 25 }, { yPercent: -25, ease: 'none',
+      scrollTrigger: { trigger: el.parentElement!, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+}
+
 /* — Concept : les mots du manifeste s'encrent un à un au fil du scroll (opacité uniquement) — */
 function conceptWords() {
   $$('[data-words]').forEach((p) => {
@@ -161,6 +204,10 @@ function steps() {
     gsap.fromTo(line, { '--p': 0 }, { '--p': 1, ease: 'none',
       scrollTrigger: { trigger: list, start: 'top 72%', end: 'bottom 55%', scrub: 0.5 } });
   }
+  // Bloc orange : il grandit jusqu'à sa taille pendant qu'il entre (scrub, transform seul).
+  const wrap = $('.cta-wrap');
+  if (wrap) gsap.fromTo(wrap, { scale: 0.86 }, { scale: 1, ease: 'none',
+    scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'top 35%', scrub: true } });
   $$('[data-count]').forEach((el) => {
     const n = Number(el.dataset.count);
     const o = { v: 0 };
