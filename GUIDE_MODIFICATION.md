@@ -92,7 +92,7 @@ Fichier : `src/content/fr.json`. Tous les textes du site y sont rangés par sect
 - Un texte qui commence par `[À VALIDER] ` est provisoire. **Pour le valider, supprimez simplement ce préfixe.**
 - `*mot*` affiche « mot » en italique.
 - `\n` force un retour à la ligne, dans les grands titres uniquement.
-- Pour voir tous les textes encore provisoires, ouvrez le site avec `?draft=1` à la fin de l'adresse : ils apparaissent surlignés en jaune.
+- Pour voir tous les textes encore provisoires : lancez le site en local (`npm run dev`) et ajoutez `?draft=1` à la fin de l'adresse ; ils apparaissent surlignés en jaune. Sur le site en ligne, ce mode est désactivé.
 
 ## « Ma commande » (le panier)
 

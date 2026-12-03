@@ -1,72 +1,115 @@
 ---
 /**
  * S4 — 03 · Le savoir-faire. Section brune et ANONYME : aucun nom, aucune photo, aucune silhouette du chef.
- * Deux vraies photos produit (matière, dressage) en cadrages serrés, révélées derrière des masques décalés,
- * sceau qui tourne au scroll, puis les 3 repères autorisés en très grand.
+ * La dimension humaine passe par la main et le geste, jamais par un visage :
+ * 1) le propos (titre + texte) face à un gros plan sur la matière (vraie photo, cadrage serré distinct de la carte),
+ *    avec le sceau qui tourne au scroll ;
+ * 2) les trois gestes : la matière, le geste, le dressage (filet orange tracé l'un après l'autre) ;
+ * 3) la signature du chef : les trois repères autorisés (diplômé, plus de trois ans, fondateur), présentés comme une fiche.
  * Photos de gestes / ingrédients sans visage : à ajouter dans craft.visuals (fr.json) dès réception.
  */
 import SectionTitle from '../components/SectionTitle.astro';
 import Logo from '../components/Logo.astro';
-import { t, d, list } from '../content/i18n';
+import { t, d, list, clean, isDraftText } from '../content/i18n';
 import { productSrc, productSrcset } from '../lib/image';
 const markers = list<{ value: string; label: string }[]>('craft.markers');
-const visuals = list<{ src: string; caption: string; alt: string }[]>('craft.visuals');
+const gestures = list<{ title: string; text: string }[]>('craft.gestures');
+const visual = list<{ src: string; caption: string; alt: string; focal?: string }[]>('craft.visuals')[0];
+const roman = ['I', 'II', 'III'];
 ---
 <section class="craft section grain" id="savoir-faire" data-theme="dark" aria-labelledby="craft-title">
-  <div class="container grid craft__grid">
-    <div class="craft__intro">
-      <SectionTitle ns="craft" id="craft-title" ghost />
-      <p class="body craft__text muted" data-reveal {...d('craft.text')}>{t('craft.text')}</p>
-    </div>
-    <div class="craft__visuals" data-craft-visuals>
-      {visuals.map((v, i) => (
-        <figure class="craft__v" data-reveal="img" style={`--i:${i}`}>
+  <div class="container craft__inner">
+    <div class="craft__top">
+      <div class="craft__intro">
+        <SectionTitle ns="craft" id="craft-title" ghost />
+        <p class="body craft__text" data-reveal {...d('craft.text')}>{t('craft.text')}</p>
+      </div>
+      {visual && (
+        <figure class="craft__v" data-reveal="img">
           <div class="craft__frame rv-frame">
             <picture>
-              <source type="image/webp" srcset={productSrcset(v.src)} sizes="(min-width: 1024px) 26vw, 50vw" />
-              <img src={productSrc(v.src, 800)} alt={v.alt} width="800" height="1000" loading="lazy" decoding="async" />
+              <source type="image/webp" srcset={productSrcset(visual.src)} sizes="(min-width: 1024px) 40vw, 100vw" />
+              <img src={productSrc(visual.src, 800)} alt={visual.alt} width="800" height="1000" loading="lazy" decoding="async"
+                style={`object-position:${visual.focal ?? '50% 50%'}`} />
             </picture>
           </div>
-          <figcaption class="eyebrow craft__cap"><span aria-hidden="true"></span>{v.caption}</figcaption>
+          <figcaption class="eyebrow craft__cap"><span aria-hidden="true"></span>{visual.caption}</figcaption>
+          <div class="craft__seal" data-seal aria-hidden="true"><Logo variant="seal" alt="" /></div>
         </figure>
-      ))}
-      <div class="craft__seal" data-seal aria-hidden="true"><Logo variant="seal" alt="" /></div>
+      )}
     </div>
-    <ul class="craft__markers" role="list">
-      {markers.map((m, i) => (
-        <li class="marker" data-reveal style={`--i:${i}`}>
-          <span class="marker__rule rule-draw" data-reveal-rule aria-hidden="true" style={`transition-delay:${0.15 + i * 0.2}s`}></span>
-          <p class="marker__value" data-reveal="rise" style={`--i:${i}`}><span class="rise">{m.value}</span></p>
-          <p class="muted">{m.label}</p>
-        </li>
-      ))}
-    </ul>
+
+    <div class="craft__gestures">
+      <p class="eyebrow craft__label">{t('craft.gesturesLabel')}</p>
+      <ol class="gestures" role="list">
+        {gestures.map((g, i) => (
+          <li class="gesture" data-reveal style={`--i:${i}`}>
+            <span class="gesture__rule rule-draw" data-reveal-rule aria-hidden="true" style={`transition-delay:${0.1 + i * 0.18}s`}></span>
+            <span class="gesture__num" aria-hidden="true">{roman[i] ?? i + 1}</span>
+            <h3 class="gesture__title">{clean(g.title)}</h3>
+            <p class="gesture__text" {...(isDraftText(g.text) ? { 'data-draft': '' } : {})}>{clean(g.text)}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="craft__sign" data-reveal>
+      <p class="eyebrow craft__label">{t('craft.markersLabel')}</p>
+      <ul class="marks" role="list">
+        {markers.map((m) => (
+          <li class="mark">
+            <p class="mark__value">{m.value}</p>
+            <p class="mark__label">{m.label}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 <style>
   .craft { overflow: clip; }
-  .craft__grid { row-gap: var(--space-9); }
-  .craft__intro { grid-column: 1 / -1; display: grid; gap: var(--space-7); align-content: start; }
-  .craft__visuals { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: start; }
-  .craft__v { margin: 0; display: grid; gap: var(--space-3); }
-  .craft__v:nth-of-type(2) { margin-top: var(--space-9); }
-  .craft__frame { overflow: hidden; aspect-ratio: 3 / 4; background: var(--brun-950); }
+  .craft__inner { display: grid; gap: clamp(var(--space-9), 11vw, var(--space-11)); }
+  .craft__label { color: var(--sable-300); display: flex; align-items: center; gap: var(--space-3); }
+  .craft__label::before { content: ''; width: 28px; height: var(--rule-weight); background: var(--orange-500); }
+
+  /* — 1. Propos + gros plan — */
+  .craft__top { display: grid; gap: var(--space-8); }
+  .craft__intro { display: grid; gap: var(--space-7); align-content: center; }
+  .craft__text { max-width: 44ch; color: var(--sable-300); }
+  .craft__v { position: relative; margin: 0; display: grid; gap: var(--space-3); }
+  .craft__frame { overflow: hidden; aspect-ratio: 4 / 5; background: var(--brun-950); border-radius: var(--radius-card); }
   .craft__frame picture { display: block; height: 100%; }
-  .craft__frame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.05) sepia(0.06); }
-  .craft__v:nth-of-type(1) img { object-position: 30% 40%; }
-  .craft__v:nth-of-type(2) img { object-position: 45% 35%; }
+  .craft__frame img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.35); transform-origin: 38% 62%;
+    filter: saturate(1.05) sepia(0.06); }
   .craft__cap { display: flex; align-items: center; gap: var(--space-3); color: var(--sable-300); }
   .craft__cap span { width: 18px; height: var(--hairline); background: var(--orange-500); }
-  .craft__seal { position: absolute; left: 50%; top: 42%; translate: -50% -50%; width: clamp(96px, 14vw, 180px); z-index: 2; }
-  .craft__markers { grid-column: 1 / -1; display: grid; gap: var(--space-7); }
-  .marker { display: grid; gap: var(--space-3); }
-  .marker__rule { height: var(--rule-weight); width: 100%; background: var(--orange-500); }
-  .marker__value { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.95; color: var(--ivoire-100); letter-spacing: -0.02em; }
-  @media (min-width: 768px) { .craft__markers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); } }
+  .craft__seal { position: absolute; left: calc(-1 * clamp(24px, 4vw, 64px)); bottom: clamp(48px, 8vw, 96px); width: clamp(96px, 12vw, 160px); z-index: 2; }
+  @media (max-width: 767px) { .craft__seal { left: auto; right: var(--space-4); bottom: auto; top: calc(-1 * var(--space-7)); } }
   @media (min-width: 1024px) {
-    .craft__intro { grid-column: 1 / span 5; align-self: center; }
-    .craft__visuals { grid-column: 7 / -1; }
-    .craft__v:nth-of-type(2) { margin-top: var(--space-10); }
-    .craft__markers { margin-top: var(--space-6); }
+    .craft__top { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
+    .craft__intro { grid-column: 1 / span 6; }
+    .craft__v { grid-column: 8 / -1; }
+  }
+
+  /* — 2. Les trois gestes — */
+  .craft__gestures { display: grid; gap: var(--space-7); }
+  .gestures { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+  .gesture { display: grid; gap: var(--space-3); align-content: start; }
+  .gesture__rule { height: var(--rule-weight); width: 100%; background: var(--orange-500); margin-bottom: var(--space-3); }
+  .gesture__num { font-family: var(--font-display); font-style: italic; font-size: 1.5rem; line-height: 1; color: var(--orange-500); }
+  .gesture__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.05; color: var(--ivoire-100); }
+  .gesture__text { max-width: 34ch; color: var(--sable-300); }
+  @media (min-width: 768px) { .gestures { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); } }
+
+  /* — 3. La signature du chef : une fiche sobre — */
+  .craft__sign { display: grid; gap: var(--space-6); }
+  .marks { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--brun-700); }
+  .mark { display: grid; gap: var(--space-2); padding-block: var(--space-6); border-bottom: var(--hairline) solid var(--brun-700); }
+  .mark__value { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.6rem, 4.6vw, 4.25rem); line-height: 1; letter-spacing: -0.02em; color: var(--ivoire-100); }
+  .mark__label { color: var(--sable-300); max-width: 30ch; }
+  @media (min-width: 768px) {
+    .marks { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: var(--hairline) solid var(--brun-700); }
+    .mark { border-bottom: 0; padding-inline: var(--space-6); border-left: var(--hairline) solid var(--brun-700); }
+    .mark:first-child { border-left: 0; padding-left: 0; }
   }
 </style>

@@ -44,13 +44,14 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
 </section>
 <style>
   .cta-wrap { }
-  .cta { position: relative; display: grid; gap: var(--space-8); padding: var(--space-8) var(--space-5) var(--space-5);
+  .cta { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) var(--space-5) var(--space-5);
     background: var(--bg); color: var(--fg); border-radius: var(--radius-card); overflow: hidden; }
   :global(.cta__logo) { height: clamp(72px, 9vw, 120px); justify-self: start; margin-bottom: var(--space-3); }
-  .cta__body { display: grid; gap: var(--space-5); justify-items: start; align-content: center; }
+  .cta__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); justify-items: start; align-content: center; min-width: 0; }
   .cta__title { max-width: 12ch; }
   .cta__text { max-width: 36ch; font-size: var(--fs-body); }
-  .cta__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); width: 100%; }
+  .cta__actions > :global(*) { justify-content: center; }
   .cta__actions [hidden] { display: none; }
   /* Une commande en cours devient l'action principale ; la commande directe passe en secondaire (contour brun). */
   .cta__actions:has([data-cart-when-full]:not([hidden])) :global(.wa-btn) { --btn-bg: transparent; --btn-fg: var(--brun-900); --btn-bd: var(--brun-900); --btn-bg-hover: transparent; }

@@ -64,14 +64,14 @@ const jsonLd = {
   <meta name="twitter:image" content={og} />
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   {/* Amorçage (avant le rendu) : active les états de révélation, l'intro (1×/session) et le mode relecture. */}
-  <script is:inline define:vars={{ withIntro: intro }}>
+  <script is:inline define:vars={{ withIntro: intro, allowDraft: import.meta.env.DEV }}>
     (function () {
       var h = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       h.classList.add('motion');
       try {
         if (withIntro && !reduce && !sessionStorage.getItem('wt-intro')) { h.classList.add('has-intro'); sessionStorage.setItem('wt-intro', '1'); }
       } catch (e) {}
-      if (/[?&]draft=1/.test(location.search)) h.classList.add('draft-mode');
+      if (allowDraft && /[?&]draft=1/.test(location.search)) h.classList.add('draft-mode'); // relecture : développement local uniquement
       // Filet de sécurité : si le JS principal ne démarre pas, tout redevient visible.
       setTimeout(function () { if (!window.__wtReady) h.classList.remove('motion', 'has-intro'); }, 3500);
       if (h.classList.contains('has-intro')) setTimeout(function () { h.classList.add('intro-done'); }, 1300);

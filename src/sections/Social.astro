@@ -31,7 +31,7 @@ const links = [
         <video muted loop playsinline preload="none" poster={productSrc('sushi-02', 800)} aria-label={t('hero.videoLabel')} data-lazy-video
           data-src-webm="/assets/video/hero-loop.webm" data-src-mp4="/assets/video/hero-loop.mp4"></video>
       </div></figure>
-      {[{ src: 'sushi-01', pos: '40% 30%', alt: t('craft.visuals.1.alt') }, { src: 'sushi-02', pos: '78% 35%', alt: t('craft.visuals.0.alt') }].map((v, i) => (
+      {[{ src: 'sushi-01', pos: '40% 30%', alt: t('craft.visuals.0.alt') }, { src: 'sushi-02', pos: '78% 35%', alt: t('hero.imageAlt') }].map((v, i) => (
         <figure class="soc__tile" data-reveal="img" style={`--i:${i + 1}`}><div class="rv-frame soc__frame">
           <picture>
             <source type="image/webp" srcset={productSrcset(v.src)} sizes="(min-width: 1024px) 20vw, 45vw" />

@@ -156,16 +156,19 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.close();
 }
 
-// 6. Démo : exemples libellés, et aucun en temps normal
+// 6. Production : ni avis fictifs, ni mode relecture, ni erreurs de formulaire affichées d'office
 {
   const p = await b.newPage();
-  await p.goto(base + '/?demo=1');
-  await p.waitForTimeout(500);
-  const visible = await p.isVisible('[data-demo]');
-  const labels = await p.$$eval('[data-demo] .rc__example', (e) => e.map((x) => x.textContent));
-  ok(visible && labels.length === 3 && labels.every((l) => l === 'EXEMPLE'), 'Démo : 3 cartes « EXEMPLE »');
-  await p.goto(base + '/');
-  ok(!(await p.isVisible('[data-demo]')), 'Sans ?demo=1 : aucun exemple affiché');
+  await p.goto(base + '/?demo=1&draft=1');
+  await p.waitForTimeout(600);
+  ok(!(await p.$('[data-demo], .rc__example')), 'Aucun avis fictif, même avec ?demo=1');
+  ok(!(await p.evaluate(() => document.documentElement.classList.contains('draft-mode'))) && !(await p.isVisible('[data-draft-banner]')), 'Mode relecture inactif sur le site compilé');
+  const body = await p.textContent('body');
+  ok(!/\[À VALIDER\]|Photo à venir|EXEMPLE|staging/.test(body), 'Aucun marqueur provisoire dans le texte public');
+  await p.click('[data-open-drawer="review-drawer"] >> nth=0');
+  await p.waitForTimeout(400);
+  const errs = await p.$$eval('#review-drawer [role="alert"], #review-drawer .rf__error', (e) => e.filter((x) => x.offsetParent && x.textContent.trim()).length);
+  ok(errs === 0, 'Formulaire d\'avis : aucune erreur affichée avant envoi');
   await p.close();
 }
 

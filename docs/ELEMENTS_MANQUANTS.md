@@ -20,7 +20,7 @@ Les fichiers officiels sont en place, copiés sans aucune modification :
 Adaptations faites sans toucher aux logos :
 - Il n'existe pas de **monogramme seul en ivoire**. Le filigrane des placeholders photo utilise `icons/app_WITISUSHI.svg` à 12 % d'opacité, et l'intro utilise `05_ivoire_sur_brun-transparent.svg`. ℹ️ Un monogramme ivoire seul reste souhaitable.
 - Le sceau `12_badge_sceau.svg` est brun sur fond transparent. Sur les sections brunes, il est posé sur une pastille ivoire pour rester lisible, sans être recoloré.
-- La photo `sushi-01` est **en paysage** (1280 × 886) et non en 4:5. Elle est recadrée en `object-fit: cover` : 5:4 dans le Hero, 4:5 sur la carte produit. Pour les prochaines photos, le format 4:5 est préféré.
+- La photo `sushi-01` est **en paysage** (1280 × 886). Elle est recadrée en `object-fit: cover` : 4:3 (mobile) et 3:2 (ordinateur) sur la carte, gros plan 4:5 dans Savoir-faire. Pour les prochaines photos produit, un format paysage 4:3 bien centré sur le plat est idéal.
 
 ### `public/assets/qr-avis.svg` ⚠️
 Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À régénérer** avec `PUBLIC_SITE_URL=https://<domaine> npm run qr` dès que le domaine est connu.
@@ -34,7 +34,9 @@ Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À r
 - ⚠️ Photos des 3 autres produits (Crunchy Thon Avocat, Makis Thon Frit Avocat, Makis Truite Frite Avocat). Emplacement brandé (monogramme, « Création signature », sans mention « photo à venir ») en attendant. Ajout direct dans `/admin` → Carte.
 - ⚠️ Descriptions courtes des 4 créations (ingrédients, goût) : **non inventées**, champ vide = masqué. À saisir dans `/admin` → Carte.
 - ⚠️ **Quel produit montre `sushi-01` ?** Elle est associée à Crunchy Truite Avocat (Planche I) et utilisée dans le Hero ; la légende « Planche I — Crunchy Truite Avocat » est à confirmer.
-- ℹ️ Photos sans visage : le geste, les ingrédients (manioc, vivriers). La section Savoir-faire utilise pour l'instant les deux photos produit ; ajoutez une entrée dans `craft.visuals` (fr.json) pour chaque nouvelle photo.
+- ⚠️ Photos sans visage pour Savoir-faire : la matière (manioc, vivriers), le geste (découpe, roulage), le dressage. En attendant, la section montre un seul gros plan de `sushi-01` (cadrage distinct de la carte) ; remplacez `craft.visuals` (fr.json) dès réception.
+- ℹ️ Le Concept n'utilise volontairement aucune photo (motifs graphiques tracés) : les deux seules photos servent déjà au Hero et à la carte. Des photos d'ingrédients pourront y être ajoutées plus tard.
+- ⚠️ Textes [À VALIDER] ajoutés : les trois gestes du Savoir-faire (`craft.gestures`).
 - ℹ️ Motif du packaging (slot `--pattern-url` prévu dans `src/styles/tokens.css`, non inventé).
 - ℹ️ 6 visuels Instagram / TikTok (section « Suivez-nous »).
 
@@ -59,7 +61,7 @@ Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À r
 - ℹ️ Plausible : `PUBLIC_PLAUSIBLE_DOMAIN` (vide = pas de mesure).
 
 ## 5. Textes [À VALIDER] (dans `src/content/fr.json`)
-Visibles surlignés en jaune avec `?draft=1`. Pour valider : supprimer le préfixe `[À VALIDER] ` dans `fr.json`.
+Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement (`npm run dev`). Pour valider : supprimer le préfixe `[À VALIDER] ` dans `fr.json`.
 
 | Clé | Texte provisoire |
 |---|---|

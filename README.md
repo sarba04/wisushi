@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Ouvre http://localhost:4321. Ajoutez `?draft=1` pour surligner les textes à valider et `?demo=1` pour afficher des cartes d'avis d'exemple, libellées « EXEMPLE ».
+Ouvre http://localhost:4321. En développement local (`npm run dev`) uniquement, ajoutez `?draft=1` pour surligner les textes à valider. Le site compilé (Netlify) n'affiche jamais ce mode, ni aucun avis d'exemple.
 
 ```bash
 npm run build

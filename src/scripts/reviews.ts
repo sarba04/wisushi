@@ -1,6 +1,6 @@
 /**
  * Avis : lecture des avis APPROUVÉS depuis Supabase (RLS : anon ne voit que status='approved'),
- * tri récents d'abord, pagination par 6, note moyenne, lightbox photo. Exemples visibles seulement avec ?demo=1.
+ * tri récents d'abord, pagination par 6, note moyenne, lightbox photo.
  * Les textes sont insérés via textContent (aucune injection HTML possible).
  */
 const PAGE = 6;
@@ -14,7 +14,6 @@ export async function initReviews(section: HTMLElement) {
   const products = new Map<string, string>(JSON.parse(section.dataset.products || '[]'));
 
   initLightbox(section);
-  if (/[?&]demo=1/.test(location.search)) q('[data-demo]')?.removeAttribute('hidden');
 
   const more = q<HTMLButtonElement>('[data-more]');
   more?.addEventListener('click', () => {

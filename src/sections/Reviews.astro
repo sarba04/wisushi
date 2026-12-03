@@ -2,7 +2,7 @@
 /**
  * S6 — 05 · Avis clients. Note moyenne + nombre d'avis + cartes.
  * Sources : Supabase (avis status='approved', chargés côté client) ou repli src/data/reviews.json.
- * État vide élégant. Exemples factices UNIQUEMENT avec ?demo=1, libellés « EXEMPLE ».
+ * État vide élégant tant qu'aucun avis n'est publié. Aucun avis fictif, ni en production ni en démonstration.
  * Pas de données structurées AggregateRating/Review (volontaire).
  */
 import SectionTitle from '../components/SectionTitle.astro';
@@ -28,11 +28,6 @@ const relDate = (iso: string) => {
   const days = Math.round((new Date(iso).getTime() - Date.now()) / 86400000);
   return Math.abs(days) < 30 ? rel.format(days, 'day') : Math.abs(days) < 365 ? rel.format(Math.round(days / 30), 'month') : rel.format(Math.round(days / 365), 'year');
 };
-const examples = [
-  { name: 'Prénom E.', rating: 5, date: 'il y a 2 jours', product: 'Crunchy Truite Avocat', comment: 'Texte d’exemple : cet avis est fictif et sert uniquement à montrer la mise en page.' },
-  { name: 'Prénom X.', rating: 4, date: 'il y a 1 semaine', product: '', comment: 'Texte d’exemple : avis factice, non publié, affiché seulement en démonstration (?demo=1).' },
-  { name: 'Prénom M.', rating: 5, date: 'il y a 3 semaines', product: 'Makis Thon Frit Avocat', comment: 'Texte d’exemple pour vérifier une carte avec un commentaire un peu plus long, sur plusieurs lignes, sans valeur de témoignage.' },
-];
 ---
 <section class="rv section grain" id="avis" data-theme="light" aria-labelledby="rv-title" data-reviews
   data-backend={hasReviewsBackend ? 'supabase' : 'static'} data-sb-url={site.supabase.url} data-sb-key={site.supabase.anonKey}
@@ -54,10 +49,6 @@ const examples = [
       <Button variant="primary" size="lg" data-open-drawer="review-drawer" data-track="review_open" data-placement="reviews"><Icon name="plus" size={18} />{t('reviews.leave')}</Button>
     </div>
 
-    <div class="rv__demo" data-demo hidden>
-      <p class="small muted rv__demo-note">{t('reviews.exampleNote')}</p>
-      <ul class="rv__list" role="list">{examples.map((e) => <li><ReviewCard {...e} example /></li>)}</ul>
-    </div>
 
     <ul class="rv__list" role="list" data-list>
       {approved.map((r, i) => (
@@ -95,8 +86,6 @@ const examples = [
     padding: clamp(48px, 8vw, 120px) var(--space-5); border: var(--hairline) solid var(--rule); border-radius: var(--radius-card); }
   .rv__empty-text { max-width: 20ch; font-style: italic; }
   .rv__seal { width: clamp(110px, 12vw, 150px); }
-  .rv__demo { display: grid; gap: var(--space-5); }
-  .rv__demo-note { padding: var(--space-2) var(--space-4); border-left: var(--rule-weight) solid var(--accent); }
   .rv__list { display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 380px); gap: var(--gutter); overflow-x: auto;
     scroll-snap-type: x mandatory; margin-inline: calc(var(--page-margin) * -1); padding-inline: var(--page-margin); scroll-padding-inline: var(--page-margin);
     scrollbar-width: none; padding-bottom: var(--space-2); }

@@ -17,8 +17,8 @@ const live = await getAvailableProducts();
 const from = Math.min(...live.map((p) => p.price));
 const samePieces = live.every((p) => p.pieces === live[0]?.pieces);
 // Faits clairs et vérifiables, calculés depuis la carte : quoi, combien, comment commander.
+// (Le « quoi » est déjà dans l'eyebrow : on ne le répète pas.)
 const facts = [
-  t('hero.factWhat'),
   samePieces ? t('hero.factMenu', { n: live.length, pieces: live[0]?.pieces ?? 6, price: from })
              : t('hero.factMenu', { n: live.length, pieces: '', price: from }).replace(' ·  pièces', ''),
   t('hero.factOrder', { city: site.city }),
@@ -55,10 +55,6 @@ const facts = [
       {facts.map((f) => <li>{f}</li>)}
     </ul>
 
-    <p class="hero__price" aria-label={t('hero.tagFrom', { price: from })}>
-      <span class="hero__price-label">{t('hero.priceFrom')}</span>
-      <span class="hero__price-num tabular">{from}<small> DH</small></span>
-    </p>
   </div>
 </section>
 
@@ -81,7 +77,7 @@ const facts = [
       linear-gradient(to top, var(--brun-950) 0%, rgb(38 20 10 / 0.94) 42%, rgb(38 20 10 / 0.5) 62%, rgb(38 20 10 / 0.08) 80%, rgb(38 20 10 / 0.4) 100%); }
 
   /* — Contenu — */
-  .hero__content { position: relative; display: grid; gap: var(--space-5); padding-block: var(--space-10) var(--space-7); }
+  .hero__content { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-block: var(--space-10) var(--space-7); }
   .hero__eyebrow { color: var(--sable-300); }
   .hero__city { display: none; }
   @media (min-width: 640px) { .hero__city { display: inline; } }
@@ -90,9 +86,8 @@ const facts = [
   .hero__body { display: grid; gap: var(--space-6); }
   .hero__sub { max-width: 36ch; font-size: var(--fs-body); line-height: 1.55; color: var(--ivoire-100); opacity: 0.86; }
   .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
-  .hero__ctas :global(.wa-btn) { flex: 1 1 100%; }
+  .hero__ctas :global(.wa-btn) { flex: 1 1 100%; min-width: 0; white-space: normal; }
   .hero__ctas :global(.hero__more) { color: var(--ivoire-100); }
-  .hero__price { display: none; }
   /* Faits : lisibles d'un coup d'œil, filet orange de la marque en puce. */
   .hero__facts { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) 0 0; list-style: none; border-top: var(--hairline) solid color-mix(in srgb, var(--sable-300) 35%, transparent);
     font-size: var(--fs-small, 0.9375rem); font-weight: 500; color: var(--ivoire-100); }
@@ -107,27 +102,24 @@ const facts = [
      Le titre ne passe plus sur les zones claires de l'image : lisibilité parfaite, composition éditoriale. */
   @media (max-width: 1023px) {
     .hero { min-height: 0; align-items: start; }
-    .hero__media { position: relative; inset: auto; grid-row: 1; height: clamp(260px, 52vw, 460px); }
-    .hero__shade { inset: auto 0 auto 0; top: 0; grid-row: 1; height: clamp(260px, 52vw, 460px);
+    .hero__media { position: relative; inset: auto; grid-row: 1; height: clamp(300px, 78vw, 520px); }
+    .hero__shade { inset: auto 0 auto 0; top: 0; grid-row: 1; height: clamp(300px, 78vw, 520px);
       background: linear-gradient(to top, var(--brun-950) 0%, rgb(38 20 10 / 0.55) 22%, transparent 48%); }
     .hero__content { grid-row: 2; margin-top: calc(-1 * var(--space-8)); padding-block: 0 var(--space-8); }
     .hero__img, .hero__video { object-position: 55% 45%; }
   }
   @media (min-width: 1024px) {
     .hero { min-height: max(680px, calc(100svh - var(--header-h))); }
-    .hero__media { left: 26%; }
-    .hero__img, .hero__video { object-position: 50% 50%; }
+    .hero__media { left: 32%; }
+    /* La pièce la plus à gauche de l'image reste hors de la zone du titre. */
+    .hero__img, .hero__video { object-position: 22% 50%; }
     .hero__shade { background:
-      linear-gradient(to right, var(--brun-950) 0%, var(--brun-950) 26%, rgb(38 20 10 / 0.72) 38%, rgb(38 20 10 / 0.1) 62%, transparent 78%),
+      linear-gradient(to right, var(--brun-950) 0%, var(--brun-950) 34%, rgb(38 20 10 / 0.84) 46%, rgb(38 20 10 / 0.14) 64%, transparent 76%),
       linear-gradient(to top, rgb(38 20 10 / 0.85) 0%, transparent 38%); }
     .hero__content { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--space-6); padding-block: var(--space-10) var(--space-8); align-items: end; }
-    .hero__eyebrow, .hero__title { grid-column: 1 / span 8; }
-    .hero__title { font-size: clamp(4rem, 7.4vw, 8.5rem); }
+    .hero__eyebrow, .hero__title { grid-column: 1 / span 7; }
+    .hero__title { font-size: clamp(3.75rem, 6.4vw, 7.5rem); }
     .hero__body { grid-column: 1 / span 6; }
-    .hero__price { grid-column: 10 / -1; grid-row: 3; justify-self: end; display: grid; justify-items: end; gap: var(--space-2); text-align: right; }
-    .hero__price-label { font-size: var(--fs-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--sable-300); }
-    .hero__price-num { font-family: var(--font-display); font-weight: 500; font-size: clamp(3.5rem, 5vw, 5rem); line-height: 0.9; }
-    .hero__price-num small { font-family: var(--font-text); font-size: var(--fs-eyebrow); letter-spacing: var(--tracking-eyebrow); margin-left: 4px; }
   }
 
   /* — Entrée (CSS, au premier rendu ; décalée si l'intro est jouée) — */
@@ -137,7 +129,7 @@ const facts = [
   :global(html.motion) .hero__title .line > span { animation: hero-line var(--dur-reveal) var(--ease-out) both;
     animation-delay: calc(var(--hero-delay, 0.1s) + 0.25s + var(--l) * 0.1s); }
   :global(html.motion) .hero__eyebrow { animation: hero-fade var(--dur-reveal) var(--ease-out) both; animation-delay: calc(var(--hero-delay, 0.1s) + 0.15s); }
-  :global(html.motion) .hero__body, :global(html.motion) .hero__price {
+  :global(html.motion) .hero__body {
     animation: hero-fade var(--dur-reveal) var(--ease-out) both; animation-delay: calc(var(--hero-delay, 0.1s) + 0.55s); }
   :global(html.has-intro) .hero { --hero-delay: 1s; }
   @keyframes hero-open { from { clip-path: inset(7% 6% 7% 6% round 28px); } to { clip-path: inset(0 0 0 0 round 0); } }

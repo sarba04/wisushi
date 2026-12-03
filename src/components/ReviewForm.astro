@@ -19,7 +19,7 @@ const configured = Boolean(site.supabase.url && site.supabase.anonKey);
   data-i18n={JSON.stringify({ sending: t('form.sending'), retry: t('form.retry'), network: t('form.networkError'), rate: t('form.rateLimited'),
     captcha: t('form.captchaError'), notConfigured: t('form.notConfigured'), processing: t('form.photoProcessing') })}>
   <p class="rf__intro muted">{t('form.intro')}</p>
-  {!configured && site.isStaging && <p class="rf__notice small" role="note">{t('form.notConfigured')} (staging : clés Supabase à renseigner)</p>}
+  {!configured && <p class="rf__notice small" role="note">{t('form.notConfigured')}</p>}
 
   <div class="rf__summary" data-error-summary tabindex="-1" hidden>
     <p><strong>{t('form.errorSummary')}</strong></p>

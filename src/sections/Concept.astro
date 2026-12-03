@@ -1,18 +1,22 @@
 ---
 /**
- * S2 — 01 · Le concept.
- * 1) Titre avec chiffre géant en filigrane (parallaxe) ; manifeste en très grand corps dont les mots
- *    s'encrent au scroll, geste de pinceau qui se dessine dans la marge.
- * 2) Les 4 piliers : une grille claire de 4 cartes (4 colonnes desktop, 2 tablette, 1 mobile),
- *    révélées en cascade (masque + montée), qui se lit en un coup d'œil.
- * Tonalités alternées issues des tokens (ivoire clair, brun, sable, orange) — aucun nouveau texte.
+ * S2 — 02 · Le concept. Une narration en quatre chapitres, pas une grille de cartes.
+ * 1) Titre + manifeste (les mots s'encrent au scroll, geste de pinceau dans la marge).
+ * 2) Quatre chapitres qui alternent gauche / droite, chacun avec sa propre identité visuelle :
+ *    un tableau de couleur (tokens) et un motif tracé à la main en SVG, dessiné à l'apparition.
+ *      I   L'inspiration ivoirienne   → le trait qui part d'un point : l'origine
+ *      II  Le manioc et les vivriers  → la coupe d'une pièce : la matière au cœur
+ *      III La créativité culinaire     → une composition de formes en équilibre
+ *      IV  L'ouverture internationale  → méridiens et horizon : le voyage
+ * Aucune photo : les seules photos réelles servent déjà au Hero et à la carte (pas de répétition),
+ * et aucun visuel inventé n'est présenté comme un vrai produit. Textes : concept.pillars (fr.json).
  */
 import SectionTitle from '../components/SectionTitle.astro';
 import BrushStroke from '../components/BrushStroke.astro';
 import { t, d, list, clean, isDraftText } from '../content/i18n';
 const pillars = list<{ title: string; text: string }[]>('concept.pillars');
-const tones = ['light', 'dark', 'sand', 'orange'];
-const pad = (n: number) => String(n).padStart(2, '0');
+const tones = ['sand', 'dark', 'light', 'orange'];
+const roman = ['I', 'II', 'III', 'IV'];
 ---
 <section class="concept section grain" id="concept" data-theme="light" aria-labelledby="concept-title">
   <div class="container concept__top">
@@ -23,15 +27,42 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </div>
 
-  <ol class="container concept__deck" role="list">
+  <ol class="container chapters" role="list">
     {pillars.map((p, i) => (
-      <li class:list={['pillar', `pillar--${tones[i % tones.length]}`]} style={`--i:${i}`} data-pillar>
-        <img class="pillar__mark" src={tones[i % tones.length] === 'dark' ? '/assets/icons/app_WITISUSHI.svg' : '/assets/brand/03_monogramme_WT.svg'} alt="" aria-hidden="true" loading="lazy" decoding="async" width="400" height="300" />
-        <span class="pillar__num tabular" aria-hidden="true" data-pillar-num>{pad(i + 1)}</span>
-        <div class="pillar__body">
-          <span class="pillar__rule" aria-hidden="true"></span>
-          <h3 class="pillar__title">{clean(p.title)}</h3>
-          <p class="pillar__text" {...(isDraftText(p.text) ? { 'data-draft': '' } : {})}>{clean(p.text)}</p>
+      <li class:list={['chap', `chap--${tones[i % 4]}`]} data-reveal style={`--i:${i}`}>
+        <div class="chap__art" aria-hidden="true">
+          <span class="chap__roman">{roman[i] ?? i + 1}</span>
+          <svg class="chap__motif" viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            {i === 0 && (<>
+              <circle class="m-dot" cx="92" cy="206" r="9" fill="currentColor" stroke="none" />
+              <path class="m-line" pathLength="1" stroke-width="2.5" d="M92 206 C 150 120, 220 250, 300 140 S 360 70, 372 64" />
+              <path class="m-line m-accent" pathLength="1" stroke-width="2.5" d="M48 244 H 352" />
+            </>)}
+            {i === 1 && (<>
+              <circle class="m-line" pathLength="1" stroke-width="2.5" cx="200" cy="150" r="112" />
+              <circle class="m-line" pathLength="1" stroke-width="1.5" cx="200" cy="150" r="96" />
+              <path class="m-line m-accent" pathLength="1" stroke-width="2.5" d="M150 128 C 176 100, 236 104, 252 136 C 268 170, 230 204, 192 196 C 156 190, 132 156, 150 128 Z" />
+              <path class="m-line" pathLength="1" stroke-width="1.5" d="M176 148 C 190 136, 214 138, 222 154" />
+            </>)}
+            {i === 2 && (<>
+              <circle class="m-line" pathLength="1" stroke-width="2.5" cx="150" cy="160" r="84" />
+              <circle class="m-line m-accent" pathLength="1" stroke-width="2.5" cx="262" cy="128" r="52" />
+              <circle class="m-dot" cx="268" cy="222" r="14" fill="currentColor" stroke="none" />
+              <path class="m-line" pathLength="1" stroke-width="1.5" d="M40 252 H 360" />
+            </>)}
+            {i === 3 && (<>
+              <circle class="m-line" pathLength="1" stroke-width="2.5" cx="200" cy="150" r="110" />
+              <ellipse class="m-line" pathLength="1" stroke-width="1.5" cx="200" cy="150" rx="50" ry="110" />
+              <ellipse class="m-line" pathLength="1" stroke-width="1.5" cx="200" cy="150" rx="88" ry="110" />
+              <path class="m-line m-accent" pathLength="1" stroke-width="2.5" d="M70 150 H 330" />
+              <path class="m-line" pathLength="1" stroke-width="1.5" d="M104 96 H 296 M104 204 H 296" />
+            </>)}
+          </svg>
+        </div>
+        <div class="chap__text">
+          <p class="eyebrow chap__kicker" aria-hidden="true"><span aria-hidden="true" class="chap__dash"></span><span class="tabular">{String(i + 1).padStart(2, '0')} / {String(pillars.length).padStart(2, '0')}</span></p>
+          <h3 class="chap__title">{clean(p.title)}</h3>
+          <p class="chap__body" {...(isDraftText(p.text) ? { 'data-draft': '' } : {})}>{clean(p.text)}</p>
         </div>
       </li>
     ))}
@@ -53,41 +84,62 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .concept__mani { grid-column: 3 / -1; }
   }
 
-  /* — 2. Les 4 piliers : grille claire — */
-  .concept__deck { display: grid; gap: var(--space-4); margin-top: clamp(64px, 9vw, 140px); padding-inline: var(--page-margin); }
-  .pillar { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-rows: auto 1fr; gap: var(--space-8);
-    padding: clamp(24px, 2.6vw, 40px); border-radius: var(--radius-card); background: var(--tone-bg); color: var(--tone-fg);
-    transition: transform var(--dur-ui) var(--ease-out); }
-  .pillar--light  { --tone-bg: var(--ivoire-50);  --tone-fg: var(--brun-900); --tone-num: var(--orange-text); --tone-rule: var(--orange-500); }
-  .pillar--dark   { --tone-bg: var(--brun-900);   --tone-fg: var(--ivoire-100); --tone-num: var(--orange-500); --tone-rule: var(--orange-500); }
-  .pillar--sand   { --tone-bg: var(--sable-200);  --tone-fg: var(--brun-900); --tone-num: var(--brun-900); --tone-rule: var(--brun-900); }
-  .pillar--orange { --tone-bg: var(--orange-500); --tone-fg: var(--brun-900); --tone-num: var(--brun-900); --tone-rule: var(--brun-900); }
-  .pillar--light { outline: var(--hairline) solid var(--rule); outline-offset: -1px; }
-  .pillar__mark { position: absolute; z-index: -1; right: -18%; bottom: -14%; width: 80%; height: auto; opacity: 0.06; pointer-events: none;
-    transition: transform var(--dur-reveal) var(--ease-out); }
-  .pillar--dark .pillar__mark { opacity: 0.1; } /* monogramme ivoire sur carré brun : le carré se fond */
-  .pillar__num { font-family: var(--font-display); font-style: italic; font-weight: 500; line-height: 0.85;
-    font-size: clamp(3.5rem, 6vw, 5.5rem); letter-spacing: -0.03em; color: var(--tone-num); }
-  .pillar__body { align-self: start; display: grid; gap: var(--space-3); }
-  .pillar__rule { width: 48px; height: var(--rule-weight); background: var(--tone-rule); transform-origin: left; }
-  .pillar__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.6rem, 2.2vw, 2.1rem); line-height: 1.05; letter-spacing: -0.01em; }
-  .pillar__text { font-size: 1rem; line-height: 1.55; color: var(--tone-fg); opacity: 0.88; }
-  @media (hover: hover) {
-    .pillar:hover { transform: translateY(-6px); transition-delay: 0s !important; }
-    .pillar:hover .pillar__mark { transform: rotate(-6deg) scale(1.06); }
-  }
-  @media (min-width: 640px) { .concept__deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pillar { min-height: 320px; } }
-  @media (min-width: 1200px) { .concept__deck { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); } .pillar { min-height: 400px; } }
+  /* — 2. Chapitres — */
+  .chapters { display: grid; gap: clamp(var(--space-8), 9vw, var(--space-10)); margin-top: clamp(var(--space-9), 10vw, var(--space-11));
+    padding-inline: var(--page-margin); list-style: none; }
+  .chap { display: grid; gap: var(--space-6); align-items: center; }
+  .chap--sand   { --art-bg: var(--sable-200);  --art-fg: var(--brun-900);   --art-accent: var(--orange-500); --art-num: var(--brun-900); }
+  .chap--dark   { --art-bg: var(--brun-900);   --art-fg: var(--sable-300);  --art-accent: var(--orange-500); --art-num: var(--ivoire-100); }
+  .chap--light  { --art-bg: var(--ivoire-50);  --art-fg: var(--brun-900);   --art-accent: var(--orange-500); --art-num: var(--orange-text); }
+  .chap--orange { --art-bg: var(--orange-500); --art-fg: var(--brun-900);   --art-accent: var(--ivoire-50);  --art-num: var(--brun-900); }
 
-  /* Entrée (motion) : numéro et contenu montent à l'arrivée de la carte ; filet tracé. */
-  :global(html.motion) .pillar { transition: transform 1s var(--ease-out), opacity 0.8s var(--ease-out), clip-path 1s var(--ease-out); transition-delay: calc(var(--i) * 0.08s); }
-  :global(html.motion) .pillar:not([data-in='true']) { opacity: 0; transform: translateY(48px); }
-  :global(html.motion) .pillar :is(.pillar__num, .pillar__body) { transition: transform 1.1s var(--ease-out), opacity 0.9s var(--ease-out); transition-delay: calc(var(--i) * 0.08s + 0.15s); }
-    :global(html.motion) .pillar:not([data-in='true']) .pillar__num { transform: translateY(30%); opacity: 0; }
-  :global(html.motion) .pillar:not([data-in='true']) .pillar__body { transform: translateY(40px); opacity: 0; }
-  :global(html.motion) .pillar .pillar__rule { transition: transform 1s var(--ease-out) 0.3s; }
-  :global(html.motion) .pillar:not([data-in='true']) .pillar__rule { transform: scaleX(0); }
+  .chap__art { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--radius-card); background: var(--art-bg); color: var(--art-fg);
+    display: grid; place-items: center; isolation: isolate; }
+  .chap--light .chap__art { outline: var(--hairline) solid var(--rule); outline-offset: -1px; }
+  .chap__art::after { content: ''; position: absolute; inset: 0; background-image: var(--grain-url); background-size: 180px; opacity: var(--grain-opacity);
+    mix-blend-mode: multiply; pointer-events: none; }
+  .chap__roman { position: absolute; left: clamp(16px, 2.4vw, 32px); top: clamp(10px, 1.6vw, 20px); font-family: var(--font-display); font-style: italic;
+    font-weight: 500; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; color: var(--art-num); }
+  .chap__motif { width: min(78%, 440px); height: auto; overflow: visible; }
+  .chap__motif .m-accent { stroke: var(--art-accent); }
+  .chap--orange .chap__motif .m-dot { fill: var(--ivoire-50); }
+
+  .chap__text { display: grid; gap: var(--space-4); max-width: 34rem; }
+  .chap__kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--fg-muted); }
+  .chap__dash { width: 28px; height: var(--rule-weight); background: var(--orange-500); }
+  .chap__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
+  .chap__body { font-size: var(--fs-body); line-height: 1.6; color: var(--fg-muted); max-width: 40ch; }
+
+  @media (min-width: 768px) {
+    .chap { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .chap__art { grid-column: 1 / span 7; aspect-ratio: 4 / 3; }
+    .chap__text { grid-column: 9 / -1; }
+    .chap:nth-child(even) .chap__art { grid-column: 6 / -1; grid-row: 1; }
+    .chap:nth-child(even) .chap__text { grid-column: 1 / span 4; grid-row: 1; }
+  }
+  @media (min-width: 1024px) {
+    .chap__art { aspect-ratio: 16 / 11; }
+    .chap:nth-child(odd) .chap__text { grid-column: 9 / span 4; }
+  }
+
+  /* — Entrée : le tableau s'ouvre, le motif se trace, puis le texte — */
+  .chap .m-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  html.motion .chap[data-reveal] { opacity: 1; transform: none; }
+  html.motion .chap .chap__art { transition: clip-path 1s var(--ease-out); clip-path: inset(0 round var(--radius-card)); }
+  html.motion .chap:not([data-in='true']) .chap__art { clip-path: inset(12% 8% 12% 8% round var(--radius-card)); }
+  html.motion .chap .m-line { transition: stroke-dashoffset 1.6s var(--ease-in-out) 0.35s; }
+  html.motion .chap:not([data-in='true']) .m-line { stroke-dashoffset: 1; }
+  html.motion .chap .m-dot { transition: transform 0.6s var(--ease-out) 0.3s, opacity 0.6s var(--ease-out) 0.3s; transform-box: fill-box; transform-origin: center; }
+  html.motion .chap:not([data-in='true']) .m-dot { transform: scale(0); opacity: 0; }
+  html.motion .chap .chap__roman { transition: transform 1s var(--ease-out) 0.2s, opacity 0.8s var(--ease-out) 0.2s; }
+  html.motion .chap:not([data-in='true']) .chap__roman { transform: translateY(30%); opacity: 0; }
+  html.motion .chap .chap__text > * { transition: transform 0.9s var(--ease-out), opacity 0.8s var(--ease-out); }
+  html.motion .chap .chap__text > :nth-child(1) { transition-delay: 0.25s; }
+  html.motion .chap .chap__text > :nth-child(2) { transition-delay: 0.33s; }
+  html.motion .chap .chap__text > :nth-child(3) { transition-delay: 0.41s; }
+  html.motion .chap:not([data-in='true']) .chap__text > * { transform: translateY(24px); opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
-    :global(html.motion) .pillar:not([data-in='true']), :global(html.motion) .pillar:not([data-in='true']) :is(.pillar__num, .pillar__body, .pillar__rule) { transform: none; }
+    html.motion .chap:not([data-in='true']) :is(.chap__art, .chap__roman, .chap__text > *, .m-dot) { clip-path: none; transform: none; }
+    html.motion .chap:not([data-in='true']) .m-line { stroke-dashoffset: 0; }
   }
 </style>

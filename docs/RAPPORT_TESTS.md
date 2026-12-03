@@ -41,7 +41,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 - **Sans JavaScript** : aucun contenu masqué, pas d'intro.
 - **Mouvement réduit** : ni intro, ni Lenis, ni GSAP.
 - **Intro** : jouée une seule fois par session.
-- **Démo** : avec `?demo=1`, 3 cartes libellées « EXEMPLE ». Sans ce paramètre, aucune.
+- **Production** : aucun avis fictif (les exemples `?demo=1` ont été supprimés), mode relecture `?draft=1` limité au développement local, aucune erreur de formulaire affichée avant envoi.
 - **Menu mobile** : le focus est piégé, Échap ferme le menu et le focus revient sur le bouton.
 - **Débordement horizontal** : aucun à 375, 393, 412 et 768 px.
 
@@ -108,3 +108,19 @@ Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet S
 - Tiroir « Ma commande » : total indicatif et bouton d'envoi épinglés en bas, toujours visibles.
 - « Gamme complète à venir » retiré de l'affichage public.
 - Vérifié à 375 / 390 / 430 / 768 / 1440 px : aucun débordement horizontal, aucune erreur console ; `tests/e2e.mjs` : tous les tests passent. Captures : `docs/screenshots/carte/`.
+
+## Audit final et perfectionnement (deuxième passe)
+
+**Corrections**
+- Commander (mobile) : le bloc orange débordait à droite (texte et bouton tronqués) ; grille corrigée.
+- Hero : à 320 px, le contenu dépassait de l'écran ; corrigé. Doublons supprimés (« À partir de 95 DH » et le fait répétant l'accroche). Sur ordinateur, l'image est décalée et le dégradé renforcé pour que le titre se lise sans passer sur les pièces ; sur mobile, la photo est plus grande.
+- Production : avis d'exemple (`?demo=1`) supprimés ; mode relecture (`?draft=1`) limité au développement local ; mention « staging » retirée du formulaire.
+
+**Refontes**
+- Concept : quatre chapitres alternés, chacun avec sa couleur et son motif tracé (origine, coupe d'une pièce, composition, méridiens), dessinés à l'apparition ; aucune photo répétée.
+- Savoir-faire : un seul gros plan (plus de photo répétée du Hero), « Les gestes » (matière, geste, dressage) et « La signature de notre chef » présentée comme une fiche. Aucun nom ni visage.
+
+**Tests**
+- `tests/e2e.mjs` : 51 vérifications OK, dont le parcours multi-produits (2 × Crunchy Truite Avocat + 1 × Makis Truite Frite Avocat = 335 DH, message WhatsApp exact), quantités, retrait, tiroir vide, bouton flottant, formulaire d'avis (aucune erreur avant envoi, résumé d'erreurs, compteur, succès), absence de contenu provisoire, menu mobile (focus piégé, Échap), mouvement réduit, lecture sans JS.
+- Débordement et textes coupés : 320 / 375 / 390 / 430 / 768 / 1024 / 1440 px sur `/`, `/avis`, `/mentions-legales`, `/404` : aucun, aucune erreur console.
+- Lighthouse mobile : performance 97, accessibilité 100, bonnes pratiques 100, SEO 69 (uniquement le `noindex` volontaire du staging). LCP 2,5 s, CLS 0,001, TBT 60 ms.

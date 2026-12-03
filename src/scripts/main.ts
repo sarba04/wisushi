@@ -195,12 +195,12 @@ function initDrawers() {
   });
 }
 
-/* — Avis : chargés quand la section approche (ou tout de suite en ?demo=1) — */
+/* — Avis : chargés quand la section approche  — */
 function initReviewsLazy() {
   const section = $('[data-reviews]');
   if (!section) return;
   const load = () => import('./reviews').then((m) => m.initReviews(section));
-  if (/[?&]demo=1/.test(location.search) || !('IntersectionObserver' in window)) return void load();
+  if (!('IntersectionObserver' in window)) return void load();
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '800px 0px' });
   io.observe(section);
 }

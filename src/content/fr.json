@@ -133,17 +133,28 @@
     ],
     "visuals": [
       {
-        "src": "sushi-02",
-        "caption": "Le dressage",
-        "alt": "Pièces de sushi WITISUSHI alignées sur une ardoise noire, coulis rouge en trait"
-      },
-      {
         "src": "sushi-01",
-        "caption": "La matière",
-        "alt": "Coupe de pièces de sushi crunchy laissant voir la garniture"
+        "caption": "La matière, au plus près",
+        "alt": "Gros plan sur la coupe d'une pièce WITISUSHI : la garniture au cœur du riz",
+        "focal": "38% 62%"
       }
     ],
-    "photoSoon": "Photo à venir"
+    "gesturesLabel": "Les gestes",
+    "gestures": [
+      {
+        "title": "La matière",
+        "text": "[À VALIDER] Le choix du produit ivoirien : le manioc et les vivriers, travaillés comme une matière noble."
+      },
+      {
+        "title": "Le geste",
+        "text": "[À VALIDER] La précision japonaise : la découpe, le roulage, la régularité de chaque pièce."
+      },
+      {
+        "title": "Le dressage",
+        "text": "[À VALIDER] Rien n'est laissé au hasard, jusqu'à la façon dont la création arrive devant vous."
+      }
+    ],
+    "markersLabel": "La signature de notre chef"
   },
   "order": {
     "number": "04",
