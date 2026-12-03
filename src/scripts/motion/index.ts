@@ -9,6 +9,7 @@ import Lenis from 'lenis';
 import { ease, dur } from '../../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
@@ -17,20 +18,24 @@ export function initMotion() {
   document.documentElement.classList.add('motion-ready');
   gsap.defaults({ ease: ease.out, duration: dur.reveal });
   const lenis = initLenis();
+  stack();
   heroParallax();
+  conceptWords();
   marqueeVelocity();
   craft();
+  framesParallax();
   steps();
   reviewColumns();
+  magnetic();
+  anchors(lenis);
   addEventListener('reviews:rendered', () => { reviewColumns(); ScrollTrigger.refresh(); });
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-/* — Lenis : smooth scroll léger, jamais sur le toucher (syncTouch: false) — */
+/* — Lenis : smooth scroll soyeux sur la molette, jamais sur le toucher (syncTouch: false) — */
 function initLenis() {
-  const header = () => $('[data-header]')?.offsetHeight ?? 0;
-  const lenis = new Lenis({ lerp: 0.11, smoothWheel: true, syncTouch: false, anchors: { offset: -header() - 16 } });
+  const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, syncTouch: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -39,22 +44,80 @@ function initLenis() {
   return lenis;
 }
 
-/* — Hero : au scroll, le média s'enfonce lentement (scale + parallaxe ≤ 10 %), le texte s'éloigne et s'efface — */
+/* — Ancres : position calculée sur le conteneur .stack (une section collée mentirait sur sa position) — */
+function anchors(lenis: Lenis) {
+  const offset = () => ($('[data-header]')?.offsetHeight ?? 0) + 16;
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+    const id = a?.getAttribute('href')!.slice(1);
+    if (!a || !id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    const stacked = target.parentElement?.classList.contains('stack') && target === target.parentElement.firstElementChild;
+    const ref = stacked ? target.parentElement! : target;
+    const y = id === 'accueil' ? 0 : ref.getBoundingClientRect().top + scrollY - offset();
+    lenis.scrollTo(Math.max(0, y), { duration: 1.3, easing: (x) => 1 - Math.pow(1 - x, 4) });
+    history.replaceState(null, '', `#${id}`);
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  });
+}
+
+/* — Pages empilées : la section du dessous recule (scale) et s'assombrit pendant que la suivante la recouvre — */
+function stack() {
+  const pairs = $$('.stack');
+  if (!pairs.length) return;
+  const set = () => pairs.forEach((p) => {
+    const s = p.firstElementChild as HTMLElement;
+    s.style.setProperty('--stick', `${Math.min(0, innerHeight - s.offsetHeight)}px`);
+  });
+  set();
+  ScrollTrigger.addEventListener('refreshInit', set);
+  document.documentElement.classList.add('stacking');
+  pairs.forEach((p) => {
+    const under = p.firstElementChild as HTMLElement;
+    const over = under.nextElementSibling as HTMLElement | null;
+    if (!over) return;
+    const shade = document.createElement('div');
+    shade.className = 'stack-shade';
+    shade.setAttribute('aria-hidden', 'true');
+    under.append(shade);
+    gsap.timeline({ scrollTrigger: { trigger: over, start: 'top bottom', end: 'top top', scrub: true } })
+      .fromTo(under, { scale: 1 }, { scale: 0.9, ease: 'none' }, 0)
+      .fromTo(shade, { opacity: 0 }, { opacity: 0.65, ease: 'none' }, 0);
+  });
+}
+
+/* — Hero : au scroll, le média s'enfonce (scale + parallaxe ≤ 10 %), le texte s'éloigne et s'efface — */
 function heroParallax() {
   const hero = $('[data-hero]');
   const media = $('[data-hero-figure]');
   const content = $('[data-hero-content]');
   if (!hero || !media) return;
-  const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-  gsap.to(media, { yPercent: 10, scale: 1.06, ease: 'none', scrollTrigger: st });
-  if (content) gsap.to(content, { yPercent: -12, opacity: 0.2, ease: 'none', scrollTrigger: { ...st, end: 'bottom 20%' } });
+  // Déclencheur = conteneur non collé (le hero est sticky pendant le recouvrement).
+  const trigger = hero.parentElement?.classList.contains('stack') ? hero.parentElement : hero;
+  const st = { trigger, start: 'top top', end: () => `+=${hero.offsetHeight}`, scrub: true };
+  gsap.to(media, { yPercent: 10, scale: 1.08, ease: 'none', scrollTrigger: st });
+  if (content) gsap.to(content, { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: () => `+=${hero.offsetHeight * 0.7}` } });
 }
 
-/* — Marquee : vitesse modulée par la vélocité du scroll (et sens inversé en remontant) — */
+/* — Concept : les mots du manifeste s'encrent un à un au fil du scroll (opacité uniquement) — */
+function conceptWords() {
+  $$('[data-words]').forEach((p) => {
+    const words = $$('.w', p);
+    gsap.fromTo(words, { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.1,
+      scrollTrigger: { trigger: p, start: 'top 82%', end: 'bottom 48%', scrub: 0.4 } });
+  });
+}
+
+/* — Marquee : vitesse et inclinaison modulées par la vélocité du scroll (sens inversé en remontant) — */
 function marqueeVelocity() {
   const track = $('[data-marquee] .mq__track');
   const anim = track?.getAnimations()[0];
   if (!track || !anim) return;
+  const groups = $$('.mq__group', track);
+  const skew = gsap.quickTo(groups, 'skewX', { duration: 0.6, ease: ease.out });
   const state = { rate: 1 };
   const apply = () => { anim.playbackRate = state.rate; };
   ScrollTrigger.create({
@@ -62,8 +125,9 @@ function marqueeVelocity() {
     onUpdate: (self) => {
       const v = self.getVelocity();
       const boost = gsap.utils.clamp(-5, 5, v / 300);
+      skew(gsap.utils.clamp(-10, 10, -v / 250));
       gsap.to(state, { rate: (v < 0 ? -1 : 1) * (1 + Math.abs(boost)), duration: 0.2, overwrite: true, onUpdate: apply,
-        onComplete: () => gsap.to(state, { rate: v < 0 ? -1 : 1, duration: 0.9, ease: ease.inOut, onUpdate: apply }) });
+        onComplete: () => { skew(0); gsap.to(state, { rate: v < 0 ? -1 : 1, duration: 0.9, ease: ease.inOut, onUpdate: apply }); } });
     },
   });
 }
@@ -76,8 +140,16 @@ function craft() {
   });
   const visuals = $$('[data-craft-visuals] .craft__v');
   gsap.matchMedia().add('(min-width: 1024px)', () => {
-    visuals.forEach((v, i) => gsap.fromTo(v, { yPercent: [6, -4, 10][i] ?? 0 }, { yPercent: [-6, 4, -10][i] ?? 0, ease: 'none',
+    visuals.forEach((v, i) => gsap.fromTo(v, { yPercent: [8, -4, 10][i] ?? 0 }, { yPercent: [-8, 4, -10][i] ?? 0, ease: 'none',
       scrollTrigger: { trigger: v, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  });
+}
+
+/* — Photos cadrées : l'image glisse lentement dans son cadre (le cadre, lui, ne bouge pas) — */
+function framesParallax() {
+  $$<HTMLImageElement>('.rv-frame img').forEach((img) => {
+    gsap.fromTo(img, { yPercent: -6, scale: 1.14 }, { yPercent: 6, scale: 1.14, ease: 'none',
+      scrollTrigger: { trigger: img.closest('.rv-frame')!, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 }
 
@@ -116,3 +188,16 @@ function reviewColumns() {
   });
 }
 
+/* — Boutons magnétiques (pointeur fin uniquement) : le bouton suit légèrement le curseur, puis revient — */
+function magnetic() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  $$('.btn--lg, [data-magnetic]').forEach((el) => {
+    el.setAttribute('data-magnetic', '');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width - 0.5) * 14}px`);
+      el.style.setProperty('--my', `${((e.clientY - r.top) / r.height - 0.5) * 10}px`);
+    });
+    el.addEventListener('pointerleave', () => { el.style.removeProperty('--mx'); el.style.removeProperty('--my'); });
+  });
+}

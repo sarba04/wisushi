@@ -9,7 +9,7 @@ const pillars = list<{ title: string; text: string }[]>('concept.pillars');
 <section class="concept section grain" id="concept" data-theme="light" aria-labelledby="concept-title">
   <div class="container grid concept__grid">
     <SectionTitle ns="concept" id="concept-title" class="concept__head" />
-    <p class="concept__manifesto" data-reveal="rise" {...d('concept.manifesto')}><span class="rise">{t('concept.manifesto')}</span></p>
+    <p class="concept__manifesto" data-words {...d('concept.manifesto')}>{t('concept.manifesto').split(' ').map((w) => <><span class="w">{w}</span>{' '}</>)}</p>
     <ol class="concept__pillars" role="list">
       {pillars.map((p, i) => (
         <li class="pillar" data-reveal style={`--i:${i}`}>

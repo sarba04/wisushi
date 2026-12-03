@@ -58,6 +58,11 @@ const price = p.price.toLocaleString('fr-FR');
   .pc { position: relative; display: grid; align-items: center; column-gap: var(--space-4); row-gap: var(--space-5);
     grid-template-columns: 96px minmax(0, 1fr) auto; grid-template-areas: 'media main price' 'actions actions actions';
     padding-block: var(--space-6); }
+  .pc { isolation: isolate; }
+  /* Survol : un fond tonal (ivoire clair) monte derrière la ligne. */
+  .pc::after { content: ''; position: absolute; inset: 0 calc(-1 * var(--space-4)); z-index: -1; border-radius: var(--radius-card);
+    background: var(--bg-raised); clip-path: inset(100% 0 0 0 round var(--radius-card)); transition: clip-path var(--dur-ui) var(--ease-out); }
+  @media (hover: hover) { .pc:hover::after { clip-path: inset(0 0 0 0 round var(--radius-card)); } }
   .pc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--hairline); background: var(--rule); transform-origin: left; }
   .pc__num { display: none; }
 

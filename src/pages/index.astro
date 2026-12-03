@@ -10,11 +10,10 @@ import Reviews from '../sections/Reviews.astro';
 import Social from '../sections/Social.astro';
 ---
 <BaseLayout home intro path="/">
-  <Hero />
-  <Concept />
+  <!-- Pages empilées : dans chaque .stack, la 1re section reste posée pendant que la 2e la recouvre (motion uniquement). -->
+  <div class="stack"><Hero /><Concept /></div>
   <Marquee />
-  <Signatures />
-  <SavoirFaire />
+  <div class="stack"><Signatures /><SavoirFaire /></div>
   <HowToOrder />
   <Reviews />
   <Social />

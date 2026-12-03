@@ -8,7 +8,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 
 | Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| `/` (staging) | 96 | 100 | 100 | 69* | 2,5 s** | 0 | 50 ms |
+| `/` (staging) | 96 | 100 | 100 | 69* | 2,5 s** | 0 | 70 ms |
 | `/avis` (staging) | 100 | 100 | 100 | 69* | 1,5 s | 0 | 0 ms |
 | `/` (production) | — | — | — | **100** | — | — | — |
 
@@ -82,3 +82,10 @@ Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet S
 - Contrastes : brun/ivoire 12,7:1 · brun/orange 4,9:1 (texte des boutons) · `--orange-text`/ivoire 4,7:1 (liens) · sable/brun 7,8:1. Les contours des champs et des étoiles sont en brun-700 (≥ 3:1). L'orange sur ivoire reste décoratif.
 - Cibles tactiles ≥ 44 px. Étoiles de notation en boutons radio natifs (flèches du clavier, libellé « 4 étoiles sur 5 »).
 - Tiroir d'avis en `<dialog>` natif : focus piégé, Échap, retour du focus.
+
+## Motion « pages empilées » (vérifié à 390 et 1440 px)
+
+- Hero → Concept et Carte → Savoir-faire : la section du dessous reste posée, recule (échelle 0,9) et s'assombrit pendant que la suivante la recouvre avec des coins arrondis. Captures `empilement-*.png`.
+- Manifeste : les mots s'encrent au fil du scroll (opacité seule). Capture `manifeste-encre-1440.png`.
+- Ancres du menu testées depuis des sections collées : arrivée juste sous le header (16 px), Accueil → haut de page.
+- Mouvement réduit et sans JS : aucun empilement, aucune parallaxe (tests e2e).
