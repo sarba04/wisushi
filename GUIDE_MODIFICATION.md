@@ -1,0 +1,123 @@
+# Guide de modification — WITISUSHI
+
+Ce guide est écrit pour quelqu'un qui ne code pas. Toutes les modifications se font **directement sur GitHub**, dans le navigateur :
+
+1. Ouvrez le fichier indiqué sur github.com, puis cliquez sur l'icône **crayon** (« Edit this file »).
+2. Faites la modification.
+3. Cliquez sur **Commit changes**, écrivez une phrase qui décrit le changement, puis validez.
+4. Netlify remet le site en ligne automatiquement en 1 à 2 minutes.
+
+> ⚠️ Dans les fichiers `.json`, gardez les guillemets `"` et les virgules exactement comme ils sont. Si le site ne se met pas à jour, c'est souvent une virgule oubliée. Netlify affiche alors « Deploy failed » : annulez votre dernier changement depuis GitHub.
+
+---
+
+## Changer un prix
+
+Fichier : `src/data/products.json`
+
+Repérez le produit, puis changez le nombre après `"price"`, **sans guillemets** :
+
+```json
+"name": "Crunchy Thon Avocat",
+"pieces": 6,
+"price": 160,
+```
+
+Le prix se met à jour sur la carte. Le message WhatsApp, lui, ne mentionne pas le prix.
+
+## Ajouter un produit
+
+Fichier : `src/data/products.json`
+
+Copiez un bloc complet `{ ... }`, collez-le après le dernier, en séparant les deux blocs par une virgule, puis adaptez-le :
+
+```json
+{
+  "id": "nom-du-produit-sans-espace",
+  "name": "Nom affiché",
+  "pieces": 8,
+  "price": 130,
+  "currency": "DH",
+  "description": "",
+  "image": "",
+  "imageAlt": "",
+  "focalPoint": "50% 50%",
+  "badge": "",
+  "available": true,
+  "order": 5
+}
+```
+
+- `id` : en minuscules, avec des tirets, unique.
+- `order` : la position dans la carte (1 = en premier).
+- `description` : laissée vide, elle n'est pas affichée.
+- `badge` : un court mot, par exemple « Nouveau ». Laissé vide, il n'est pas affiché.
+- `available` : mettez `false` pour masquer le produit sans le supprimer.
+
+Le bouton WhatsApp du produit est créé automatiquement : « Bonjour WITISUSHI, je souhaite commander 8 pièces de Nom affiché. »
+
+## Remplacer ou ajouter une photo de produit
+
+1. Préparez la photo au format **WebP**, en portrait 4:5, en trois tailles : 480, 800 et 1280 px de large. La version 800 doit faire moins de 160 Ko. Le site gratuit squoosh.app fait cela très bien.
+2. Nommez les fichiers `mon-produit-480.webp`, `mon-produit-800.webp` et `mon-produit-1280.webp`.
+3. Sur GitHub, ouvrez le dossier `public/assets/products/`, puis **Add file → Upload files**.
+4. Dans `src/data/products.json`, renseignez le produit :
+   - `"image": "mon-produit"`, sans la taille ni l'extension ;
+   - `"imageAlt": "Description de ce qu'on voit sur la photo"` ;
+   - `"focalPoint": "50% 40%"`, la zone à garder au centre (horizontal puis vertical).
+
+Tant que `image` est vide, la carte affiche le placeholder brandé « Photo à venir ».
+
+> Rappel de la charte : aucune photo de personne, aucun visage, aucune image générée présentée comme un vrai produit.
+
+## Remplacer un logo ou une icône
+
+Déposez le fichier officiel dans `public/assets/brand/` ou `public/assets/icons/`, **sous exactement le même nom** que le placeholder « À REMPLACER ». Rien d'autre à changer.
+
+## Modifier un texte
+
+Fichier : `src/content/fr.json`. Tous les textes du site y sont rangés par section (`hero`, `concept`, `signatures`…).
+
+- Un texte qui commence par `[À VALIDER] ` est provisoire. **Pour le valider, supprimez simplement ce préfixe.**
+- `*mot*` affiche « mot » en italique.
+- `\n` force un retour à la ligne, dans les grands titres uniquement.
+- Pour voir tous les textes encore provisoires, ouvrez le site avec `?draft=1` à la fin de l'adresse : ils apparaissent surlignés en jaune.
+
+## Changer le numéro WhatsApp
+
+Fichier : `src/config/site.ts`
+
+```ts
+whatsappNumber: digits(env.PUBLIC_WHATSAPP_NUMBER || '212619484381'),
+whatsappDisplay: '+212 6 19 48 43 81',
+```
+
+- Le premier numéro sert aux liens : format international, **sans « + », sans espaces**.
+- Le second est celui qui s'affiche dans le footer.
+- Si une variable `PUBLIC_WHATSAPP_NUMBER` existe dans Netlify, c'est elle qui est utilisée.
+
+## Renseigner Instagram et TikTok
+
+Dans Netlify → *Environment variables* : `PUBLIC_INSTAGRAM_URL` et `PUBLIC_TIKTOK_URL`, avec l'adresse complète (`https://…`). Relancez ensuite un déploiement (*Deploys → Trigger deploy*).
+
+---
+
+## Valider ou refuser un avis
+
+Chaque nouvel avis arrive **invisible**, au statut `pending`, et vous recevez un e-mail.
+
+1. Connectez-vous sur **supabase.com**, puis ouvrez le projet WITISUSHI.
+2. Menu de gauche : **Table Editor**, puis table **reviews**.
+3. Repérez l'avis : sa colonne `status` vaut `pending`. Cliquez sur `photo_path` pour voir la photo, s'il y en a une.
+4. Double-cliquez sur la case `status` et choisissez :
+   - **`approved`** pour le publier (il apparaît sur le site en moins d'une minute, sans redéploiement) ;
+   - **`rejected`** pour le refuser (il reste archivé et n'est jamais affiché).
+5. Cliquez sur **Save**.
+
+Pour retirer un avis déjà publié, repassez-le à `rejected`. Si un client demande la suppression de son avis, supprimez la ligne : clic droit, puis **Delete row**.
+
+### Message à envoyer au client après une commande
+
+> Merci pour votre commande ! Votre avis compte : https://[domaine]/avis
+
+Le QR code imprimable qui mène à la même page se trouve dans `public/assets/qr-avis.svg`.

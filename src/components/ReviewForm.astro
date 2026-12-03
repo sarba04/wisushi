@@ -116,23 +116,23 @@ const configured = Boolean(site.turnstileSiteKey);
   .rf__field { display: grid; gap: var(--space-2); border: 0; padding: 0; min-width: 0; }
   .rf__label { font-weight: 600; font-size: var(--fs-small); padding: 0; }
   .rf__input { width: 100%; min-height: 48px; padding: var(--space-3) var(--space-4); background: var(--ivoire-50);
-    border: var(--hairline) solid var(--sable-400); border-radius: var(--radius-btn); font-size: 1rem;
+    border: var(--hairline) solid var(--brun-700); border-radius: var(--radius-btn); font-size: 1rem;
     transition: border-color var(--dur-micro) var(--ease-out); }
-  .rf__input:hover { border-color: var(--brun-700); }
+  .rf__input:hover { border-color: var(--brun-900); }
   .rf__input:focus-visible { border-color: var(--brun-900); }
   .rf__textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
   .rf__field[data-invalid] .rf__input { border-color: var(--orange-text); border-width: var(--rule-weight); }
   .rf__error { color: var(--orange-text); font-size: var(--fs-small); font-weight: 500; }
   .rf__error::before { content: '! '; font-weight: 700; }
   .rf__stars { display: flex; gap: var(--space-1); }
-  .rf__star { display: grid; place-items: center; width: 48px; height: 48px; cursor: pointer; color: var(--sable-400); border-radius: var(--radius-btn);
+  .rf__star { display: grid; place-items: center; width: 48px; height: 48px; cursor: pointer; color: var(--brun-700); border-radius: var(--radius-btn);
     transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
   .rf__star svg { fill: transparent; transition: fill var(--dur-micro) var(--ease-out); }
   /* étoile choisie + toutes celles qui la précèdent (ordre DOM 1→5, flèches clavier naturelles) */
   .rf__star:has(input:checked), .rf__star:has(~ .rf__star input:checked) { color: var(--orange-500); }
   .rf__star:has(input:checked) svg, .rf__star:has(~ .rf__star input:checked) svg { fill: var(--orange-500); }
   @media (hover: hover) {
-    .rf__stars:hover .rf__star { color: var(--sable-400); }
+    .rf__stars:hover .rf__star { color: var(--brun-700); }
     .rf__stars:hover .rf__star svg { fill: transparent; }
     .rf__stars .rf__star:hover, .rf__stars .rf__star:has(~ .rf__star:hover) { color: var(--orange-500); }
     .rf__stars .rf__star:hover svg, .rf__stars .rf__star:has(~ .rf__star:hover) svg { fill: var(--orange-500); }

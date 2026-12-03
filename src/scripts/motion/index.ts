@@ -66,7 +66,7 @@ function ghostNumbers() {
 function conceptWords() {
   const el = $('[data-scrub-words]');
   if (!el) return;
-  const split = new SplitText(el, { type: 'words', wordsClass: 'word' });
+  const split = new SplitText(el, { type: 'words', wordsClass: 'word', aria: 'none' });
   gsap.fromTo(split.words, { opacity: 0.22 }, {
     opacity: 1, ease: 'none', stagger: 0.1,
     scrollTrigger: { trigger: el, start: 'top 78%', end: 'bottom 42%', scrub: true },

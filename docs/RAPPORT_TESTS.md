@@ -1,0 +1,73 @@
+# Rapport de tests — WITISUSHI
+
+Date : 2026-12-03 · Build : `npm run build` sans erreur · `astro check` : 0 erreur, 0 avertissement.
+
+> ⚠️ Ces mesures portent sur les **placeholders** : le kit de marque et la photo `sushi-01` n'ont pas encore été fournis. À refaire avec les vrais fichiers, surtout le LCP : la photo du Hero doit rester sous 160 Ko en 800 px.
+
+## Lighthouse mobile (Moto G simulé, 4G lente)
+
+| Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| `/` (staging) | 99 | 100 | 100 | 69* | 2,0 s | 0 | 10 ms |
+| `/avis` (staging) | 99 | 100 | 100 | 69* | 1,7 s | 0 | 0 ms |
+| `/` (production) | — | — | — | **100** | — | — | — |
+
+\* En staging, le `noindex` est volontaire (§10) : c'est la seule pénalité SEO. Avec `PUBLIC_STAGING=false`, le score SEO est de 100.
+
+## Budgets
+
+| Poste | Budget | Mesuré |
+|---|---|---|
+| JS initial (gzip) | ≤ 90 Ko | **≈ 2,6 Ko** (+ formulaire 2 Ko et avis 1,7 Ko, chargés à la demande) |
+| Moteur de motion GSAP + Lenis (gzip) | chargé après le rendu | ≈ 56 Ko, jamais chargé en mouvement réduit |
+| CSS (gzip) | ≤ 30 Ko | **≈ 10 Ko** |
+| Image du Hero | ≤ 160 Ko | placeholder, à mesurer avec la vraie photo |
+
+## Tests automatisés (`npm test`, Chromium) : 36 tests, tous réussis
+
+- **WhatsApp** : 11 liens vérifiés. Ils pointent vers `wa.me/212619484381` avec le bon message : les 4 produits (« …commander 6 pièces de <produit>. ») et le message général pour hero, steps, floating, footer, header et menu.
+- **Formulaire d'avis** :
+  - un formulaire vide affiche 4 erreurs et le résumé reçoit le focus ;
+  - le compteur de caractères est juste ;
+  - la charge utile envoyée est correcte et le message de succès s'affiche ;
+  - une photo JPEG 2400 px **avec EXIF et GPS** est envoyée en WebP 1200 px, sans aucune métadonnée.
+- **Sans JavaScript** : aucun contenu masqué, pas d'intro.
+- **Mouvement réduit** : ni intro, ni Lenis, ni GSAP.
+- **Intro** : jouée une seule fois par session.
+- **Démo** : avec `?demo=1`, 3 cartes libellées « EXEMPLE ». Sans ce paramètre, aucune.
+- **Menu mobile** : le focus est piégé, Échap ferme le menu et le focus revient sur le bouton.
+- **Débordement horizontal** : aucun à 375, 393, 412 et 768 px.
+
+## Fonction `submit-review` (services Supabase et Turnstile simulés) : 14 cas, tous réussis
+
+- Envoi valide accepté (201). Le statut est **forcé à `pending`** et l'IP est stockée **hachée** (SHA-256 salé), jamais en clair.
+- Honeypot rempli : réponse 201 simulée, **rien n'est inséré**.
+- Refus 422 : note hors 1–5, nom complet au lieu de « Prénom I. », commentaire de moins de 20 caractères, consentement absent, produit inconnu, photo non WebP.
+- Captcha invalide : 403. Quatrième envoi de la même IP en 24 h : 429. Méthode GET : 405.
+- Une photo WebP valide est téléversée.
+
+Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet Supabase dès que l'accès sera donné : un INSERT anonyme avec `status='approved'` doit être refusé, et un SELECT anonyme ne doit renvoyer que les avis `approved`.
+
+## Responsive (captures dans `docs/screenshots/`)
+
+| Largeur | Résultat |
+|---|---|
+| 375 px (iPhone SE) | ✅ captures `s-375-*` : Hero, carrousel natif scroll-snap, bouton WhatsApp flottant, formulaire /avis |
+| 393 px (iPhone 15) · 412 px (Android) | ✅ pas de débordement (tests automatisés) |
+| 768 px (iPad) | ✅ pas de débordement |
+| 1440 px | ✅ captures `s-1440-*` : Signatures épinglée en défilement horizontal, Savoir-faire, étapes, bloc orange, avis, footer |
+| 1024 / 1920 px | ⏳ à vérifier visuellement avec les vrais visuels |
+
+## Navigateurs
+
+| Navigateur | Statut |
+|---|---|
+| Chromium (Playwright) | ✅ testé |
+| Safari iOS, Chrome Android (appareils réels), Firefox | ⏳ à faire sur le staging Netlify (HEIC à tester sur iPhone) |
+
+## Accessibilité (manuel + Lighthouse 100)
+
+- Un seul H1 par page, hiérarchie H2/H3, lien d'évitement, focus visible (anneau orange de 2 px, décalé de 3 px).
+- Contrastes : brun/ivoire 12,7:1 · brun/orange 4,9:1 (texte des boutons) · `--orange-text`/ivoire 4,7:1 (liens) · sable/brun 7,8:1. Les contours des champs et des étoiles sont en brun-700 (≥ 3:1). L'orange sur ivoire reste décoratif.
+- Cibles tactiles ≥ 44 px. Étoiles de notation en boutons radio natifs (flèches du clavier, libellé « 4 étoiles sur 5 »).
+- Tiroir d'avis en `<dialog>` natif : focus piégé, Échap, retour du focus.
