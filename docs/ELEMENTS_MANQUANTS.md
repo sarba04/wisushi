@@ -64,7 +64,7 @@ Visibles surlignés en jaune avec `?draft=1`. Pour valider : supprimer le préfi
 | `hero.title` | La terre ivoirienne, / *roulée* avec précision. |
 | `hero.subtitle` | Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale. |
 | `hero.folio` | Carnet n° 01 |
-| `hero.caption` | Création signature WITISUSHI |
+| `story.chapters[0..3]` | Récit au scroll : « Tout commence en Côte d'Ivoire », « Le manioc entre dans le rouleau », « La précision du geste japonais », « De la terre ivoirienne à l'art du rouleau » (titre de travail du brief, affiché seulement après validation) |
 | `order.ticketNote` | Le total est indicatif : nous le confirmons avec vous sur WhatsApp. |
 | `concept.title` | Une autre façon de *goûter* l'Afrique. |
 | `concept.manifesto` | Le savoir-faire culinaire ivoirien mérite sa place à la grande table. Nous le prenons au sérieux : le manioc et les produits vivriers deviennent la matière d'une création précise, généreuse et ouverte sur le monde. |

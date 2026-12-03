@@ -1,0 +1,99 @@
+---
+/**
+ * Récit au scroll : « Du manioc au rouleau ».
+ * Section épinglée, pilotée par le défilement (GSAP ScrollTrigger, scrub) :
+ * une fenêtre s'ouvre sur un gros plan de la coupe (la matière), s'élargit, puis révèle le dressage
+ * complet en plein cadre, pendant que 4 chapitres se succèdent et qu'un mot géant glisse en fond.
+ * Une seule vraie photo produit (sushi-02), aucune image générée.
+ * Sans JS / mouvement réduit : chapitres empilés, photo en plein cadre, tout reste lisible.
+ */
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import { t, d, list, lines, clean, isDraftText } from '../content/i18n';
+import { productSrc, productSrcset } from '../lib/image';
+const chapters = list<{ kicker: string; title: string; text: string }[]>('story.chapters');
+---
+<section class="story" id="histoire" data-theme="dark" aria-label={t('story.eyebrow')} data-story>
+  <div class="story__stage" data-story-stage>
+    <p class="story__bigword" aria-hidden="true" data-story-word>{t('story.bigword')}</p>
+
+    <figure class="story__media">
+      <div class="story__mask" data-story-mask>
+        <picture>
+          <source type="image/webp" srcset={productSrcset('sushi-02')} sizes="(min-width: 1024px) 100vw, 200vw" />
+          <img src={productSrc('sushi-02', 1280)} alt={t('story.imageAlt')} width="1280" height="960" loading="lazy" decoding="async" data-story-img />
+        </picture>
+        <div class="story__shade" data-story-shade aria-hidden="true"></div>
+      </div>
+    </figure>
+
+    <ol class="story__chapters" role="list">
+      {chapters.map((c, i) => (
+        <li class="story__ch" data-story-ch style={`--i:${i}`}>
+          <p class="eyebrow story__kicker">{c.kicker}</p>
+          <h2 class="story__title" {...(isDraftText(c.title) ? { 'data-draft': '' } : {})}>
+            {lines(`story.chapters.${i}.title`).map((l) => <span class="line"><span set:html={l} /></span>)}
+          </h2>
+          <p class="story__text" {...(isDraftText(c.text) ? { 'data-draft': '' } : {})}>{clean(c.text)}</p>
+          {i === chapters.length - 1 && (
+            <Button href="#carte" variant="primary" size="lg" class="story__cta">{t('story.cta')} <Icon name="arrow-down" size={18} class="icon--arrow" /></Button>
+          )}
+        </li>
+      ))}
+    </ol>
+
+    <ul class="story__index" role="list" aria-hidden="true">
+      {chapters.map((c, i) => <li data-story-dot={i}>{c.kicker}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .story { position: relative; background: var(--brun-950); color: var(--ivoire-100); overflow: clip; }
+
+  /* — Rendu statique (sans JS ou mouvement réduit) — */
+  .story__stage { position: relative; isolation: isolate; }
+  .story__bigword, .story__index { display: none; }
+  .story__media { margin: 0; }
+  .story__mask { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+  .story__mask picture { display: block; height: 100%; }
+  .story__mask img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.06) sepia(0.05) contrast(1.03); }
+  .story__shade { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(to top, rgb(38 20 10 / 0.9) 0%, rgb(38 20 10 / 0.25) 55%, transparent 80%); }
+  .story__chapters { display: grid; gap: var(--space-9); padding: var(--space-9) var(--page-margin); }
+  .story__ch { display: grid; gap: var(--space-4); justify-items: start; max-width: 34rem; }
+  .story__kicker { color: var(--orange-500); }
+  .story__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.5rem, 6.2vw, 6rem); line-height: 1; letter-spacing: -0.02em; }
+  .story__title .line { display: block; }
+  .story__title :global(em) { color: var(--sable-300); }
+  .story__text { max-width: 34ch; font-size: var(--fs-body); line-height: 1.55; color: var(--sable-300); }
+  .story__ch :global(.story__cta) { margin-top: var(--space-4); }
+
+  /* — Mode récit (moteur de motion actif) : scène plein écran épinglée — */
+  :global(html.motion-ready) .story__stage { height: 100svh; min-height: 560px; overflow: hidden; }
+  :global(html.motion-ready) .story__media { position: absolute; inset: 0; z-index: -1; }
+  :global(html.motion-ready) .story__mask { position: absolute; inset: 0; aspect-ratio: auto; will-change: clip-path;
+    clip-path: inset(var(--wt, 0%) var(--wr, 0%) var(--wb, 0%) var(--wl, 0%) round var(--wrad, 0px)); }
+  :global(html.motion-ready) .story__mask img { will-change: transform; }
+  :global(html.motion-ready) .story__bigword { display: block; position: absolute; z-index: -2; left: 0; top: 50%; translate: 0 -50%;
+    white-space: nowrap; font-family: var(--font-display); font-style: italic; font-weight: 500; line-height: 1;
+    font-size: clamp(7rem, 22vw, 22rem); color: var(--sable-300); opacity: 0.07; will-change: transform; }
+  :global(html.motion-ready) .story__chapters { position: absolute; inset: 0; padding: 0; display: block; }
+  :global(html.motion-ready) .story__ch { position: absolute; left: var(--page-margin); right: var(--page-margin); bottom: var(--space-8);
+    opacity: 0; visibility: hidden; }
+  :global(html.motion-ready) .story__ch:first-child { opacity: 1; visibility: visible; }
+  :global(html.motion-ready) .story__title .line { overflow: hidden; padding-bottom: 0.08em; }
+  :global(html.motion-ready) .story__title .line > span { display: inline-block; will-change: transform; }
+  :global(html.motion-ready) .story__index { display: flex; position: absolute; top: var(--space-6); left: var(--page-margin); right: var(--page-margin);
+    justify-content: space-between; gap: var(--space-3); font-size: 11px; font-weight: 500; letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; }
+  :global(html.motion-ready) .story__index li { color: var(--sable-300); opacity: 0.45; transition: opacity var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+  :global(html.motion-ready) .story__index li[data-active] { opacity: 1; color: var(--ivoire-100); }
+
+  @media (min-width: 1024px) {
+    .story__chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global(html.motion-ready) .story__ch { right: auto; width: min(40%, 34rem); top: 50%; bottom: auto; translate: 0 -50%; }
+    .story__shade { background: linear-gradient(to right, rgb(38 20 10 / 0.92) 0%, rgb(38 20 10 / 0.6) 32%, transparent 60%),
+      linear-gradient(to top, rgb(38 20 10 / 0.6) 0%, transparent 40%); }
+    :global(html.motion-ready) .story__index { top: auto; bottom: var(--space-7); left: auto; flex-direction: column; align-items: flex-end; width: auto; }
+  }
+</style>
