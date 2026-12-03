@@ -2,7 +2,7 @@
  * POST /.netlify/functions/submit-review
  * Vérifie le honeypot, le jeton Cloudflare Turnstile (secret côté serveur uniquement), la limite
  * de 3 envois / IP / jour, valide les champs, téléverse la photo WebP et insère l'avis en 'pending'.
- * Variables : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, IP_HASH_SALT.
+ * Variables : SUPABASE_SERVICE_ROLE_KEY (obligatoire), IP_HASH_SALT, TURNSTILE_SECRET_KEY (optionnelle, active Turnstile).
  */
 import products from '../../src/data/products.json';
 
@@ -14,8 +14,9 @@ const json = (status: number, body: unknown) =>
 
 export default async (req: Request) => {
   if (req.method !== 'POST') return json(405, { error: 'method' });
-  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, IP_HASH_SALT = '' } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !TURNSTILE_SECRET_KEY) return json(503, { error: 'not_configured' });
+  const { SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, IP_HASH_SALT = '' } = process.env;
+  const SUPABASE_URL = process.env.SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL || 'https://qzyqwhrdqgrphjaonqjn.supabase.co';
+  if (!SUPABASE_SERVICE_ROLE_KEY) return json(503, { error: 'not_configured' });
 
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json(400, { error: 'json' }); }
@@ -37,7 +38,8 @@ export default async (req: Request) => {
 
   // 3. Turnstile
   const ip = req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '';
-  const verify = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+  // Turnstile est vérifié dès que TURNSTILE_SECRET_KEY est renseignée (honeypot + limite par IP restent actifs sinon).
+  const verify = !TURNSTILE_SECRET_KEY ? { success: true } : await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     body: new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: String(b.turnstileToken ?? ''), remoteip: ip }),
   }).then((r) => r.json() as Promise<{ success: boolean }>).catch(() => ({ success: false }));

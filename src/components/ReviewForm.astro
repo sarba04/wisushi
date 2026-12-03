@@ -12,13 +12,14 @@ import { site } from '../config/site';
 interface Props { id: string }
 const { id } = Astro.props;
 const options = await getAvailableProducts();
-const configured = Boolean(site.turnstileSiteKey);
+// Formulaire ouvert dès que Supabase est configuré ; Turnstile s'ajoute quand sa clé est renseignée.
+const configured = Boolean(site.supabase.url && site.supabase.anonKey);
 ---
 <form class="rf" id={id} data-review-form novalidate data-turnstile-key={site.turnstileSiteKey}
   data-i18n={JSON.stringify({ sending: t('form.sending'), retry: t('form.retry'), network: t('form.networkError'), rate: t('form.rateLimited'),
     captcha: t('form.captchaError'), notConfigured: t('form.notConfigured'), processing: t('form.photoProcessing') })}>
   <p class="rf__intro muted">{t('form.intro')}</p>
-  {!configured && site.isStaging && <p class="rf__notice small" role="note">{t('form.notConfigured')} (staging : clés Supabase/Turnstile à renseigner)</p>}
+  {!configured && site.isStaging && <p class="rf__notice small" role="note">{t('form.notConfigured')} (staging : clés Supabase à renseigner)</p>}
 
   <div class="rf__summary" data-error-summary tabindex="-1" hidden>
     <p><strong>{t('form.errorSummary')}</strong></p>
