@@ -95,7 +95,11 @@
     "summaryMany": "{n} créations",
     "add": "Ajouter",
     "addAria": "Ajouter {name} au bon de commande",
-    "added": "{name} ajouté au bon de commande"
+    "added": "{name} ajouté au bon de commande",
+    "galleryLabel": "Nos créations signatures",
+    "slideLabel": "Création {n} sur {total}",
+    "prev": "Création précédente",
+    "next": "Création suivante"
   },
   "craft": {
     "number": "03",

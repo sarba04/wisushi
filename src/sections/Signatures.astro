@@ -1,9 +1,12 @@
 ---
 /**
  * S3 — 02 · La carte. Données : src/lib/products.ts (Supabase via le back office, ou products.json).
- * Présentée comme une vraie carte de restaurant : une ligne par création, prix lisible d'un coup d'œil,
- * commande WhatsApp directe ou ajout au bon de commande (section 04). Aucun épinglage, aucun carrousel :
- * tout est visible et accessible au clavier, sur mobile comme sur desktop.
+ * Le plat d'abord : une galerie qu'on feuillette, sur tous les écrans.
+ * - défilement natif (scroll-snap) : glisser au doigt, au trackpad, ou à la souris (drag) sur desktop ;
+ * - flèches précédent / suivant, clavier (← →), compteur et filet orange de progression ;
+ * - au défilement : la photo glisse en parallaxe dans son cadre et le plat actif passe au premier plan
+ *   (transform / opacity seuls, rAF). Rien n'est bloqué : le scroll vertical reste libre.
+ * Commande WhatsApp directe ou ajout au bon de commande (section 04).
  */
 import SectionTitle from '../components/SectionTitle.astro';
 import ProductCard, { type Product } from '../components/ProductCard.astro';
@@ -12,19 +15,37 @@ import { t, d } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
 import { getAvailableProducts } from '../lib/products';
 const items: Product[] = await getAvailableProducts();
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <section class="sig section grain" id="carte" data-theme="light" aria-labelledby="sig-title" data-signatures>
-  <div class="container sig__inner">
-    <div class="sig__head">
-      <SectionTitle ns="signatures" id="sig-title" ghost />
-      <div class="sig__aside">
-        <p class="body muted" {...d('signatures.intro')}>{t('signatures.intro')}</p>
-        <p class="eyebrow sig__hint" data-cart-hint hidden>{t('signatures.scrollHint')}</p>
+  <div class="container sig__head">
+    <SectionTitle ns="signatures" id="sig-title" ghost />
+    <div class="sig__aside">
+      <p class="body muted" {...d('signatures.intro')}>{t('signatures.intro')}</p>
+      <p class="eyebrow sig__hint" data-cart-hint hidden>{t('signatures.scrollHint')}</p>
+    </div>
+  </div>
+
+  <div class="sig__gallery" data-sig>
+    <div class="sig__track" role="list" data-sig-track tabindex="0" aria-label={t('signatures.galleryLabel')} aria-roledescription="carrousel">
+      {items.map((p, i) => (
+        <div class="sig__item" role="listitem" data-sig-item aria-label={t('signatures.slideLabel', { n: i + 1, total: items.length })}>
+          <ProductCard product={p} index={i} total={items.length} />
+        </div>
+      ))}
+    </div>
+
+    <div class="container sig__bar">
+      <p class="sig__counter tabular" aria-hidden="true"><span data-sig-current>01</span><span class="sig__sep">/</span>{pad(items.length)}</p>
+      <div class="sig__progress" aria-hidden="true"><span data-sig-progress></span></div>
+      <div class="sig__nav">
+        <button type="button" class="sig__btn sig__btn--prev" data-sig-prev aria-label={t('signatures.prev')} disabled><Icon name="arrow" size={20} /></button>
+        <button type="button" class="sig__btn" data-sig-next aria-label={t('signatures.next')}><Icon name="arrow" size={20} /></button>
       </div>
     </div>
-    <div class="sig__list" role="list">
-      {items.map((p, i) => <div role="listitem"><ProductCard product={p} index={i} total={items.length} /></div>)}
-    </div>
+  </div>
+
+  <div class="container sig__foot">
     {hasWhatsApp && (
       <a class="sig__summary" href="#commander" data-cart-summary hidden
         data-tpl={JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') })}>
@@ -34,12 +55,152 @@ const items: Product[] = await getAvailableProducts();
     <p class="sig__soon" {...d('signatures.comingSoon')}><span aria-hidden="true" class="sig__soon-rule"></span>{t('signatures.comingSoon')}</p>
   </div>
 </section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-sig]');
+  const track = root?.querySelector<HTMLElement>('[data-sig-track]');
+  if (root && track) {
+    const items = [...track.querySelectorAll<HTMLElement>('[data-sig-item]')];
+    const pics = items.map((it) => it.querySelector<HTMLElement>('[data-pc-pic]'));
+    const medias = items.map((it) => it.querySelector<HTMLElement>('[data-pc-media]'));
+    const prev = root.querySelector<HTMLButtonElement>('[data-sig-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-sig-next]')!;
+    const bar = root.querySelector<HTMLElement>('[data-sig-progress]')!;
+    const current = root.querySelector<HTMLElement>('[data-sig-current]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let active = 0;
+    let raf = 0;
+
+    const step = () => (items[1] ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth);
+    const startPad = () => parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+
+    /* Rendu lié au défilement : progression, index actif, parallaxe et premier plan. */
+    const render = () => {
+      raf = 0;
+      const max = track.scrollWidth - track.clientWidth;
+      const p = max > 0 ? track.scrollLeft / max : 0;
+      const visible = max > 0 ? track.clientWidth / track.scrollWidth : 1;
+      bar.style.width = `${visible * 100}%`;
+      bar.style.transform = `translateX(${p * (1 / visible - 1) * 100}%)`;
+
+      const s = step();
+      const base = items[0].offsetLeft - startPad();
+      const pos = (track.scrollLeft - base) / s; // 0 = première carte alignée
+      const idx = Math.round(pos);
+      if (idx !== active) { active = Math.max(0, Math.min(items.length - 1, idx)); items.forEach((it, i) => it.toggleAttribute('data-active', i === active)); }
+      current.textContent = String(active + 1).padStart(2, '0');
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = max - track.scrollLeft < 4;
+
+      if (reduce.matches) return;
+      items.forEach((_, i) => {
+        const dist = i - pos; // < 0 : déjà passée, > 0 : à venir
+        const pic = pics[i];
+        if (pic) pic.style.transform = `translate3d(${Math.max(-1, Math.min(1, dist)) * -4}%, 0, 0) scale(1.08)`;
+        const m = medias[i];
+        if (m) m.style.transform = `scale(${1 - Math.min(Math.abs(dist), 1) * 0.06})`;
+      });
+    };
+    const queue = () => { raf ||= requestAnimationFrame(render); };
+    track.addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    items[0]?.setAttribute('data-active', '');
+    render();
+
+    /* Flèches et clavier */
+    const go = (dir: 1 | -1) => {
+      const target = Math.max(0, Math.min(items.length - 1, active + dir));
+      track.scrollTo({ left: items[target].offsetLeft - startPad(), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('keydown', (e) => {
+      if (e.target !== track) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+
+    /* Glisser à la souris (desktop) : on suit le pointeur, puis la carte la plus proche s'aligne. */
+    let down = false, moved = false, x0 = 0, s0 = 0;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as Element).closest('a, button, input, select, output')) return;
+      down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) track.scrollLeft = s0 - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      const s = step();
+      const base = items[0].offsetLeft - startPad();
+      const dir = track.scrollLeft - s0;
+      const raw = (track.scrollLeft - base) / s;
+      const target = Math.max(0, Math.min(items.length - 1, Math.abs(dir) > s * 0.15 ? (dir > 0 ? Math.ceil(raw) : Math.floor(raw)) : Math.round(raw)));
+      track.classList.remove('is-dragging');
+      track.scrollTo({ left: items[target].offsetLeft - startPad(), behavior: reduce.matches ? 'auto' : 'smooth' });
+      // Empêche le clic accidentel juste après un glisser.
+      track.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+      setTimeout(() => { moved = false; }, 0);
+    });
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+</script>
+
 <style>
-  .sig__inner { display: grid; gap: var(--space-8); }
+  .sig { display: grid; gap: var(--space-8); }
   .sig__head { display: grid; gap: var(--space-6); }
   .sig__aside { display: grid; gap: var(--space-4); align-content: end; }
   .sig__hint { color: var(--orange-text); }
-  .sig__list { border-bottom: var(--hairline) solid var(--rule); }
+  @media (min-width: 1024px) {
+    .sig__head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .sig__head > :global(:first-child) { grid-column: 1 / span 7; }
+    .sig__aside { grid-column: 9 / -1; }
+  }
+
+  /* — Galerie : pleine largeur, alignée sur la grille à gauche, qui déborde à droite — */
+  .sig__gallery { display: grid; gap: var(--space-6); }
+  .sig__track { --edge: max(var(--page-margin), calc((100% - var(--container)) / 2 + var(--page-margin)));
+    --card: min(calc(100vw - 2 * var(--page-margin) - 36px), 420px);
+    display: grid; grid-auto-flow: column; grid-auto-columns: var(--card); gap: var(--space-4);
+    /* À droite, assez de marge pour que chaque carte, la dernière comprise, puisse venir en premier plan. */
+    padding: var(--space-2) max(var(--edge), calc(100% - var(--edge) - var(--card))) var(--space-4) var(--edge); scroll-padding-inline: var(--edge);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    cursor: grab; outline-offset: -2px; }
+  .sig__track::-webkit-scrollbar { display: none; }
+  .sig__track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .sig__track.is-dragging :global(*) { pointer-events: none; }
+  .sig__item { scroll-snap-align: start; min-width: 0; }
+  @media (min-width: 768px) { .sig__track { --card: clamp(320px, 42vw, 440px); gap: var(--gutter); } }
+  @media (min-width: 1024px) { .sig__track { --card: clamp(360px, 31vw, 480px); gap: clamp(24px, 3vw, 56px); } }
+
+  /* Premier plan : la carte active est pleine, les autres reculent légèrement (piloté par le script). */
+  .sig__item :global(.pc__media) { transform-origin: 50% 100%; will-change: transform; }
+  .sig__item :global(.pc__pic) { will-change: transform; }
+
+  /* — Barre : compteur, filet de progression, flèches — */
+  .sig__bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-5); }
+  .sig__counter { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; display: flex; align-items: baseline; gap: var(--space-2); }
+  .sig__counter [data-sig-current] { font-weight: 600; font-size: 2rem; }
+  .sig__sep { color: var(--fg-muted); }
+  .sig__progress { position: relative; height: var(--rule-weight); background: var(--rule); overflow: hidden; }
+  .sig__progress span { position: absolute; inset: 0 auto 0 0; width: 25%; background: var(--orange-500); }
+  .sig__nav { display: flex; gap: var(--space-2); }
+  .sig__btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: var(--hairline) solid var(--fg);
+    background: transparent; color: var(--fg); cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .sig__btn--prev :global(.icon) { transform: rotate(180deg); }
+  .sig__btn:active:not(:disabled) { transform: scale(0.92); }
+  .sig__btn:disabled { opacity: 0.3; cursor: default; }
+  @media (hover: hover) { .sig__btn:hover:not(:disabled) { background: var(--fg); color: var(--bg); } }
+  @media (max-width: 767px) { .sig__btn { width: 44px; height: 44px; } }
+
+  /* — Pied : récapitulatif du bon de commande, « gamme à venir » — */
+  .sig__foot { display: grid; gap: var(--space-6); }
   .sig__summary { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
     min-height: 56px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100);
     font-weight: 500; text-decoration: none; animation: sig-in var(--dur-ui) var(--ease-out);
@@ -52,9 +213,4 @@ const items: Product[] = await getAvailableProducts();
   @media (min-width: 1024px) { .sig__summary { justify-self: end; min-width: 420px; } }
   .sig__soon { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-display); font-style: italic; font-size: clamp(1.25rem, 2vw, 1.6rem); color: var(--fg-muted); }
   .sig__soon-rule { width: 40px; height: var(--rule-weight); background: var(--orange-500); }
-  @media (min-width: 1024px) {
-    .sig__head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
-    .sig__head > :global(:first-child) { grid-column: 1 / span 7; }
-    .sig__aside { grid-column: 9 / -1; }
-  }
 </style>
