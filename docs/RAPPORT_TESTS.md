@@ -8,7 +8,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 
 | Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| `/` (staging) | 97 | 100 | 100 | 69* | 2,4 s** | 0 | 10 ms |
+| `/` (staging) | 96 | 100 | 100 | 69* | 2,5 s** | 0 | 50 ms |
 | `/avis` (staging) | 100 | 100 | 100 | 69* | 1,5 s | 0 | 0 ms |
 | `/` (production) | — | — | — | **100** | — | — | — |
 
