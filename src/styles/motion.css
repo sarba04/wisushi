@@ -35,12 +35,3 @@ html.motion [data-reveal='lines']:not([data-in='true']) .line > span { transform
   html.motion [data-reveal='mask']:not([data-in='true']) > * { clip-path: none; opacity: 0; }
 }
 
-/* — Curseur desktop (créé par motion/index.ts, souris uniquement). Uniquement transform/opacity. — */
-.cursor { position: fixed; left: 0; top: 0; z-index: var(--z-cursor); pointer-events: none; width: 0; height: 0; opacity: 0; transition: opacity var(--dur-micro); }
-.cursor[data-on='true'] { opacity: 1; }
-.cursor[data-mode='hidden'] { opacity: 0; }
-.cursor__dot { position: absolute; left: -52px; top: -52px; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--brun-900); transform: scale(0.1); transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-micro); }
-.cursor[data-mode='order'] .cursor__dot { transform: scale(1); background: var(--orange-500); }
-.cursor__label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brun-900); opacity: 0; transition: opacity var(--dur-micro); }
-.cursor[data-mode='order'] .cursor__label { opacity: 1; }

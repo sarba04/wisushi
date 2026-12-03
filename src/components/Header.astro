@@ -2,7 +2,7 @@
 /**
  * En-tête sticky : logo horizontal (desktop) / monogramme (mobile), navigation à ancres avec filet actif,
  * bouton Commander. Se masque au scroll vers le bas, réapparaît vers le haut, se compacte.
- * Barre de progression orange (le filet) en haut de l'écran. Menu mobile plein écran avec piège de focus.
+ * Menu mobile plein écran avec piège de focus.
  */
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
@@ -20,7 +20,6 @@ const links = [
   { href: `${base}#avis`, key: 'nav.reviews', id: 'avis' },
 ];
 ---
-<div class="progress" aria-hidden="true"><span class="progress__bar" data-progress></span></div>
 <header class="hd" data-header>
   <div class="hd__inner container">
     <a href={home ? '#accueil' : '/'} class="hd__brand" aria-label={t('a11y.home')}>
@@ -49,7 +48,7 @@ const links = [
   <nav class="container mm__nav" aria-label={t('a11y.mainNav')}>
     <ol role="list">
       {links.map((l, i) => (
-        <li style={`--i:${i}`}><a href={l.href} class="mm__link" data-menu-link><span class="mm__num eyebrow tabular">{String(i + 1).padStart(2, '0')}</span>{t(l.key)}</a></li>
+        <li style={`--i:${i}`}><a href={l.href} class="mm__link" data-menu-link>{t(l.key)}</a></li>
       ))}
     </ol>
   </nav>
@@ -60,9 +59,6 @@ const links = [
 </div>
 
 <style is:global>
-  .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: calc(var(--z-header) + 2); pointer-events: none; }
-  .progress__bar { display: block; height: 100%; background: var(--orange-500); transform-origin: left; transform: scaleX(0); }
-
   .hd { position: sticky; top: 0; z-index: var(--z-header); height: var(--header-h);
     color: var(--brun-900); transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out), height var(--dur-ui) var(--ease-out); }
   .hd::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ivoire-100); opacity: 0;

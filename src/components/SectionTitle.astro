@@ -11,11 +11,10 @@ const number = t(`${ns}.number`);
 ---
 <header class:list={['st', `st--${align}`, cls]}>
   {ghost && <span class="st__ghost tabular" aria-hidden="true" data-ghost>{number}</span>}
-  <Eyebrow number={number}>{t(`${ns}.eyebrow`)}</Eyebrow>
+  <Eyebrow>{t(`${ns}.eyebrow`)}</Eyebrow>
   <Tag id={id} class="h2 st__title" data-reveal="lines" {...d(`${ns}.title`)}>
     {lines(`${ns}.title`).map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}
   </Tag>
-  <span class="st__rule rule-draw" data-reveal-rule aria-hidden="true"></span>
 </header>
 <style>
   .st { position: relative; display: grid; gap: var(--space-5); justify-items: start; }

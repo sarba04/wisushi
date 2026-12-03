@@ -47,7 +47,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 - Un badge de quantité s'affiche sur la carte.
 - Quand le bon est vidé, le message général revient.
 - Sans JavaScript, le ticket reste masqué et le bouton WhatsApp général s'affiche.
-- Lighthouse de l'accueil après la refonte : performance 97, accessibilité 100, bonnes pratiques 100.
+- Lighthouse de l'accueil après la refonte plein écran : performance 96, accessibilité 100, bonnes pratiques 100, CLS 0.
 
 ## Fonction `submit-review` (services Supabase et Turnstile simulés) : 14 cas, tous réussis
 

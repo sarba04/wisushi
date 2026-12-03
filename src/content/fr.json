@@ -39,13 +39,10 @@
     "title": "[À VALIDER] La terre ivoirienne,\n*roulée* avec précision.",
     "subtitle": "[À VALIDER] Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale.",
     "ctaSecondary": "Découvrir la carte",
-    "scroll": "Défiler",
-    "folio": "[À VALIDER] Carnet n° 01",
-    "caption": "[À VALIDER] Création signature WITISUSHI",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
-    "tagHow": "Commande en un message WhatsApp",
-    "videoLabel": "Vidéo de présentation d'une création WITISUSHI"
+    "videoLabel": "Vidéo de présentation d'une création WITISUSHI",
+    "priceFrom": "À partir de"
   },
   "concept": {
     "number": "01",
@@ -146,7 +143,6 @@
         "text": "[À VALIDER] Nous vous répondons pour finaliser les détails ensemble."
       }
     ],
-    "ctaTitle": "[À VALIDER] Votre prochaine commande commence ici.",
     "ctaText": "[À VALIDER] Un message, et nous nous occupons du reste.",
     "ticketTitle": "Bon de commande",
     "ticketEmpty": "Votre bon est vide. Ajoutez une création avec « + », ou écrivez-nous directement.",

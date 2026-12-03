@@ -1,15 +1,14 @@
 ---
 /**
- * S1 — Hero « couverture ». Section brune : la vraie vidéo produit (boucle muette, 116 Ko) se fond
- * dans le brun par un dégradé de masque, le titre display XL la chevauche.
- * Performance : l'image extraite de la vidéo est l'élément LCP (fetchpriority high) ; la vidéo
- * n'est chargée qu'après le load, jamais en mouvement réduit ni en mode économie de données.
- * Conversion : prix d'appel réel calculé depuis products.json (« dès 95 DH »), CTA WhatsApp direct.
+ * S1 — Hero plein écran. La vraie vidéo produit (boucle muette) couvre tout l'écran, mobile comme desktop ;
+ * un dégradé brun (tokens) assure la lecture du texte posé en bas à gauche.
+ * Performance : l'image extraite de la vidéo est l'élément LCP (fetchpriority high) ; la vidéo n'est chargée
+ * qu'après le load, jamais en mouvement réduit ni en économie de données.
+ * Conversion : prix d'appel réel calculé depuis products.json, CTA WhatsApp direct.
  */
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
-import Eyebrow from '../components/Eyebrow.astro';
 import { t, lines, d } from '../content/i18n';
 import { productSrc, productSrcset } from '../lib/image';
 import { site } from '../config/site';
@@ -17,104 +16,103 @@ import products from '../data/products.json';
 const live = products.filter((p) => p.available);
 const from = Math.min(...live.map((p) => p.price));
 ---
-<section class="hero grain" id="accueil" data-theme="dark" aria-labelledby="hero-title" data-hero>
+<section class="hero" id="accueil" data-theme="dark" aria-labelledby="hero-title" data-hero>
   <figure class="hero__media" data-hero-figure>
-    <div class="hero__frame">
-      <picture>
-        <source type="image/webp" srcset={productSrcset('sushi-02')} sizes="(min-width: 1024px) 64vw, 100vw" />
-        <img class="hero__img" src={productSrc('sushi-02', 800)} alt={t('hero.imageAlt')} width="1280" height="960"
-          fetchpriority="high" decoding="async" data-parallax />
-      </picture>
-      <video class="hero__video" muted loop playsinline preload="none" aria-label={t('hero.videoLabel')} data-hero-video
-        data-src-webm="/assets/video/hero-loop.webm" data-src-mp4="/assets/video/hero-loop.mp4"></video>
-    </div>
-    <figcaption class="hero__caption eyebrow" {...d('hero.caption')}>
-      <span class="hero__caption-rule" aria-hidden="true"></span>{t('hero.caption')}
-    </figcaption>
+    <picture>
+      <source type="image/webp" srcset={productSrcset('sushi-02')} sizes="100vw" />
+      <img class="hero__img" src={productSrc('sushi-02', 800)} alt={t('hero.imageAlt')} width="1280" height="960"
+        fetchpriority="high" decoding="async" />
+    </picture>
+    <video class="hero__video" muted loop playsinline preload="none" aria-label={t('hero.videoLabel')} data-hero-video
+      data-src-webm="/assets/video/hero-loop.webm" data-src-mp4="/assets/video/hero-loop.mp4"></video>
   </figure>
+  <div class="hero__shade" aria-hidden="true"></div>
 
-  <div class="container hero__content">
-    <div class="hero__meta">
-      <Eyebrow>{t('hero.eyebrow')}</Eyebrow>
-      <p class="eyebrow hero__folio" {...d('hero.folio')}>{t('hero.folio')} — {site.city}</p>
-    </div>
+  <div class="container hero__content" data-hero-content>
+    <p class="eyebrow hero__eyebrow">{t('hero.eyebrow')}<span class="hero__city"> <span aria-hidden="true">—</span> {site.city}</span></p>
 
     <h1 class="display hero__title" id="hero-title" {...d('hero.title')}>
       {lines('hero.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}
     </h1>
 
     <div class="hero__body">
-      <p class="lead hero__sub" {...d('hero.subtitle')}>{t('hero.subtitle')}</p>
+      <p class="hero__sub" {...d('hero.subtitle')}>{t('hero.subtitle')}</p>
       <div class="hero__ctas">
         <WhatsAppButton placement="hero" size="lg" />
-        <Button href="#carte" variant="ghost" size="lg">{t('hero.ctaSecondary')} <Icon name="arrow-down" size={18} class="icon--arrow" /></Button>
+        <Button href="#carte" variant="ghost" size="lg" class="hero__more">{t('hero.ctaSecondary')} <Icon name="arrow-down" size={18} class="icon--arrow" /></Button>
       </div>
-      <ul class="hero__facts" role="list">
-        <li><span class="hero__fact-num tabular">{t('hero.tagFrom', { price: from })}</span></li>
-        <li>{t('hero.tagHow')}</li>
-      </ul>
     </div>
+
+    <p class="hero__price" aria-label={t('hero.tagFrom', { price: from })}>
+      <span class="hero__price-label">{t('hero.priceFrom')}</span>
+      <span class="hero__price-num tabular">{from}<small> DH</small></span>
+    </p>
   </div>
 </section>
 
 <style>
-  .hero { position: relative; isolation: isolate; overflow: clip; background: var(--bg); color: var(--fg);
-    min-height: calc(100svh - var(--header-h)); display: grid; align-content: start; padding-bottom: var(--space-8); }
+  .hero { position: relative; isolation: isolate; overflow: clip; color: var(--ivoire-100); background: var(--brun-950);
+    min-height: max(600px, calc(100svh - var(--header-h))); display: grid; align-items: end; }
 
-  /* — Média : plein cadre en haut sur mobile, fondu vers le brun en bas — */
-  .hero__media { position: relative; z-index: -1; margin: 0; }
-  .hero__frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3.4; max-height: 58svh; width: 100%; background: var(--brun-950);
-    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
-  .hero__frame picture { display: block; height: 100%; }
-  .hero__img, .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-  .hero__img { position: relative; filter: saturate(1.05) sepia(0.05); }
-  .hero__video { opacity: 0; transition: opacity 1s var(--ease-out); filter: saturate(1.05) sepia(0.05); }
+  /* — Média plein cadre — */
+  .hero__media { position: absolute; inset: 0; z-index: -2; margin: 0; transform-origin: 50% 30%; }
+  .hero__media picture { display: block; height: 100%; }
+  .hero__img, .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 30%;
+    filter: saturate(1.06) sepia(0.06) contrast(1.03); }
+  .hero__img { position: relative; }
+  .hero__video { opacity: 0; transition: opacity 1.2s var(--ease-out); }
   .hero__video[data-playing] { opacity: 1; }
-  .hero__caption { position: absolute; right: var(--page-margin); top: var(--space-4); display: flex; align-items: center; gap: var(--space-3);
-    color: var(--ivoire-100); text-shadow: 0 1px 12px rgb(38 20 10 / 0.6); }
-  .hero__caption-rule { width: 28px; height: var(--rule-weight); background: var(--orange-500); }
 
-  /* — Contenu : le titre remonte sur le fondu de l'image — */
-  .hero__content { display: grid; gap: var(--space-6); margin-top: calc(var(--space-9) * -1); }
-  .hero__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); order: -1; }
-  .hero__folio { color: var(--sable-300); }
-  .hero__title { position: relative; font-size: clamp(3rem, 12.5vw, 8.5rem); color: var(--ivoire-100); text-wrap: balance; }
+  /* Dégradé brun (tons de la marque) : sombre en bas pour le texte, léger en haut. */
+  .hero__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(to top, var(--brun-950) 0%, rgb(38 20 10 / 0.94) 42%, rgb(38 20 10 / 0.5) 62%, rgb(38 20 10 / 0.08) 80%, rgb(38 20 10 / 0.4) 100%); }
+
+  /* — Contenu — */
+  .hero__content { position: relative; display: grid; gap: var(--space-5); padding-block: var(--space-10) var(--space-7); }
+  .hero__eyebrow { color: var(--sable-300); }
+  .hero__city { display: none; }
+  @media (min-width: 640px) { .hero__city { display: inline; } }
+  .hero__title { font-size: clamp(2.9rem, 12vw, 8.5rem); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
   .hero__title :global(em) { color: var(--orange-500); }
   .hero__body { display: grid; gap: var(--space-6); }
-  .hero__sub { max-width: 34ch; color: var(--sable-300); }
-  .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
-  .hero__ctas :global(.wa-btn) { flex: 1 1 260px; }
-  .hero__facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); font-size: var(--fs-small); color: var(--sable-300);
-    padding-top: var(--space-5); border-top: var(--hairline) solid var(--brun-700); }
-  .hero__facts li { display: inline-flex; align-items: center; gap: var(--space-3); }
-  .hero__facts li::before { content: ''; width: 18px; height: var(--rule-weight); background: var(--orange-500); }
-  .hero__fact-num { color: var(--ivoire-100); font-weight: 600; }
+  .hero__sub { max-width: 36ch; font-size: var(--fs-body); line-height: 1.55; color: var(--ivoire-100); opacity: 0.86; }
+  .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
+  .hero__ctas :global(.wa-btn) { flex: 1 1 100%; }
+  .hero__ctas :global(.hero__more) { color: var(--ivoire-100); }
+  .hero__price { display: none; }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     .hero__ctas :global(.wa-btn) { flex: 0 0 auto; }
   }
   @media (min-width: 1024px) {
-    .hero { min-height: calc(100svh - var(--header-h)); align-content: center; padding-block: var(--space-8); }
-    .hero__media { position: absolute; inset: 0 0 0 auto; width: 64%; }
-    .hero__frame { height: 100%; max-height: none; aspect-ratio: auto;
-      -webkit-mask-image: linear-gradient(to right, transparent 4%, #000 48%); mask-image: linear-gradient(to right, transparent 4%, #000 48%); }
-    .hero__caption { top: auto; bottom: var(--space-7); }
-    .hero__content { margin-top: 0; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--space-7); }
-    .hero__meta { grid-column: 1 / -1; justify-content: flex-start; gap: var(--space-7); }
-    .hero__title { grid-column: 1 / span 8; font-size: clamp(3.5rem, 7vw, 8.5rem); text-shadow: 0 2px 40px rgb(38 20 10 / 0.35); }
-    .hero__body { grid-column: 1 / span 5; }
+    .hero { min-height: max(680px, calc(100svh - var(--header-h))); }
+    .hero__media { left: 26%; }
+    .hero__img, .hero__video { object-position: 50% 50%; }
+    .hero__shade { background:
+      linear-gradient(to right, var(--brun-950) 0%, var(--brun-950) 26%, rgb(38 20 10 / 0.72) 38%, rgb(38 20 10 / 0.1) 62%, transparent 78%),
+      linear-gradient(to top, rgb(38 20 10 / 0.85) 0%, transparent 38%); }
+    .hero__content { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--space-6); padding-block: var(--space-10) var(--space-8); align-items: end; }
+    .hero__eyebrow, .hero__title { grid-column: 1 / span 8; }
+    .hero__title { font-size: clamp(4rem, 7.4vw, 8.5rem); }
+    .hero__body { grid-column: 1 / span 6; }
+    .hero__price { grid-column: 10 / -1; grid-row: 3; justify-self: end; display: grid; justify-items: end; gap: var(--space-2); text-align: right; }
+    .hero__price-label { font-size: var(--fs-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--sable-300); }
+    .hero__price-num { font-family: var(--font-display); font-weight: 500; font-size: clamp(3.5rem, 5vw, 5rem); line-height: 0.9; }
+    .hero__price-num small { font-family: var(--font-text); font-size: var(--fs-eyebrow); letter-spacing: var(--tracking-eyebrow); margin-left: 4px; }
   }
 
-  /* — Entrée (CSS, démarre au premier rendu ; décalée si l'intro est jouée) — */
-  :global(html.motion) .hero__frame { animation: hero-clip var(--dur-reveal-long) var(--ease-out) var(--hero-delay, 0.1s) both; }
-  :global(html.motion) .hero__img { animation: hero-zoom 1.8s var(--ease-out) var(--hero-delay, 0.1s) both; }
+  /* — Entrée (CSS, au premier rendu ; décalée si l'intro est jouée) — */
+  :global(html.motion) .hero__img { animation: hero-zoom 2.4s var(--ease-out) var(--hero-delay, 0.1s) both; }
+  :global(html.motion) .hero__shade { animation: hero-shade 1.4s var(--ease-out) var(--hero-delay, 0.1s) both; }
   :global(html.motion) .hero__title .line > span { animation: hero-line var(--dur-reveal) var(--ease-out) both;
-    animation-delay: calc(var(--hero-delay, 0.1s) + 0.15s + var(--l) * 0.09s); }
-  :global(html.motion) .hero__meta, :global(html.motion) .hero__body, :global(html.motion) .hero__caption {
-    animation: hero-fade var(--dur-reveal) var(--ease-out) both; animation-delay: calc(var(--hero-delay, 0.1s) + 0.45s); }
+    animation-delay: calc(var(--hero-delay, 0.1s) + 0.25s + var(--l) * 0.1s); }
+  :global(html.motion) .hero__eyebrow { animation: hero-fade var(--dur-reveal) var(--ease-out) both; animation-delay: calc(var(--hero-delay, 0.1s) + 0.15s); }
+  :global(html.motion) .hero__body, :global(html.motion) .hero__price {
+    animation: hero-fade var(--dur-reveal) var(--ease-out) both; animation-delay: calc(var(--hero-delay, 0.1s) + 0.55s); }
   :global(html.has-intro) .hero { --hero-delay: 1s; }
-  @keyframes hero-clip { from { clip-path: inset(8% 6% 8% 6%); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes hero-zoom { from { transform: scale(1.15); } to { transform: scale(1); } }
+  @keyframes hero-zoom { from { transform: scale(1.14); } to { transform: scale(1); } }
+  @keyframes hero-shade { from { opacity: 0.4; } to { opacity: 1; } }
   @keyframes hero-line { from { transform: translateY(105%); } to { transform: none; } }
-  @keyframes hero-fade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes hero-fade { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 </style>

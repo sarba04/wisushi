@@ -25,6 +25,7 @@ export function boot() {
   initTracking();
   if (document.querySelector('[data-ticket]')) import('./cart').then((m) => m.initCart());
   initHeroVideo();
+  initLazyVideos();
   if (document.documentElement.classList.contains('draft-mode')) $('[data-draft-banner]')?.removeAttribute('hidden');
   const avisForm = $<HTMLFormElement>('#review-form-page');
   if (avisForm) import('./review-form').then((m) => m.initReviewForm(avisForm));
@@ -48,6 +49,29 @@ function initHeroVideo() {
   if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300), { once: true });
 }
 
+/* — Vidéos secondaires : chargées et lues seulement quand elles sont visibles, en pause sinon — */
+function initLazyVideos() {
+  const vids = $$<HTMLVideoElement>('[data-lazy-video]');
+  if (!vids.length || reduceMotion() || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) {
+        if (!v.dataset.loaded) {
+          v.dataset.loaded = '1';
+          for (const [type, src] of [['video/webm', v.dataset.srcWebm], ['video/mp4', v.dataset.srcMp4]] as const) {
+            if (!src) continue;
+            const s = document.createElement('source'); s.type = type; s.src = src; v.append(s);
+          }
+          v.load();
+        }
+        v.play().catch(() => { /* poster affiché */ });
+      } else if (v.dataset.loaded) v.pause();
+    }
+  }, { rootMargin: '200px 0px' });
+  vids.forEach((v) => io.observe(v));
+}
+
 /* — Intro : « Passer » (clic ou Échap) — */
 function initIntro() {
   const h = document.documentElement;
@@ -69,15 +93,12 @@ function initReveals() {
   addEventListener('reveal:observe', ((e: CustomEvent<HTMLElement[]>) => e.detail.forEach((el) => { el.dataset.in = 'false'; io.observe(el); })) as EventListener);
 }
 
-/* — En-tête : masqué au scroll bas, visible au scroll haut, compact ; barre de progression — */
+/* — En-tête : masqué au scroll bas, visible au scroll haut, compact — */
 function initHeader() {
   const header = $('[data-header]');
-  const bar = $('[data-progress]');
   let lastY = scrollY, ticking = false;
   const update = () => {
     const y = scrollY;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
     if (header) {
       header.toggleAttribute('data-compact', y > 80);
       const menuOpen = document.body.hasAttribute('data-menu-open');

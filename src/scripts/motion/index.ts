@@ -5,11 +5,10 @@
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { ease, dur } from '../../lib/motion';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
@@ -19,15 +18,11 @@ export function initMotion() {
   gsap.defaults({ ease: ease.out, duration: dur.reveal });
   const lenis = initLenis();
   heroParallax();
-  ghostNumbers();
-  conceptWords();
-  brushStrokes();
   marqueeVelocity();
   craft();
   steps();
   reviewColumns();
   addEventListener('reviews:rendered', () => { reviewColumns(); ScrollTrigger.refresh(); });
-  cursor();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   addEventListener('load', () => ScrollTrigger.refresh());
 }
@@ -44,42 +39,15 @@ function initLenis() {
   return lenis;
 }
 
-/* — Hero : parallaxe douce de la photo (≤ 10 %) — */
+/* — Hero : au scroll, le média s'enfonce lentement (scale + parallaxe ≤ 10 %), le texte s'éloigne et s'efface — */
 function heroParallax() {
-  const img = $('[data-parallax]');
   const hero = $('[data-hero]');
-  if (!img || !hero) return;
-  // L'entrée CSS (zoom) est terminée : on reprend la main sur la transformation.
-  gsap.to(img, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-}
-
-/* — Chiffres géants : dérive lente, profondeur sans ombre — */
-function ghostNumbers() {
-  $$('[data-ghost]').forEach((el) => {
-    gsap.fromTo(el, { yPercent: -12 }, { yPercent: 12, ease: 'none',
-      scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
-}
-
-/* — Concept : les mots du manifeste « s'encrent » au fil du scroll (scrub) — */
-function conceptWords() {
-  const el = $('[data-scrub-words]');
-  if (!el) return;
-  const split = new SplitText(el, { type: 'words', wordsClass: 'word', aria: 'none' });
-  gsap.fromTo(split.words, { opacity: 0.22 }, {
-    opacity: 1, ease: 'none', stagger: 0.1,
-    scrollTrigger: { trigger: el, start: 'top 78%', end: 'bottom 42%', scrub: true },
-  });
-}
-
-/* — Geste de pinceau : se dessine au scroll — */
-function brushStrokes() {
-  $$<SVGSVGElement>('[data-brush]').forEach((svg) => {
-    const path = svg.querySelector('path');
-    if (!path) return;
-    gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
-      scrollTrigger: { trigger: svg.closest('section') ?? svg, start: 'top 70%', end: 'bottom 60%', scrub: 0.6 } });
-  });
+  const media = $('[data-hero-figure]');
+  const content = $('[data-hero-content]');
+  if (!hero || !media) return;
+  const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+  gsap.to(media, { yPercent: 10, scale: 1.06, ease: 'none', scrollTrigger: st });
+  if (content) gsap.to(content, { yPercent: -12, opacity: 0.2, ease: 'none', scrollTrigger: { ...st, end: 'bottom 20%' } });
 }
 
 /* — Marquee : vitesse modulée par la vélocité du scroll (et sens inversé en remontant) — */
@@ -148,20 +116,3 @@ function reviewColumns() {
   });
 }
 
-/* — Curseur (desktop, souris uniquement) : point brun qui grandit avec « Commander » sur les cartes — */
-function cursor() {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const dot = document.createElement('div');
-  dot.className = 'cursor';
-  dot.setAttribute('aria-hidden', 'true');
-  dot.innerHTML = '<span class="cursor__dot"><span class="cursor__label">Commander</span></span>';
-  document.body.appendChild(dot);
-  const x = gsap.quickTo(dot, 'x', { duration: 0.35, ease: 'power3' });
-  const y = gsap.quickTo(dot, 'y', { duration: 0.35, ease: 'power3' });
-  addEventListener('pointermove', (e) => { x(e.clientX); y(e.clientY); dot.dataset.on = 'true'; }, { passive: true });
-  document.addEventListener('pointerleave', () => (dot.dataset.on = 'false'));
-  document.addEventListener('pointerover', (e) => {
-    const t = e.target as HTMLElement;
-    dot.dataset.mode = t.closest('[data-cursor="order"]') && !t.closest('a, button') ? 'order' : t.closest('a, button, input, select, textarea, label') ? 'hidden' : '';
-  });
-}
