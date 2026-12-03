@@ -3,8 +3,8 @@
  * S2 — 01 · Le concept.
  * 1) Titre avec chiffre géant en filigrane (parallaxe) ; manifeste en très grand corps dont les mots
  *    s'encrent au scroll, geste de pinceau qui se dessine dans la marge.
- * 2) Les 4 piliers = un jeu de grandes cartes qui s'empilent (sticky, CSS pur : lisible sans JS) ;
- *    chaque carte posée recule et s'assombrit quand la suivante arrive (motion uniquement).
+ * 2) Les 4 piliers : une grille claire de 4 cartes (4 colonnes desktop, 2 tablette, 1 mobile),
+ *    révélées en cascade (masque + montée), qui se lit en un coup d'œil.
  * Tonalités alternées issues des tokens (ivoire clair, brun, sable, orange) — aucun nouveau texte.
  */
 import SectionTitle from '../components/SectionTitle.astro';
@@ -23,18 +23,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </div>
 
-  <ol class="container concept__deck" role="list" data-deck>
+  <ol class="container concept__deck" role="list">
     {pillars.map((p, i) => (
       <li class:list={['pillar', `pillar--${tones[i % tones.length]}`]} style={`--i:${i}`} data-pillar>
         <img class="pillar__mark" src={tones[i % tones.length] === 'dark' ? '/assets/icons/app_WITISUSHI.svg' : '/assets/brand/03_monogramme_WT.svg'} alt="" aria-hidden="true" loading="lazy" decoding="async" width="400" height="300" />
-        <p class="eyebrow pillar__kicker"><span>{t('concept.eyebrow')}</span><span class="tabular">{pad(i + 1)} / {pad(pillars.length)}</span></p>
         <span class="pillar__num tabular" aria-hidden="true" data-pillar-num>{pad(i + 1)}</span>
         <div class="pillar__body">
           <span class="pillar__rule" aria-hidden="true"></span>
           <h3 class="pillar__title">{clean(p.title)}</h3>
           <p class="pillar__text" {...(isDraftText(p.text) ? { 'data-draft': '' } : {})}>{clean(p.text)}</p>
         </div>
-        <span class="pillar__dim" aria-hidden="true" data-pillar-dim></span>
       </li>
     ))}
   </ol>
@@ -55,51 +53,41 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .concept__mani { grid-column: 3 / -1; }
   }
 
-  /* — 2. Cartes empilées — */
-  .concept__deck { display: grid; gap: var(--space-6); margin-top: clamp(96px, 12vw, 180px); padding-bottom: var(--space-4); }
-  .pillar { --top: calc(var(--header-h) + 16px + var(--i) * 14px);
-    position: sticky; top: var(--top); isolation: isolate; overflow: hidden;
-    display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-6);
-    min-height: min(68svh, 560px); padding: clamp(24px, 4vw, 56px); border-radius: var(--radius-card);
-    background: var(--tone-bg); color: var(--tone-fg); transform-origin: 50% 0; }
-  .pillar--light  { --tone-bg: var(--ivoire-50);  --tone-fg: var(--brun-900); --tone-num: var(--orange-text); --tone-rule: var(--orange-500); --tone-muted: var(--brun-700); }
-  .pillar--dark   { --tone-bg: var(--brun-900);   --tone-fg: var(--ivoire-100); --tone-num: var(--orange-500); --tone-rule: var(--orange-500); --tone-muted: var(--sable-300); }
-  .pillar--sand   { --tone-bg: var(--sable-200);  --tone-fg: var(--brun-900); --tone-num: var(--brun-900); --tone-rule: var(--brun-900); --tone-muted: var(--brun-700); }
-  .pillar--orange { --tone-bg: var(--orange-500); --tone-fg: var(--brun-900); --tone-num: var(--brun-900); --tone-rule: var(--brun-900); --tone-muted: var(--brun-900); }
+  /* — 2. Les 4 piliers : grille claire — */
+  .concept__deck { display: grid; gap: var(--space-4); margin-top: clamp(64px, 9vw, 140px); padding-inline: var(--page-margin); }
+  .pillar { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-rows: auto 1fr; gap: var(--space-8);
+    padding: clamp(24px, 2.6vw, 40px); border-radius: var(--radius-card); background: var(--tone-bg); color: var(--tone-fg);
+    transition: transform var(--dur-ui) var(--ease-out); }
+  .pillar--light  { --tone-bg: var(--ivoire-50);  --tone-fg: var(--brun-900); --tone-num: var(--orange-text); --tone-rule: var(--orange-500); }
+  .pillar--dark   { --tone-bg: var(--brun-900);   --tone-fg: var(--ivoire-100); --tone-num: var(--orange-500); --tone-rule: var(--orange-500); }
+  .pillar--sand   { --tone-bg: var(--sable-200);  --tone-fg: var(--brun-900); --tone-num: var(--brun-900); --tone-rule: var(--brun-900); }
+  .pillar--orange { --tone-bg: var(--orange-500); --tone-fg: var(--brun-900); --tone-num: var(--brun-900); --tone-rule: var(--brun-900); }
   .pillar--light { outline: var(--hairline) solid var(--rule); outline-offset: -1px; }
-
-  .pillar__mark { position: absolute; z-index: -1; right: -6%; bottom: -10%; width: min(70%, 520px); height: auto; opacity: 0.06; pointer-events: none; }
-  .pillar--dark .pillar__mark { width: min(60%, 440px); opacity: 0.1; } /* monogramme ivoire sur carré brun : le carré se fond */
-  .pillar__kicker { display: flex; justify-content: space-between; gap: var(--space-4); color: var(--tone-muted); }
-  .pillar__num { align-self: center; font-family: var(--font-display); font-style: italic; font-weight: 500; line-height: 0.8;
-    font-size: clamp(7rem, 24vw, 22rem); letter-spacing: -0.04em; color: var(--tone-num); }
-  .pillar__body { display: grid; gap: var(--space-4); max-width: 40ch; }
-  .pillar__rule { width: clamp(48px, 6vw, 88px); height: var(--rule-weight); background: var(--tone-rule); transform-origin: left; }
-  .pillar__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.2vw, 4rem); line-height: 1.02; letter-spacing: -0.015em; }
-  .pillar__text { font-size: var(--fs-body); line-height: 1.55; color: var(--tone-fg); opacity: 0.88; }
-  .pillar__dim { position: absolute; inset: 0; z-index: 5; background: var(--brun-950); opacity: 0; pointer-events: none; }
-
-  /* Mobile : cartes compactes, le texte d'abord (le chiffre reste un repère, pas un décor plein écran). */
-  @media (max-width: 1023px) {
-    .pillar { min-height: 0; gap: var(--space-4); }
-    .pillar__num { font-size: clamp(4rem, 20vw, 7rem); }
-    .pillar__title { font-size: clamp(1.75rem, 7vw, 2.5rem); }
+  .pillar__mark { position: absolute; z-index: -1; right: -18%; bottom: -14%; width: 80%; height: auto; opacity: 0.06; pointer-events: none;
+    transition: transform var(--dur-reveal) var(--ease-out); }
+  .pillar--dark .pillar__mark { opacity: 0.1; } /* monogramme ivoire sur carré brun : le carré se fond */
+  .pillar__num { font-family: var(--font-display); font-style: italic; font-weight: 500; line-height: 0.85;
+    font-size: clamp(3.5rem, 6vw, 5.5rem); letter-spacing: -0.03em; color: var(--tone-num); }
+  .pillar__body { align-self: start; display: grid; gap: var(--space-3); }
+  .pillar__rule { width: 48px; height: var(--rule-weight); background: var(--tone-rule); transform-origin: left; }
+  .pillar__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.6rem, 2.2vw, 2.1rem); line-height: 1.05; letter-spacing: -0.01em; }
+  .pillar__text { font-size: 1rem; line-height: 1.55; color: var(--tone-fg); opacity: 0.88; }
+  @media (hover: hover) {
+    .pillar:hover { transform: translateY(-6px); transition-delay: 0s !important; }
+    .pillar:hover .pillar__mark { transform: rotate(-6deg) scale(1.06); }
   }
-  @media (min-width: 1024px) {
-    .pillar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--gutter); min-height: min(70svh, 600px); }
-    .pillar__kicker { grid-column: 1 / -1; }
-    .pillar__num { align-self: end; }
-    .pillar__body { align-self: end; justify-self: end; }
-  }
+  @media (min-width: 640px) { .concept__deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pillar { min-height: 320px; } }
+  @media (min-width: 1200px) { .concept__deck { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); } .pillar { min-height: 400px; } }
 
   /* Entrée (motion) : numéro et contenu montent à l'arrivée de la carte ; filet tracé. */
-  :global(html.motion) .pillar :is(.pillar__num, .pillar__body) { transition: transform 1.1s var(--ease-out), opacity 0.9s var(--ease-out); }
-  :global(html.motion) .pillar .pillar__body { transition-delay: 0.12s; }
-  :global(html.motion) .pillar:not([data-in='true']) .pillar__num { transform: translateY(30%); opacity: 0; }
+  :global(html.motion) .pillar { transition: transform 1s var(--ease-out), opacity 0.8s var(--ease-out), clip-path 1s var(--ease-out); transition-delay: calc(var(--i) * 0.08s); }
+  :global(html.motion) .pillar:not([data-in='true']) { opacity: 0; transform: translateY(48px); }
+  :global(html.motion) .pillar :is(.pillar__num, .pillar__body) { transition: transform 1.1s var(--ease-out), opacity 0.9s var(--ease-out); transition-delay: calc(var(--i) * 0.08s + 0.15s); }
+    :global(html.motion) .pillar:not([data-in='true']) .pillar__num { transform: translateY(30%); opacity: 0; }
   :global(html.motion) .pillar:not([data-in='true']) .pillar__body { transform: translateY(40px); opacity: 0; }
   :global(html.motion) .pillar .pillar__rule { transition: transform 1s var(--ease-out) 0.3s; }
   :global(html.motion) .pillar:not([data-in='true']) .pillar__rule { transform: scaleX(0); }
   @media (prefers-reduced-motion: reduce) {
-    :global(html.motion) .pillar:not([data-in='true']) :is(.pillar__num, .pillar__body, .pillar__rule) { transform: none; }
+    :global(html.motion) .pillar:not([data-in='true']), :global(html.motion) .pillar:not([data-in='true']) :is(.pillar__num, .pillar__body, .pillar__rule) { transform: none; }
   }
 </style>

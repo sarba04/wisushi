@@ -22,11 +22,14 @@ const year = new Date().getFullYear();
       <p class="muted">{site.city}, {site.country}</p>
       <WhatsAppButton placement="footer" />
     </div>
-    <div class="ft__col">
-      <p class="eyebrow ft__label">{t('footer.follow')}</p>
-      {site.instagramUrl ? <a class="ft__link" href={site.instagramUrl} target="_blank" rel="noopener me">Instagram <Icon name="arrow-up-right" size={16} /></a> : <span class="ft__link muted">Instagram · {t('social.soon')}</span>}
-      {site.tiktokUrl ? <a class="ft__link" href={site.tiktokUrl} target="_blank" rel="noopener me">TikTok <Icon name="arrow-up-right" size={16} /></a> : <span class="ft__link muted">TikTok · {t('social.soon')}</span>}
-    </div>
+    {/* Réseaux : affichés seulement quand leur lien est renseigné (rien d'« à venir » en public). */}
+    {(site.instagramUrl || site.tiktokUrl) && (
+      <div class="ft__col">
+        <p class="eyebrow ft__label">{t('footer.follow')}</p>
+        {site.instagramUrl && <a class="ft__link" href={site.instagramUrl} target="_blank" rel="noopener me">Instagram <Icon name="arrow-up-right" size={16} /></a>}
+        {site.tiktokUrl && <a class="ft__link" href={site.tiktokUrl} target="_blank" rel="noopener me">TikTok <Icon name="arrow-up-right" size={16} /></a>}
+      </div>
+    )}
     <div class="ft__bottom">
       <p class="small muted">© <span data-year>{year}</span> WITISUSHI. {t('footer.rights')}</p>
       <ul class="ft__legal small" role="list">

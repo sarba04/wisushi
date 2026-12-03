@@ -8,6 +8,9 @@ import SavoirFaire from '../sections/SavoirFaire.astro';
 import HowToOrder from '../sections/HowToOrder.astro';
 import Reviews from '../sections/Reviews.astro';
 import Social from '../sections/Social.astro';
+import { site } from '../config/site';
+// « Suivez-nous » n'apparaît qu'une fois au moins un lien Instagram / TikTok renseigné.
+const hasSocial = Boolean(site.instagramUrl || site.tiktokUrl);
 ---
 <BaseLayout home intro path="/">
   <!-- Pages empilées : dans chaque .stack, la 1re section reste posée pendant que la 2e la recouvre (motion uniquement). -->
@@ -18,5 +21,5 @@ import Social from '../sections/Social.astro';
   <SavoirFaire />
   <HowToOrder />
   <Reviews />
-  <Social />
+  {hasSocial && <Social />}
 </BaseLayout>
