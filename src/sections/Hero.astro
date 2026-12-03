@@ -15,6 +15,14 @@ import { site } from '../config/site';
 import { getAvailableProducts } from '../lib/products';
 const live = await getAvailableProducts();
 const from = Math.min(...live.map((p) => p.price));
+const samePieces = live.every((p) => p.pieces === live[0]?.pieces);
+// Faits clairs et vérifiables, calculés depuis la carte : quoi, combien, comment commander.
+const facts = [
+  t('hero.factWhat'),
+  samePieces ? t('hero.factMenu', { n: live.length, pieces: live[0]?.pieces ?? 6, price: from })
+             : t('hero.factMenu', { n: live.length, pieces: '', price: from }).replace(' ·  pièces', ''),
+  t('hero.factOrder', { city: site.city }),
+];
 ---
 <section class="hero" id="accueil" data-theme="dark" aria-labelledby="hero-title" data-hero>
   <figure class="hero__media" data-hero-figure>
@@ -42,6 +50,10 @@ const from = Math.min(...live.map((p) => p.price));
         <Button href="#carte" variant="ghost" size="lg" class="hero__more">{t('hero.ctaSecondary')} <Icon name="arrow-down" size={18} class="icon--arrow" /></Button>
       </div>
     </div>
+
+    <ul class="hero__facts" aria-label={t('hero.factsLabel')}>
+      {facts.map((f) => <li>{f}</li>)}
+    </ul>
 
     <p class="hero__price" aria-label={t('hero.tagFrom', { price: from })}>
       <span class="hero__price-label">{t('hero.priceFrom')}</span>
@@ -81,6 +93,12 @@ const from = Math.min(...live.map((p) => p.price));
   .hero__ctas :global(.wa-btn) { flex: 1 1 100%; }
   .hero__ctas :global(.hero__more) { color: var(--ivoire-100); }
   .hero__price { display: none; }
+  /* Faits : lisibles d'un coup d'œil, filet orange de la marque en puce. */
+  .hero__facts { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) 0 0; list-style: none; border-top: var(--hairline) solid color-mix(in srgb, var(--sable-300) 35%, transparent);
+    font-size: var(--fs-small, 0.9375rem); font-weight: 500; color: var(--ivoire-100); }
+  .hero__facts li { display: flex; align-items: center; gap: var(--space-3); }
+  .hero__facts li::before { content: ''; flex: none; width: 14px; height: var(--rule-weight); background: var(--orange-500); }
+  @media (min-width: 1024px) { .hero__facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); } }
 
   @media (min-width: 640px) {
     .hero__ctas :global(.wa-btn) { flex: 0 0 auto; }

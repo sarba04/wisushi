@@ -79,6 +79,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .pillar__text { font-size: var(--fs-body); line-height: 1.55; color: var(--tone-fg); opacity: 0.88; }
   .pillar__dim { position: absolute; inset: 0; z-index: 5; background: var(--brun-950); opacity: 0; pointer-events: none; }
 
+  /* Mobile : cartes compactes, le texte d'abord (le chiffre reste un repère, pas un décor plein écran). */
+  @media (max-width: 1023px) {
+    .pillar { min-height: 0; gap: var(--space-4); }
+    .pillar__num { font-size: clamp(4rem, 20vw, 7rem); }
+    .pillar__title { font-size: clamp(1.75rem, 7vw, 2.5rem); }
+  }
   @media (min-width: 1024px) {
     .pillar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--gutter); min-height: min(70svh, 600px); }
     .pillar__kicker { grid-column: 1 / -1; }

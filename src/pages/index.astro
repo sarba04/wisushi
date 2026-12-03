@@ -11,9 +11,11 @@ import Social from '../sections/Social.astro';
 ---
 <BaseLayout home intro path="/">
   <!-- Pages empilées : dans chaque .stack, la 1re section reste posée pendant que la 2e la recouvre (motion uniquement). -->
-  <div class="stack"><Hero /><Concept /></div>
+  <!-- La carte arrive juste après l'accueil : le visiteur voit tout de suite quoi, combien et comment commander. -->
+  <div class="stack"><Hero /><Signatures /></div>
   <Marquee />
-  <div class="stack"><Signatures /><SavoirFaire /></div>
+  <Concept />
+  <SavoirFaire />
   <HowToOrder />
   <Reviews />
   <Social />

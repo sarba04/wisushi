@@ -37,15 +37,19 @@
   "hero": {
     "eyebrow": "Sushi · Manioc · Vivriers ivoiriens",
     "title": "[À VALIDER] La terre ivoirienne,\n*roulée* avec précision.",
-    "subtitle": "[À VALIDER] Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale.",
+    "subtitle": "[À VALIDER] Des sushis qui intègrent le manioc et les produits vivriers de Côte d'Ivoire. Choisissez votre création, commandez en un message WhatsApp.",
     "ctaSecondary": "Découvrir la carte",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
     "videoLabel": "Vidéo de présentation d'une création WITISUSHI",
-    "priceFrom": "À partir de"
+    "priceFrom": "À partir de",
+    "factWhat": "Sushi au manioc & vivriers ivoiriens",
+    "factMenu": "{n} créations · {pieces} pièces · dès {price} DH",
+    "factOrder": "Commande sur WhatsApp · {city}",
+    "factsLabel": "En bref"
   },
   "concept": {
-    "number": "01",
+    "number": "02",
     "eyebrow": "Le concept",
     "title": "[À VALIDER] Une autre façon de *goûter* l'Afrique.",
     "manifesto": "[À VALIDER] Le savoir-faire culinaire ivoirien mérite sa place à la grande table. Nous le prenons au sérieux : le manioc et les produits vivriers deviennent la matière d'une création précise, généreuse et ouverte sur le monde.",
@@ -77,10 +81,10 @@
     ]
   },
   "signatures": {
-    "number": "02",
-    "eyebrow": "Signatures",
+    "number": "01",
+    "eyebrow": "La carte",
     "title": "[À VALIDER] Nos créations *signatures*.",
-    "intro": "[À VALIDER] Quatre pièces pour entrer dans l'univers WITISUSHI. Chacune se commande en un geste.",
+    "intro": "[À VALIDER] Quatre créations de 6 pièces. Touchez « Commander » : votre message WhatsApp est déjà écrit, il ne reste qu'à l'envoyer.",
     "plate": "Planche",
     "pieces": "{n} pièces",
     "order": "Commander",
