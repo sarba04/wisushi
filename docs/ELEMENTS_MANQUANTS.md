@@ -31,7 +31,8 @@ Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À r
 - ⚠️ **Quel produit montre cette vidéo ?** Elle n'est associée à aucune ligne de la carte tant que ce n'est pas confirmé. Légende provisoire : « Création signature WITISUSHI ».
 
 ## 2. Visuels non fournis
-- ⚠️ Photos des 3 autres produits (Crunchy Thon Avocat, Makis Thon Frit Avocat, Makis Truite Frite Avocat). Placeholder brandé en attendant.
+- ⚠️ Photos des 3 autres produits (Crunchy Thon Avocat, Makis Thon Frit Avocat, Makis Truite Frite Avocat). Emplacement brandé (monogramme, « Création signature », sans mention « photo à venir ») en attendant. Ajout direct dans `/admin` → Carte.
+- ⚠️ Descriptions courtes des 4 créations (ingrédients, goût) : **non inventées**, champ vide = masqué. À saisir dans `/admin` → Carte.
 - ⚠️ **Quel produit montre `sushi-01` ?** Elle est associée à Crunchy Truite Avocat (Planche I) et utilisée dans le Hero ; la légende « Planche I — Crunchy Truite Avocat » est à confirmer.
 - ℹ️ Photos sans visage : le geste, les ingrédients (manioc, vivriers). La section Savoir-faire utilise pour l'instant les deux photos produit ; ajoutez une entrée dans `craft.visuals` (fr.json) pour chaque nouvelle photo.
 - ℹ️ Motif du packaging (slot `--pattern-url` prévu dans `src/styles/tokens.css`, non inventé).
@@ -39,7 +40,8 @@ Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À r
 
 ## 3. Informations
 - ⛔ Nom de domaine (canonical, sitemap, Open Graph, QR code).
-- ⚠️ URL Instagram, URL TikTok (vides = « Lien à venir »).
+- ⚠️ URL Instagram, URL TikTok (vides = section « Suivez-nous » et liens du pied de page masqués).
+- ⚠️ Livraison ou retrait, zones, horaires, moyens de paiement, frais éventuels : **non publiés** (non confirmés). Le site dit qu'ils sont précisés sur WhatsApp (section « Bon à savoir » et tiroir « Ma commande »).
 - ⚠️ Orthographe officielle : WITISUSHI ou WITI SUSHI (WITISUSHI utilisé, comme sur le logo).
 - ⚠️ Validation finale du logo (charte « pour validation »).
 - ⚠️ Prix d'appel « à partir de 50 MAD » : **non affiché** (aucun produit à ce prix). À confirmer ou abandonner.

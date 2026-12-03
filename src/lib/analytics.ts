@@ -3,7 +3,7 @@
  * whatsapp_click { product, placement }, review_open { placement }, review_submit { rating }.
  * Les éléments portant data-track="whatsapp_click" sont suivis automatiquement (voir initTracking).
  */
-export type Placement = 'hero' | 'card' | 'steps' | 'floating' | 'footer' | 'header' | 'menu';
+export type Placement = 'hero' | 'card' | 'steps' | 'floating' | 'footer' | 'header' | 'menu' | 'cart' | 'infos';
 
 export function track(event: string, props: Record<string, string> = {}) {
   try {

@@ -4,11 +4,16 @@ Date : 2026-12-03 · Build : `npm run build` sans erreur · `astro check` : 0 er
 
 Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`.
 
+## Refonte premium (panier, cartes, accueil mobile, Bon à savoir)
+
+- **Tests automatiques** (`node tests/e2e.mjs`) : tous réussis. Nouveaux cas : accès « Ma commande » dans l'en-tête, compteur, tiroir limité aux créations choisies, total 335 DH, sous-total de ligne, message WhatsApp inchangé, « Retirer », tiroir vide (envoi impossible), bouton flottant « Ma commande · total », retour au lien WhatsApp général, accueil sans intro.
+- **Largeurs 375, 390, 430, 768 et 1440 px** : aucun défilement horizontal, aucune erreur console, aucune cible tactile < 24 px. Pages `/avis`, `/admin`, `/mentions-legales`, `/404` : aucune erreur console.
+
 ## Lighthouse mobile (Moto G simulé, 4G lente)
 
 | Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| `/` (staging) | 96 | 100 | 100 | 69* | 2,4 s** | 0 | 90 ms |
+| `/` (staging, refonte premium) | 97 | 100 | 100 | 69* | 2,5 s** | 0,001 | 10 ms |
 | `/avis` (staging) | 100 | 100 | 100 | 69* | 1,5 s | 0 | 0 ms |
 | `/` (production) | — | — | — | **100** | — | — | — |
 

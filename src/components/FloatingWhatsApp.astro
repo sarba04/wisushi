@@ -23,6 +23,8 @@ const href = buildWhatsAppLink();
   .fwa[data-pulse]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--rule-weight) solid var(--orange-500);
     animation: fwa-pulse 1.2s var(--ease-out) 0.4s 1 both; }
   .fwa .fwa__label { display: none; }
+  /* Commande en cours : le bouton devient « Ma commande · total » (brun, lisible, ouvre le tiroir). */
+  .fwa[data-cart] { background: var(--brun-900); color: var(--ivoire-100); }
   @keyframes fwa-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
   @media (max-width: 1023px) { .fwa .fwa__label { display: inline; } }
   @media (min-width: 1024px) { .fwa { display: none; } }

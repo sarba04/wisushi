@@ -103,6 +103,16 @@ const facts = [
   @media (min-width: 640px) {
     .hero__ctas :global(.wa-btn) { flex: 0 0 auto; }
   }
+  /* Mobile et tablette : photo en haut (plein cadre), texte dessous sur fond brun.
+     Le titre ne passe plus sur les zones claires de l'image : lisibilité parfaite, composition éditoriale. */
+  @media (max-width: 1023px) {
+    .hero { min-height: 0; align-items: start; }
+    .hero__media { position: relative; inset: auto; grid-row: 1; height: clamp(260px, 52vw, 460px); }
+    .hero__shade { inset: auto 0 auto 0; top: 0; grid-row: 1; height: clamp(260px, 52vw, 460px);
+      background: linear-gradient(to top, var(--brun-950) 0%, rgb(38 20 10 / 0.55) 22%, transparent 48%); }
+    .hero__content { grid-row: 2; margin-top: calc(-1 * var(--space-8)); padding-block: 0 var(--space-8); }
+    .hero__img, .hero__video { object-position: 55% 45%; }
+  }
   @media (min-width: 1024px) {
     .hero { min-height: max(680px, calc(100svh - var(--header-h))); }
     .hero__media { left: 26%; }

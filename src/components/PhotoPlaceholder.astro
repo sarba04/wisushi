@@ -1,14 +1,22 @@
 ---
 /**
- * Placeholder photo brandé : fond brun, monogramme WT en filigrane, mention « Photo à venir ».
- * Jamais d'image générée ni de banque d'images à la place d'un vrai produit.
+ * Emplacement photo brandé, en attendant la vraie photo : fond brun, monogramme WT en filigrane,
+ * et (optionnel) le nom de la création en italique, comme une page de titre éditoriale.
+ * Aucune mention « photo à venir » côté public. Jamais d'image générée ni de banque d'images à la place d'un produit.
+ * Pour le remplacer : ajouter la photo de la création (back office /admin → Carte, ou products.json).
  */
-interface Props { label?: string; caption?: string; ratio?: string; class?: string; framed?: boolean }
-const { label = 'Photo à venir', caption, ratio = '4 / 5', class: cls, framed = false } = Astro.props;
+interface Props { title?: string; kicker?: string; ratio?: string; class?: string; framed?: boolean; label?: string }
+const { title, kicker, ratio = '4 / 5', class: cls, framed = false, label } = Astro.props;
+const aria = label ?? title ?? 'WITISUSHI';
 ---
-<div class:list={['ph', { 'ph--framed': framed }, cls]} style={`aspect-ratio:${ratio}`} role="img" aria-label={caption ? `${caption} — ${label}` : label}>
+<div class:list={['ph', { 'ph--framed': framed }, cls]} style={`aspect-ratio:${ratio}`} role="img" aria-label={aria}>
   <img class="ph__mono" src="/assets/icons/app_WITISUSHI.svg" alt="" aria-hidden="true" loading="lazy" decoding="async" width="512" height="512" />
-  <span class="ph__label eyebrow" aria-hidden="true">{caption && <span>{caption}</span>}<span class="ph__soon">{label}</span></span>
+  {(title || kicker) && (
+    <span class="ph__label" aria-hidden="true">
+      {kicker && <span class="ph__kicker eyebrow">{kicker}</span>}
+      {title && <span class="ph__title">{title}</span>}
+    </span>
+  )}
 </div>
 <style>
   .ph { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%;
@@ -17,10 +25,9 @@ const { label = 'Photo à venir', caption, ratio = '4 / 5', class: cls, framed =
   .ph::after { content: ''; position: absolute; inset: 0; background-image: var(--grain-url); background-size: 180px;
     opacity: calc(var(--grain-opacity) * 1.6); mix-blend-mode: screen; pointer-events: none; }
   /* app_WITISUSHI.svg = monogramme ivoire sur carré --brun-900 : le carré se fond dans le fond, seul le WT ressort */
-  .ph__mono { width: 70%; max-width: 340px; opacity: 0.12; }
-  .ph__label { position: absolute; left: var(--space-5); right: var(--space-5); bottom: var(--space-5);
-    display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-  .ph__soon { color: var(--ivoire-100); }
-  .ph__soon::before { content: ''; display: inline-block; width: 18px; height: var(--hairline);
-    background: var(--orange-500); vertical-align: middle; margin-right: var(--space-2); }
+  .ph__mono { width: 70%; max-width: 340px; opacity: 0.12; transform: translateY(-6%); }
+  .ph__label { position: absolute; left: var(--space-5); right: var(--space-5); bottom: var(--space-5); display: grid; gap: var(--space-2); }
+  .ph__kicker { color: var(--sable-300); display: flex; align-items: center; gap: var(--space-2); }
+  .ph__kicker::before { content: ''; width: 18px; height: var(--hairline); background: var(--orange-500); }
+  .ph__title { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.05; color: var(--ivoire-100); }
 </style>

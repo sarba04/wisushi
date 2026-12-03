@@ -2,24 +2,26 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../sections/Hero.astro';
 import Concept from '../sections/Concept.astro';
-import Marquee from '../components/Marquee.astro';
 import Signatures from '../sections/Signatures.astro';
 import SavoirFaire from '../sections/SavoirFaire.astro';
 import HowToOrder from '../sections/HowToOrder.astro';
 import Reviews from '../sections/Reviews.astro';
 import Social from '../sections/Social.astro';
+import Infos from '../sections/Infos.astro';
+import CartDrawer from '../components/CartDrawer.astro';
 import { site } from '../config/site';
 // « Suivez-nous » n'apparaît qu'une fois au moins un lien Instagram / TikTok renseigné.
 const hasSocial = Boolean(site.instagramUrl || site.tiktokUrl);
 ---
-<BaseLayout home intro path="/">
+<BaseLayout home path="/">
   <!-- Pages empilées : dans chaque .stack, la 1re section reste posée pendant que la 2e la recouvre (motion uniquement). -->
   <!-- La carte arrive juste après l'accueil : le visiteur voit tout de suite quoi, combien et comment commander. -->
   <div class="stack"><Hero /><Signatures /></div>
-  <Marquee />
   <Concept />
   <SavoirFaire />
   <HowToOrder />
   <Reviews />
+  <Infos />
   {hasSocial && <Social />}
+  <CartDrawer />
 </BaseLayout>

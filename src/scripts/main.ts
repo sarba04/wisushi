@@ -177,6 +177,7 @@ function initDrawers() {
     if (!opener) return;
     const dlg = document.getElementById(opener.dataset.openDrawer!) as HTMLDialogElement | null;
     if (!dlg) return;
+    if (opener.tagName === 'A') e.preventDefault();
     dlg.showModal();
     window.dispatchEvent(new Event('scroll-lock'));
     requestAnimationFrame(() => dlg.setAttribute('data-visible', ''));

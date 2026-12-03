@@ -21,7 +21,8 @@
     "menu": "La carte",
     "craft": "Savoir-faire",
     "reviews": "Avis",
-    "order": "Commander"
+    "order": "Commander",
+    "infos": "Infos"
   },
   "whatsapp": {
     "cta": "Commander sur WhatsApp",
@@ -84,26 +85,29 @@
     "number": "01",
     "eyebrow": "La carte",
     "title": "[À VALIDER] Nos créations *signatures*.",
-    "intro": "[À VALIDER] Quatre créations de 6 pièces. Touchez « Commander » : votre message WhatsApp est déjà écrit, il ne reste qu'à l'envoyer.",
+    "intro": "[À VALIDER] Quatre créations de 6 pièces. Ajoutez celles qui vous font envie à votre commande, puis envoyez-la en un seul message WhatsApp.",
     "plate": "Planche",
     "pieces": "{n} pièces",
-    "order": "Commander",
+    "order": "Commander directement sur WhatsApp",
     "orderAria": "Commander {name} sur WhatsApp",
     "photoSoon": "Photo à venir",
     "comingSoon": "[À VALIDER] Gamme complète à venir.",
     "scrollHint": "Ajoutez plusieurs créations, envoyez une seule commande",
     "qtyGroup": "Quantité de {name}",
-    "decAria": "Retirer un {name} du bon de commande",
+    "decAria": "Retirer un {name} de ma commande",
     "summary": "Voir ma commande · {count} · {total} DH",
     "summaryOne": "1 création",
     "summaryMany": "{n} créations",
-    "add": "Ajouter",
-    "addAria": "Ajouter {name} au bon de commande",
-    "added": "{name} ajouté au bon de commande",
+    "add": "Ajouter à ma commande",
+    "addAria": "Ajouter {name} à ma commande",
+    "added": "{name} ajouté à votre commande",
     "galleryLabel": "Nos créations signatures",
     "slideLabel": "Création {n} sur {total}",
     "prev": "Création précédente",
-    "next": "Création suivante"
+    "next": "Création suivante",
+    "orderDirect": "Commander directement",
+    "inCart": "dans ma commande",
+    "signatureKicker": "Création signature"
   },
   "craft": {
     "number": "03",
@@ -144,15 +148,15 @@
     "title": "[À VALIDER] Commander, *simplement*.",
     "steps": [
       {
-        "title": "Choisissez votre création",
+        "title": "Ajoutez vos créations à votre commande",
         "text": "[À VALIDER] Parcourez la carte et repérez la pièce qui vous appelle."
       },
       {
-        "title": "Touchez « Commander sur WhatsApp »",
+        "title": "Envoyez-la sur WhatsApp, le message est prêt",
         "text": "[À VALIDER] Votre message est déjà rédigé : il ne reste qu'à l'envoyer."
       },
       {
-        "title": "Confirmez votre commande avec nous",
+        "title": "Nous confirmons avec vous",
         "text": "[À VALIDER] Nous vous répondons pour finaliser les détails ensemble."
       }
     ],
@@ -230,7 +234,7 @@
     "metaDescription": "Partagez votre expérience WITISUSHI. Votre avis sera publié après validation."
   },
   "social": {
-    "number": "06",
+    "number": "07",
     "eyebrow": "Suivez-nous",
     "title": "[À VALIDER] Les coulisses, *au quotidien*.",
     "instagram": "Instagram",
@@ -357,5 +361,65 @@
     "qr": "QR code imprimable",
     "qrDownload": "Télécharger le QR code",
     "error": "Une erreur est survenue : {message}"
+  },
+  "cart": {
+    "title": "Ma commande",
+    "close": "Fermer ma commande",
+    "open": "Ma commande",
+    "openAria": "Ouvrir ma commande ({n} article(s))",
+    "steps": [
+      "Votre sélection",
+      "Envoi sur WhatsApp",
+      "Confirmation avec nous"
+    ],
+    "stepsLabel": "Étapes de la commande",
+    "empty": "Votre commande est vide.",
+    "emptyText": "Ajoutez une ou plusieurs créations depuis la carte, puis envoyez-les en un seul message.",
+    "emptyCta": "Voir la carte",
+    "unit": "{pieces} pièces · {price} DH l’unité",
+    "remove": "Retirer",
+    "removeAria": "Retirer {name} de ma commande",
+    "subtotal": "Sous-total",
+    "extras": "Livraison et paiement",
+    "extrasValue": "Précisés avec vous sur WhatsApp",
+    "total": "Total indicatif",
+    "preview": "Voir le message envoyé",
+    "send": "Envoyer ma commande sur WhatsApp",
+    "needItems": "Ajoutez au moins une création pour envoyer votre commande.",
+    "opening": "WhatsApp s’ouvre avec votre commande : envoyez le message pour nous la transmettre.",
+    "note": "Rien n’est encore commandé à cette étape : votre commande est confirmée quand nous vous répondons sur WhatsApp.",
+    "updated": "{name} : {qty} · total {total} DH",
+    "removed": "{name} retiré de votre commande",
+    "viewCart": "Voir ma commande"
+  },
+  "infos": {
+    "number": "06",
+    "eyebrow": "Bon à savoir",
+    "title": "Vos questions, *nos réponses*.",
+    "intro": "Tout ce qu’il faut savoir avant de commander. Une autre question ? Écrivez-nous sur WhatsApp.",
+    "items": [
+      {
+        "q": "Comment commander ?",
+        "a": "Ajoutez vos créations à « Ma commande », puis envoyez-la sur WhatsApp : le message est déjà rédigé. Vous pouvez aussi nous écrire directement au {phone}."
+      },
+      {
+        "q": "Où êtes-vous ?",
+        "a": "WITISUSHI est basé à {city}, au Maroc."
+      },
+      {
+        "q": "Livraison, retrait, horaires, paiement ?",
+        "a": "[À VALIDER] Ces modalités sont convenues avec vous sur WhatsApp, au moment de la commande."
+      },
+      {
+        "q": "Le prix affiché est-il définitif ?",
+        "a": "Le total affiché est indicatif : nous le confirmons avec vous sur WhatsApp avant de préparer votre commande."
+      },
+      {
+        "q": "Comment laisser un avis ?",
+        "a": "Après votre commande, partagez votre expérience depuis la page Avis. Chaque avis est relu avant publication."
+      }
+    ],
+    "contact": "Nous écrire sur WhatsApp",
+    "reviewLink": "Laisser un avis"
   }
 }

@@ -10,7 +10,7 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
 {
   const p = await b.newPage();
   await p.goto(base + '/');
-  const links = await p.$$eval('a[data-track="whatsapp_click"]', (as) => as.map((a) => ({ href: a.href, product: a.dataset.product, placement: a.dataset.placement })));
+  const links = await p.$$eval('a[data-track="whatsapp_click"][href^="https://wa.me"]', (as) => as.map((a) => ({ href: a.href, product: a.dataset.product, placement: a.dataset.placement })));
   const decode = (h) => decodeURIComponent(new URL(h).searchParams.get('text'));
   const expected = {
     'crunchy-truite-avocat': 'Bonjour WITISUSHI, je souhaite commander 6 pièces de Crunchy Truite Avocat.',
@@ -25,34 +25,48 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.close();
 }
 
-// 1 bis. Bon de commande : « + » sur la carte, quantités, total, message WhatsApp, bouton flottant
+// 1 bis. Ma commande : ajout depuis la carte, tiroir (quantités, retrait, total, message), en-tête et bouton flottant
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(base + '/');
   await p.evaluate(() => sessionStorage.removeItem('wt-cart'));
   await p.reload();
-  await p.waitForSelector('[data-ticket]:not([hidden])');
+  await p.waitForSelector('[data-cart-add="crunchy-truite-avocat"]', { state: 'visible' });
+  ok(await p.isVisible('.hd__cart') && await p.isHidden('[data-cart-badge]'), 'En-tête : accès « Ma commande », sans compteur quand elle est vide');
   await p.click('[data-cart-add="crunchy-truite-avocat"]');
-  ok(await p.isVisible('[data-cart-inc="crunchy-truite-avocat"]'), 'Carte : « Ajouter » devient un sélecteur de quantité');
+  ok(await p.isVisible('[data-cart-inc="crunchy-truite-avocat"]'), 'Carte : « Ajouter à ma commande » devient un sélecteur de quantité');
   await p.click('[data-cart-inc="crunchy-truite-avocat"]');
-  await p.click('[data-qty-plus="makis-truite-frite-avocat"]');
+  ok((await p.textContent('[data-cart-count="crunchy-truite-avocat"]')) === '2', 'Carte : quantité affichée');
+  ok((await p.textContent('[data-cart-badge]')) === '2', 'En-tête : compteur à 2');
+  // Ouverture du tiroir depuis l'en-tête
+  await p.click('.hd__cart');
+  await p.waitForSelector('#cart-drawer[open]');
+  ok(await p.isVisible('[data-row="crunchy-truite-avocat"]') && await p.isHidden('[data-row="makis-truite-frite-avocat"]'), 'Tiroir : seules les créations choisies sont listées');
+  await p.evaluate(() => { const r = document.querySelector('[data-row="makis-truite-frite-avocat"]'); r.hidden = false; r.querySelector('[data-qty-plus]').click(); });
   const total = await p.textContent('[data-cart-total]');
-  ok(total === '335', 'Bon de commande : total 2 × 120 + 95 = 335 DH', `→ ${total}`);
+  ok(total === '335', 'Tiroir : total 2 × 120 + 95 = 335 DH', `→ ${total}`);
+  ok((await p.textContent('[data-line-total="crunchy-truite-avocat"]')) === '240', 'Tiroir : sous-total de ligne 240 DH');
   const href = await p.getAttribute('[data-cart-send]', 'href');
   const msg = decodeURIComponent(new URL(href).searchParams.get('text'));
   const expected = 'Bonjour WITISUSHI, je souhaite commander :\n• 2 × Crunchy Truite Avocat (6 pièces)\n• 1 × Makis Truite Frite Avocat (6 pièces)\nTotal : 335 DH.';
-  ok(href.startsWith('https://wa.me/212619484381?text=') && msg === expected, 'Bon de commande : message WhatsApp', `→ « ${msg} »`);
-  const fl = await p.getAttribute('[data-floating-wa]', 'href');
-  ok(fl === href, 'Bouton flottant : envoie le même bon de commande');
-  ok((await p.textContent('[data-cart-count="crunchy-truite-avocat"]')) === '2', 'Carte : quantité affichée dans la ligne');
+  ok(href.startsWith('https://wa.me/212619484381?text=') && msg === expected, 'Tiroir : message WhatsApp inchangé', `→ « ${msg} »`);
+  // Retirer une création, puis vider
+  await p.click('[data-qty-remove="makis-truite-frite-avocat"]');
+  ok(await p.isHidden('[data-row="makis-truite-frite-avocat"]') && (await p.textContent('[data-cart-total]')) === '240', 'Tiroir : « Retirer » enlève la ligne et met à jour le total');
+  await p.click('[data-qty-minus="crunchy-truite-avocat"]');
+  await p.click('[data-qty-minus="crunchy-truite-avocat"]');
+  ok(await p.isVisible('[data-cart-empty]') && (await p.getAttribute('[data-cart-send]', 'aria-disabled')) === 'true' && !(await p.getAttribute('[data-cart-send]', 'href')).startsWith('https://wa.me'),
+    'Tiroir vide : message d\'aide, envoi impossible (aucun lien)');
+  await p.click('#cart-drawer [data-close-drawer]');
+  await p.waitForTimeout(500);
+  // Bouton flottant : ouvre « Ma commande » quand elle contient quelque chose
+  await p.click('[data-cart-add="crunchy-thon-avocat"]', { force: true });
+  const fl = p.locator('[data-floating-wa]');
+  ok((await fl.getAttribute('data-open-drawer')) === 'cart-drawer' && (await fl.textContent()).includes('160 DH'), 'Bouton flottant : « Ma commande · 160 DH » ouvre le tiroir');
   const sum = await p.textContent('[data-cart-summary]');
-  ok(sum.includes('2 créations') && sum.includes('335 DH'), 'Carte : récapitulatif « Voir ma commande »', `→ ${sum}`);
-  await p.click('[data-qty-minus="crunchy-truite-avocat"]');
-  await p.click('[data-qty-minus="crunchy-truite-avocat"]');
-  await p.click('[data-qty-minus="makis-truite-frite-avocat"]');
-  const back = decodeURIComponent(new URL(await p.getAttribute('[data-cart-send]', 'href')).searchParams.get('text'));
-  ok(back === 'Bonjour WITISUSHI, je souhaite passer une commande.', 'Bon vide : message général');
-  ok(await p.isVisible('[data-cart-add="crunchy-truite-avocat"]') && await p.isHidden('[data-cart-summary]'), 'Bon vide : « Ajouter » revient, récapitulatif masqué');
+  ok(sum.includes('1 création') && sum.includes('160 DH'), 'Carte : récapitulatif « Voir ma commande »', `→ ${sum}`);
+  await p.click('[data-cart-dec="crunchy-thon-avocat"]', { force: true });
+  ok((await fl.getAttribute('href')).startsWith('https://wa.me/') && await p.isHidden('[data-cart-summary]'), 'Commande vide : le bouton flottant redevient le lien WhatsApp général');
   await p.close();
 }
 
@@ -62,15 +76,15 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.addInitScript(() => sessionStorage.setItem('wt-intro', '1'));
   await p.goto(base + '/');
   await p.waitForFunction(() => document.documentElement.classList.contains('motion-ready'), null, { timeout: 15000 });
-  await p.evaluate(() => document.querySelector('[data-open-drawer]').scrollIntoView());
+  await p.evaluate(() => document.querySelector('[data-open-drawer="review-drawer"]:not([hidden])').scrollIntoView());
   await p.waitForTimeout(500);
-  await p.click('[data-open-drawer]');
+  await p.click('[data-open-drawer="review-drawer"] >> visible=true');
   await p.waitForTimeout(600);
-  const box = await p.locator('.drawer__body').boundingBox();
+  const box = await p.locator('#review-drawer .drawer__body').boundingBox();
   await p.mouse.move(box.x + 100, box.y + 200);
   for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 300); await p.waitForTimeout(80); }
   await p.waitForTimeout(500);
-  const visible = await p.locator('.drawer button[type=submit]').evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight);
+  const visible = await p.locator('#review-drawer button[type=submit]').evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight);
   ok(visible, 'Tiroir d’avis : la molette descend jusqu’au bouton « Envoyer »');
   await p.close();
 }
@@ -134,13 +148,11 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await ctx.close();
 }
 
-// 5. Intro une fois par session, Échap / Passer
+// 5. Accès direct au contenu : aucune intro plein écran ne retarde la page d'accueil
 {
   const p = await b.newPage();
   await p.goto(base + '/');
-  ok(await p.evaluate(() => document.documentElement.classList.contains('has-intro')), 'Intro : jouée à la 1re visite');
-  await p.reload();
-  ok(!(await p.evaluate(() => document.documentElement.classList.contains('has-intro'))), 'Intro : pas rejouée dans la session');
+  ok(!(await p.evaluate(() => document.documentElement.classList.contains('has-intro'))) && !(await p.$('[data-intro]')), 'Accueil : pas d\'intro, contenu immédiat');
   await p.close();
 }
 

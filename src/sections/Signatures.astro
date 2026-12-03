@@ -22,7 +22,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <SectionTitle ns="signatures" id="sig-title" ghost />
     <div class="sig__aside">
       <p class="body muted" {...d('signatures.intro')}>{t('signatures.intro')}</p>
-      <p class="eyebrow sig__hint" data-cart-hint hidden>{t('signatures.scrollHint')}</p>
     </div>
   </div>
 
@@ -47,7 +46,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <div class="container sig__foot">
     {hasWhatsApp && (
-      <a class="sig__summary" href="#commander" data-cart-summary hidden
+      <a class="sig__summary" href="#ma-commande" data-open-drawer="cart-drawer" data-cart-summary hidden
         data-tpl={JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') })}>
         <span data-cart-summary-text></span><Icon name="arrow-down" size={18} />
       </a>

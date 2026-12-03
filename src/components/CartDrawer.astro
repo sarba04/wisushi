@@ -1,0 +1,147 @@
+---
+/**
+ * « Ma commande » : tiroir accessible depuis tout le site (en-tête, barre mobile, carte, section Commander).
+ * Affiche uniquement les créations choisies : quantité modifiable, retrait, prix unitaire, sous-total de ligne,
+ * total indicatif, étapes restantes, aperçu du message, puis envoi WhatsApp.
+ * La logique (quantités, calculs, message) reste celle de src/scripts/cart.ts : rien n'est commandé ni payé ici,
+ * la commande est confirmée par WITISUSHI sur WhatsApp. Aucun frais inventé : livraison et paiement « précisés sur WhatsApp ».
+ */
+import Drawer from './Drawer.astro';
+import Icon from './Icon.astro';
+import { t, list, raw, clean } from '../content/i18n';
+import { site, hasWhatsApp } from '../config/site';
+import { getAvailableProducts } from '../lib/products';
+import { productSrc } from '../lib/image';
+const products = await getAvailableProducts();
+const items = products.map(({ id, name, pieces, price }) => ({ id, name, pieces, price }));
+const steps = list<string[]>('cart.steps');
+const tpl = {
+  head: clean(raw('whatsapp.messageCart')), line: clean(raw('whatsapp.messageCartLine')),
+  general: t('whatsapp.messageGeneral'), added: t('signatures.added'), floating: t('floating.cart'), cta: t('whatsapp.ctaShort'),
+  updated: t('cart.updated'), removed: t('cart.removed'), needItems: t('cart.needItems'), opening: t('cart.opening'),
+  openAria: t('cart.openAria'),
+};
+const fmt = (n: number) => n.toLocaleString('fr-FR');
+---
+{hasWhatsApp && (
+  <Drawer id="cart-drawer" title={t('cart.title')} closeLabel={t('cart.close')}>
+    <div class="cart" data-ticket data-products={JSON.stringify(items)} data-tpl={JSON.stringify(tpl)} data-phone={site.whatsappNumber}>
+      <ol class="cart__steps" aria-label={t('cart.stepsLabel')}>
+        {steps.map((s, i) => <li data-step={i} aria-current={i === 0 ? 'step' : undefined}><span class="cart__step-n tabular">{i + 1}</span>{s}</li>)}
+      </ol>
+
+      <div class="cart__empty" data-cart-empty>
+        <img src="/assets/brand/03_monogramme_WT.svg" alt="" width="72" height="52" class="cart__empty-mono" />
+        <p class="cart__empty-title">{t('cart.empty')}</p>
+        <p class="small cart__muted">{t('cart.emptyText')}</p>
+        <a href="#carte" class="btn btn--secondary btn--md" data-cart-browse><span class="btn__label">{t('cart.emptyCta')}</span></a>
+      </div>
+
+      <ul class="cart__lines" role="list" data-cart-lines>
+        {products.map((p) => (
+          <li class="cart__line" data-row={p.id} hidden>
+            <div class="cart__thumb" aria-hidden="true">
+              {p.image
+                ? <img src={productSrc(p.image, 480)} alt="" width="72" height="72" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+                : <img src="/assets/icons/app_WITISUSHI.svg" alt="" width="72" height="72" loading="lazy" decoding="async" class="cart__thumb-mono" />}
+            </div>
+            <div class="cart__info">
+              <p class="cart__name">{p.name}</p>
+              <p class="small cart__muted">{t('cart.unit', { pieces: p.pieces, price: fmt(p.price) })}</p>
+              <button type="button" class="cart__remove small" data-qty-remove={p.id} aria-label={t('cart.removeAria', { name: p.name })}>
+                <Icon name="trash" size={16} />{t('cart.remove')}
+              </button>
+            </div>
+            <div class="cart__right">
+              <div class="qty" role="group" aria-label={t('signatures.qtyGroup', { name: p.name })}>
+                <button type="button" class="qty__btn" data-qty-minus={p.id} aria-label={t('signatures.decAria', { name: p.name })}><Icon name="minus" size={18} /></button>
+                <output class="qty__val tabular" data-qty={p.id} aria-live="polite">0</output>
+                <button type="button" class="qty__btn" data-qty-plus={p.id} aria-label={t('signatures.addAria', { name: p.name })}><Icon name="plus" size={18} /></button>
+              </div>
+              <p class="cart__line-total tabular"><span data-line-total={p.id}>0</span> DH</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div class="cart__foot" data-cart-foot hidden>
+        <dl class="cart__sum">
+          <div><dt>{t('cart.subtotal')}</dt><dd class="tabular"><span data-cart-subtotal>0</span> DH</dd></div>
+          <div><dt>{t('cart.extras')}</dt><dd class="cart__muted">{t('cart.extrasValue')}</dd></div>
+          <div class="cart__total"><dt>{t('cart.total')}</dt><dd class="tabular"><span data-cart-total>0</span> DH</dd></div>
+        </dl>
+        <details class="cart__preview">
+          <summary>{t('cart.preview')}</summary>
+          <p class="cart__bubble" data-cart-preview>{t('whatsapp.messageGeneral')}</p>
+        </details>
+        <a class="btn btn--primary btn--lg cart__send" href="#ma-commande" target="_blank" rel="noopener" data-cart-send
+          data-track="whatsapp_click" data-placement="cart" data-product="cart" aria-disabled="true">
+          <span class="btn__label"><Icon name="whatsapp" size={20} />{t('cart.send')}<span class="sr-only">{t('a11y.newTab')}</span></span>
+        </a>
+        <p class="small cart__muted cart__note">{t('cart.note')}</p>
+      </div>
+      <p class="sr-only" aria-live="polite" data-cart-status></p>
+    </div>
+  </Drawer>
+)}
+
+<style is:global>
+  .cart { display: grid; gap: var(--space-6); }
+  .cart__muted { color: var(--brun-700); }
+
+  /* Étapes : où en est-on, que reste-t-il */
+  .cart__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .cart__steps li { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: var(--rule-weight) solid var(--sable-300);
+    font-size: 0.8125rem; line-height: 1.3; color: var(--brun-700); }
+  .cart__steps li[aria-current='step'] { border-top-color: var(--orange-500); color: var(--brun-900); font-weight: 600; }
+  .cart__step-n { font-family: var(--font-display); font-size: 1.25rem; line-height: 1; }
+
+  /* Vide */
+  .cart__empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-4); text-align: center;
+    border: var(--hairline) dashed var(--sable-300); border-radius: var(--radius-card); }
+  .cart__empty[hidden] { display: none; }
+  .cart__empty-mono { height: 40px; width: auto; opacity: 0.8; }
+  .cart__empty-title { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
+  .cart__empty .btn { margin-top: var(--space-2); }
+
+  /* Lignes */
+  .cart__lines { display: grid; margin: 0; padding: 0; list-style: none; }
+  .cart__line { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--space-4); align-items: start;
+    padding-block: var(--space-4); border-bottom: var(--hairline) solid var(--sable-300); animation: cart-in var(--dur-ui) var(--ease-out); }
+  .cart__line[hidden] { display: none; }
+  .cart__line:first-child { border-top: var(--hairline) solid var(--sable-300); }
+  @keyframes cart-in { from { opacity: 0; transform: translateY(8px); } }
+  .cart__thumb { width: 64px; aspect-ratio: 1; border-radius: var(--radius-btn); overflow: hidden; background: var(--brun-900); }
+  .cart__thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .cart__thumb-mono { opacity: 0.9; }
+  .cart__info { display: grid; gap: var(--space-1); justify-items: start; }
+  .cart__name { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; line-height: 1.15; }
+  .cart__remove { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; margin-top: var(--space-1); padding: 0;
+    background: none; border: 0; color: var(--brun-700); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .cart__remove:hover { color: var(--orange-text); }
+  .cart__right { display: grid; justify-items: end; gap: var(--space-2); }
+  .cart__line-total { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; }
+  .cart .qty { display: inline-flex; align-items: center; border: var(--hairline) solid var(--brun-700); border-radius: var(--radius-btn); }
+  .cart .qty__btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); background: none; border: 0; color: var(--brun-900); cursor: pointer; border-radius: var(--radius-btn);
+    transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .cart .qty__btn:active { transform: scale(0.92); }
+  .cart .qty__val { min-width: 2ch; text-align: center; font-weight: 600; }
+  @media (hover: hover) { .cart .qty__btn:hover { background: var(--ivoire-200); } }
+
+  /* Récapitulatif */
+  .cart__foot { display: grid; gap: var(--space-5); }
+  .cart__foot[hidden] { display: none; }
+  .cart__sum { display: grid; gap: var(--space-3); margin: 0; }
+  .cart__sum > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
+  .cart__sum dd { margin: 0; text-align: right; }
+  .cart__total { padding-top: var(--space-4); border-top: var(--hairline) solid var(--brun-900); font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; }
+  .cart__total dt { font-size: 1.25rem; font-weight: 500; }
+  .cart__preview summary { cursor: pointer; font-size: var(--fs-small); font-weight: 500; min-height: var(--tap); display: flex; align-items: center; }
+  .cart__bubble { margin-top: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--blanc); border: var(--hairline) solid var(--ivoire-200);
+    border-radius: var(--radius-card) var(--radius-card) var(--radius-card) 2px; font-size: var(--fs-small); line-height: 1.5; white-space: pre-line; }
+  /* Le bouton d'envoi reste visible en bas du tiroir pendant qu'on relit sa commande. */
+  .cart__send { position: sticky; bottom: var(--space-3); z-index: 1; width: 100%; justify-content: center; text-align: center; white-space: normal;
+    box-shadow: 0 0 0 var(--space-3) var(--ivoire-100); }
+  .cart__send[aria-disabled='true'] { opacity: 0.45; }
+  .cart__note { text-align: center; }
+</style>

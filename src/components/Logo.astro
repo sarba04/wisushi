@@ -6,10 +6,15 @@ const files = {
   orange: '06_blanc_sur_orange-transparent.svg', wordmark: '09_logotype_seul.svg', compact: '10_compact.svg',
   dynamic: '11_dynamique.svg', seal: '12_badge_sceau.svg',
 } as const;
+/** Proportions intrinsèques (viewBox des SVG officiels) : réservent la place de l'image, pas de décalage de mise en page. */
+const sizes: Record<keyof typeof files, [number, number]> = {
+  vertical: [410, 270], horizontal: [580, 160], monogram: [300, 165], primary: [410, 270], dark: [410, 270],
+  orange: [410, 270], wordmark: [415, 145], compact: [520, 160], dynamic: [420, 235], seal: [360, 360],
+};
 interface Props { variant: keyof typeof files; alt?: string; height?: string; class?: string; eager?: boolean }
 const { variant, alt = 'WITISUSHI', height, class: cls, eager = false } = Astro.props;
 ---
-<img class:list={['logo', { 'logo--seal': variant === 'seal' }, cls]} src={`/assets/brand/${files[variant]}`} alt={alt} style={height ? `height:${height}` : undefined}
+<img class:list={['logo', { 'logo--seal': variant === 'seal' }, cls]} src={`/assets/brand/${files[variant]}`} alt={alt} width={sizes[variant][0]} height={sizes[variant][1]} style={height ? `height:${height}` : undefined}
   loading={eager ? 'eager' : 'lazy'} decoding="async" />
 <style is:global>
   .logo { width: auto; max-width: 100%; }

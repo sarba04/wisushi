@@ -1,24 +1,16 @@
 ---
 /**
  * S5 — 04 · Comment commander. 3 étapes courtes, puis le bloc orange (logo blanc sur orange) qui porte
- * le « bon de commande » : le client règle ses quantités, voit le total en DH et envoie un seul message
- * WhatsApp déjà rédigé. Sans JavaScript : bouton WhatsApp général (le ticket reste masqué).
+ * deux sorties claires : « Voir ma commande » (tiroir, dès qu'une création est choisie) et la commande WhatsApp directe.
+ * Le détail de la commande vit dans le tiroir « Ma commande » (src/components/CartDrawer.astro).
  * Aucune info livraison / délais / horaires / zones (non confirmées). Aucun paiement en ligne.
  */
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
-import { t, d, list, raw, clean, lines } from '../content/i18n';
-import { site, hasWhatsApp } from '../config/site';
-import { getAvailableProducts } from '../lib/products';
+import { t, d, list, clean, lines } from '../content/i18n';
+import { hasWhatsApp } from '../config/site';
 const steps = list<{ title: string; text: string }[]>('order.steps');
-const items = (await getAvailableProducts())
-  .map(({ id, name, pieces, price }) => ({ id, name, pieces, price }));
-const tpl = {
-  head: clean(raw('whatsapp.messageCart')), line: clean(raw('whatsapp.messageCartLine')),
-  general: t('whatsapp.messageGeneral'), minus: t('order.qtyMinus'), plus: t('order.qtyPlus'),
-  added: t('signatures.added'), floating: t('floating.cart'), cta: t('whatsapp.ctaShort'),
-};
 ---
 <section class="order section" id="commander" data-theme="light" aria-labelledby="order-title">
   <div class="container">
@@ -28,49 +20,24 @@ const tpl = {
         <div class="rv-child" style="--i:0"><Logo variant="orange" alt="WITISUSHI" class="cta__logo" /></div>
         <p class="eyebrow rv-child" style="--i:1">{t('order.eyebrow')}</p>
         <h2 class="h2 cta__title rv-child" style="--i:2" id="order-title" {...d('order.title')} set:html={lines('order.title').join('<br />')} />
-        <ol class="howto rv-child" style="--i:3" role="list">
-          {steps.map((s, i) => (
-            <li class="howto__step"><span class="howto__n tabular" aria-hidden="true">{i + 1}</span><span><span class="sr-only">Étape {i + 1} : </span>{clean(s.title)}</span></li>
-          ))}
-        </ol>
-        <p class="cta__text rv-child" style="--i:4" {...d('order.ctaText')}>{t('order.ctaText')}</p>
-        <div data-cart-fallback><WhatsAppButton placement="steps" variant="dark" size="lg" /></div>
-      </div>
-
-      {hasWhatsApp && (
-        <div class="ticket rv-ticket" data-ticket hidden data-products={JSON.stringify(items)} data-tpl={JSON.stringify(tpl)} data-phone={site.whatsappNumber}>
-          <div class="ticket__head">
-            <img src="/assets/brand/03_monogramme_WT.svg" alt="" width="56" height="40" class="ticket__mono" />
-            <p class="eyebrow">{t('order.ticketTitle')}</p>
-          </div>
-          <ul class="ticket__rows" role="list">
-            {items.map((p) => (
-              <li class="ticket__row" data-row={p.id}>
-                <div class="ticket__item">
-                  <p class="ticket__name">{p.name}</p>
-                  <p class="ticket__unit small">{t('signatures.pieces', { n: p.pieces })} · {p.price} DH</p>
-                </div>
-                <div class="qty" role="group" aria-label={p.name}>
-                  <button type="button" class="qty__btn" data-qty-minus={p.id} aria-label={t('order.qtyMinus', { name: p.name })}><Icon name="minus" size={18} /></button>
-                  <output class="qty__val tabular" data-qty={p.id} aria-live="polite">0</output>
-                  <button type="button" class="qty__btn" data-qty-plus={p.id} aria-label={t('order.qtyPlus', { name: p.name })}><Icon name="plus" size={18} /></button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p class="ticket__total"><span class="eyebrow">{t('order.ticketTotal')}</span><span class="tabular"><span data-cart-total>0</span> DH</span></p>
-          <div class="ticket__preview">
-            <p class="eyebrow ticket__preview-label">{t('order.ticketPreview')}</p>
-            <p class="ticket__bubble" data-cart-preview>{t('whatsapp.messageGeneral')}</p>
-          </div>
-          <a class="btn btn--dark btn--lg ticket__send" href="#" target="_blank" rel="noopener" data-cart-send
-            data-track="whatsapp_click" data-placement="steps" data-product="cart">
-            <span class="btn__label"><Icon name="whatsapp" size={18} />{t('order.ticketSend')}<span class="sr-only">{t('a11y.newTab')}</span></span>
-          </a>
-          <p class="ticket__note small" {...d('order.ticketNote')}>{t('order.ticketNote')}</p>
-          <p class="sr-only" aria-live="polite" data-cart-status></p>
+        <p class="cta__text rv-child" style="--i:3" {...d('order.ctaText')}>{t('order.ctaText')}</p>
+        <div class="cta__actions rv-child" style="--i:4">
+          {hasWhatsApp && (
+            <button type="button" class="btn btn--dark btn--lg" data-open-drawer="cart-drawer" data-cart-when-full hidden>
+              <span class="btn__label"><Icon name="bag" size={20} />{t('cart.viewCart')}</span>
+            </button>
+          )}
+          <WhatsAppButton placement="steps" variant="dark" size="lg" />
         </div>
-      )}
+      </div>
+      <ol class="howto rv-child" style="--i:3" role="list">
+        {steps.map((s, i) => (
+          <li class="howto__step">
+            <span class="howto__n tabular" aria-hidden="true">{i + 1}</span>
+            <span><span class="sr-only">Étape {i + 1} : </span>{clean(s.title)}</span>
+          </li>
+        ))}
+      </ol>
     </div>
     </div>
   </div>
@@ -83,43 +50,19 @@ const tpl = {
   .cta__body { display: grid; gap: var(--space-5); justify-items: start; align-content: center; }
   .cta__title { max-width: 12ch; }
   .cta__text { max-width: 36ch; font-size: var(--fs-body); }
-  .howto { display: grid; gap: var(--space-3); width: 100%; max-width: 30rem; padding-block: var(--space-2); }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .cta__actions [hidden] { display: none; }
+  /* Une commande en cours devient l'action principale ; la commande directe passe en secondaire (contour brun). */
+  .cta__actions:has([data-cart-when-full]:not([hidden])) :global(.wa-btn) { --btn-bg: transparent; --btn-fg: var(--brun-900); --btn-bd: var(--brun-900); --btn-bg-hover: transparent; }
+  .cta__actions:has([data-cart-when-full]:not([hidden])) :global(.wa-btn::before) { display: none; }
+  @media (max-width: 639px) { .cta__actions > :global(*) { flex: 1 1 100%; } }
+  .howto { display: grid; gap: 0; width: 100%; margin: 0; padding: 0; list-style: none; }
   .howto__step { display: flex; align-items: center; gap: var(--space-4); padding-block: var(--space-3); border-top: var(--hairline) solid rgb(58 31 15 / 0.25);
-    font-family: var(--font-display); font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.2; }
+    font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.2; padding-block: var(--space-5); }
   .howto__n { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: var(--hairline) solid var(--brun-900);
     font-family: var(--font-text); font-size: 0.875rem; font-weight: 600; }
 
-  /* — Ticket : papier ivoire, bord inférieur dentelé, typographie de bon de caisse — */
-  .ticket { --bg: var(--ivoire-50); --fg: var(--brun-900); --fg-muted: var(--brun-700); --rule: var(--sable-300);
-    position: relative; display: grid; gap: var(--space-5); padding: var(--space-6) var(--space-5) var(--space-8);
-    background: var(--bg); color: var(--fg); rotate: -1deg; box-shadow: 0 30px 60px -30px rgb(38 20 10 / 0.55);
-    -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x;
-            mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x; }
-  .ticket[hidden] { display: none; }
-  .ticket__head { display: flex; align-items: center; justify-content: space-between; padding-bottom: var(--space-4); border-bottom: var(--hairline) dashed var(--rule); }
-  .ticket__mono { height: 32px; width: auto; }
-  .ticket__rows { display: grid; }
-  .ticket__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); border-bottom: var(--hairline) dashed var(--rule); }
-  .ticket__row[data-active] .ticket__name { color: var(--orange-text); }
-  .ticket__name { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; font-weight: 500; }
-  .ticket__unit { color: var(--fg-muted); }
-  .qty { display: inline-flex; align-items: center; border: var(--hairline) solid var(--brun-700); border-radius: var(--radius-btn); flex: none; }
-  .qty__btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); background: none; border: 0; color: var(--fg); cursor: pointer; border-radius: var(--radius-btn); }
-  .qty__btn:disabled { opacity: 0.35; cursor: default; }
-  .qty__val { min-width: 2ch; text-align: center; font-weight: 600; }
-  @media (hover: hover) { .qty__btn:hover:not(:disabled) { background: var(--ivoire-200); } }
-  .ticket__total { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600; line-height: 1; }
-  .ticket__preview { display: grid; gap: var(--space-2); }
-  .ticket__preview-label { color: var(--fg-muted); }
-  .ticket__bubble { position: relative; padding: var(--space-3) var(--space-4); background: var(--blanc); border-radius: var(--radius-card) var(--radius-card) var(--radius-card) 2px;
-    font-size: var(--fs-small); line-height: 1.5; white-space: pre-line; border: var(--hairline) solid var(--ivoire-200); }
-  .ticket__send { width: 100%; white-space: normal; text-align: center; }
-  .ticket__send[aria-disabled='true'] { opacity: 0.45; pointer-events: none; }
-  .ticket__note { color: var(--fg-muted); }
-
-  @media (max-width: 1023px) { .ticket { rotate: 0deg; } }
   @media (min-width: 1024px) {
-    .cta { padding: clamp(48px, 6vw, 96px); grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); align-items: center; gap: var(--space-9); }
-    .ticket { padding: var(--space-7) var(--space-6) var(--space-9); }
+    .cta { padding: clamp(48px, 6vw, 96px); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--space-9); }
   }
 </style>

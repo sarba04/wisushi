@@ -18,6 +18,7 @@ const links = [
   { href: `${base}#concept`, key: 'nav.concept', id: 'concept' },
   { href: `${base}#savoir-faire`, key: 'nav.craft', id: 'savoir-faire' },
   { href: `${base}#avis`, key: 'nav.reviews', id: 'avis' },
+  { href: `${base}#infos`, key: 'nav.infos', id: 'infos' },
 ];
 ---
 <header class="hd" data-header>
@@ -32,6 +33,12 @@ const links = [
       </ul>
     </nav>
     <div class="hd__actions">
+      {home && (
+        <button type="button" class="hd__cart" data-open-drawer="cart-drawer" data-cart-open hidden aria-label={t('cart.open')}>
+          <Icon name="bag" size={22} /><span class="hd__cart-label">{t('cart.open')}</span>
+          <span class="hd__badge tabular" data-cart-badge hidden>0</span>
+        </button>
+      )}
       <WhatsAppButton placement="header" label={t('nav.order')} size="md" class="hd__cta" />
       <button type="button" class="hd__burger" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
         <Icon name="menu" size={24} /><span class="sr-only">{t('a11y.menuOpen')}</span>
@@ -78,6 +85,24 @@ const links = [
   .hd__link:hover::after, .hd__link[aria-current='true']::after { transform: scaleX(1); }
   .hd__actions { display: flex; align-items: center; gap: var(--space-3); }
   .hd .hd__cta { display: none; }
+  /* « Ma commande » : toujours visible (mobile compris), compteur orange qui rebondit à chaque ajout. */
+  .hd__cart { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); min-width: var(--tap);
+    justify-content: center; padding-inline: var(--space-2); border: 0; background: none; color: inherit; font: 500 var(--fs-small) / 1 var(--font-text);
+    border-radius: var(--radius-btn); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+  .hd__cart[hidden] { display: none; }
+  .hd__cart:hover { background: color-mix(in srgb, var(--brun-900) 8%, transparent); }
+  .hd__cart-label { display: none; }
+  .hd__badge { position: absolute; top: 4px; right: 0; min-width: 20px; height: 20px; padding-inline: 5px; display: grid; place-items: center;
+    border-radius: 999px; background: var(--orange-500); color: var(--brun-900); font-size: 0.75rem; font-weight: 700; line-height: 1; }
+  .hd__badge[hidden] { display: none; }
+  .hd__badge[data-bump] { animation: hd-bump 0.4s var(--ease-out); }
+  @keyframes hd-bump { 40% { transform: scale(1.35); } }
+  @media (min-width: 1024px) {
+    .hd__cart { padding-inline: var(--space-3); }
+    .hd__cart-label { display: inline; }
+    .hd__badge { position: static; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hd__badge[data-bump] { animation: none; } }
   .hd__burger { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
   @media (min-width: 1024px) {
     .hd__logo--wide { display: block; } .hd__logo--mono { display: none; }

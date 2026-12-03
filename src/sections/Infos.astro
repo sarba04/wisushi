@@ -1,0 +1,60 @@
+---
+/**
+ * S6 bis — Bon à savoir. Questions pratiques, réponses limitées aux informations réelles :
+ * commande WhatsApp, ville, total indicatif, avis modérés. Livraison / retrait / horaires / paiement ne sont pas
+ * publiés tant qu'ils ne sont pas confirmés : la réponse renvoie à WhatsApp ([À VALIDER] dans fr.json).
+ * Accordéon natif <details> : clavier, lecteurs d'écran et sans JS.
+ */
+import SectionTitle from '../components/SectionTitle.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Icon from '../components/Icon.astro';
+import { t, d, list, clean, isDraftText } from '../content/i18n';
+import { site } from '../config/site';
+const items = list<{ q: string; a: string }[]>('infos.items');
+const fill = (s: string) => s.replaceAll('{phone}', site.whatsappDisplay).replaceAll('{city}', site.city);
+---
+<section class="infos section" id="infos" data-theme="light" aria-labelledby="infos-title">
+  <div class="container infos__grid">
+    <div class="infos__head">
+      <SectionTitle ns="infos" id="infos-title" />
+      <p class="body muted" {...d('infos.intro')}>{t('infos.intro')}</p>
+      <div class="infos__actions">
+        <WhatsAppButton placement="infos" variant="secondary" label={t('infos.contact')} />
+        <a class="btn btn--ghost" href="/avis"><span class="btn__label">{t('infos.reviewLink')}<Icon name="arrow" size={18} /></span></a>
+      </div>
+    </div>
+    <div class="infos__list">
+      {items.map((it, i) => (
+        <details class="qa" open={i === 0}>
+          <summary class="qa__q"><span>{clean(it.q)}</span><span class="qa__icon" aria-hidden="true"><Icon name="plus" size={20} /></span></summary>
+          <p class="qa__a" {...(isDraftText(it.a) ? { 'data-draft': '' } : {})}>{fill(clean(it.a))}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .infos__grid { display: grid; gap: var(--space-9); }
+  .infos__head { display: grid; gap: var(--space-5); align-content: start; }
+  .infos__head > p { max-width: 40ch; }
+  .infos__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
+  .infos__list { border-top: var(--hairline) solid var(--rule); }
+  .qa { border-bottom: var(--hairline) solid var(--rule); }
+  .qa__q { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 64px; padding-block: var(--space-4);
+    cursor: pointer; list-style: none; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.2;
+    transition: color var(--dur-micro) var(--ease-out); }
+  .qa__q::-webkit-details-marker { display: none; }
+  .qa__q:hover { color: var(--orange-text); }
+  .qa__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: var(--hairline) solid var(--rule);
+    transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+  .qa[open] .qa__icon { transform: rotate(45deg); background: var(--brun-900); color: var(--ivoire-100); border-color: var(--brun-900); }
+  .qa__a { max-width: 58ch; padding-bottom: var(--space-5); color: var(--fg-muted); animation: qa-in var(--dur-ui) var(--ease-out); }
+  @keyframes qa-in { from { opacity: 0; transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .qa__a { animation: none; } .qa__icon { transition: none; } }
+  @media (min-width: 1024px) {
+    .infos__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .infos__head { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--space-8)); align-self: start; }
+    .infos__list { grid-column: 7 / -1; }
+  }
+</style>

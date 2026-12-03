@@ -30,7 +30,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
       </picture>
     ) : (
-      <PhotoPlaceholder label={t('signatures.photoSoon')} ratio="1 / 1" class="pc__ph" />
+      <PhotoPlaceholder kicker={t('signatures.signatureKicker')} label={p.imageAlt || p.name} ratio="1 / 1" class="pc__ph" />
     )}
     <span class="pc__shade" aria-hidden="true"></span>
     <span class="pc__num" aria-hidden="true">{roman}</span>
@@ -46,7 +46,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <p class="pc__pieces eyebrow">{t('signatures.pieces', { n: p.pieces })}</p>
     {p.description && <p class="pc__desc small">{p.description}</p>}
     <div class="pc__actions">
-      <WhatsAppButton product={p} placement="card" variant="primary" label={t('signatures.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="pc__cta" />
       {hasWhatsApp && (
         <div class="pc__cart" data-cart-ui={p.id} hidden>
           <button type="button" class="pc__add" data-cart-add={p.id} aria-label={t('signatures.addAria', { name: p.name })}>
@@ -54,11 +53,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </button>
           <div class="pc__step" role="group" aria-label={t('signatures.qtyGroup', { name: p.name })}>
             <button type="button" class="pc__step-btn" data-cart-dec={p.id} aria-label={t('signatures.decAria', { name: p.name })}><Icon name="minus" size={18} /></button>
-            <output class="pc__step-qty tabular" data-cart-count={p.id} aria-live="polite">0</output>
+            <span class="pc__step-mid"><output class="pc__step-qty tabular" data-cart-count={p.id} aria-live="polite">0</output><span class="pc__step-label">{t('signatures.inCart')}</span></span>
             <button type="button" class="pc__step-btn" data-cart-inc={p.id} aria-label={t('signatures.addAria', { name: p.name })}><Icon name="plus" size={18} /></button>
           </div>
         </div>
       )}
+      <WhatsAppButton product={p} placement="card" variant="primary" label={t('signatures.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="pc__cta" />
     </div>
   </div>
 </article>
@@ -96,28 +96,35 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .pc__desc { color: var(--fg-muted); max-width: 46ch; }
 
   /* — Actions : « Commander » (WhatsApp direct) + « Ajouter », qui devient un sélecteur − n + — */
-  .pc__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-2); }
-  .pc__actions:not(:has(.pc__cart:not([hidden]))) { grid-template-columns: 1fr; }
+  /* Action principale : « Ajouter à ma commande » (devient − n +). Commande WhatsApp directe en lien secondaire.
+     Sans JavaScript, seul le bouton WhatsApp direct est présent (et reste principal). */
+  .pc__actions { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
   .pc__actions :global(.pc__cta) { width: 100%; justify-content: center; }
+  .pc__actions:has(.pc__cart:not([hidden])) :global(.pc__cta) { --btn-bg: transparent; --btn-bd: transparent; --btn-bg-hover: transparent; --btn-fg: var(--fg);
+    min-height: var(--tap); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--sable-400); }
+  .pc__actions:has(.pc__cart:not([hidden])) :global(.pc__cta::before) { display: none; }
+  .pc__actions:has(.pc__cart:not([hidden])) :global(.pc__cta:hover) { text-decoration-color: var(--orange-500); }
   .pc__cart { display: grid; }
   .pc__cart[data-active] .pc__add, .pc__cart:not([data-active]) .pc__step { display: none; }
-  .pc__add, .pc__step { min-height: var(--tap); border: var(--hairline) solid currentColor; border-radius: var(--radius-btn); color: var(--fg); }
+  .pc__add, .pc__step { min-height: 52px; border-radius: var(--radius-btn); }
   .pc__add { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: var(--space-5);
-    background: transparent; font: 500 var(--fs-ui, 1rem) / 1 var(--font-text); cursor: pointer;
-    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+    border: var(--hairline) solid var(--orange-500); background: var(--orange-500); color: var(--brun-900); font: 600 1rem / 1 var(--font-text); cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
   .pc__add :global(.icon) { transition: transform var(--dur-ui) var(--ease-out); }
-  .pc__add:active, .pc__step-btn:active { transform: scale(0.94); }
-  .pc__step { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; background: var(--brun-900); color: var(--ivoire-100); border-color: var(--brun-900);
-    animation: pc-step-in var(--dur-ui) var(--ease-out); }
-  .pc__step-btn { display: grid; place-items: center; height: 100%; min-height: var(--tap); border: 0; background: transparent; color: inherit; cursor: pointer;
+  .pc__add:active, .pc__step-btn:active { transform: scale(0.96); }
+  .pc__step { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; background: var(--brun-900); color: var(--ivoire-100);
+    border: var(--hairline) solid var(--brun-900); animation: pc-step-in var(--dur-ui) var(--ease-out); }
+  .pc__step-btn { display: grid; place-items: center; height: 100%; min-height: 52px; border: 0; background: transparent; color: inherit; cursor: pointer;
     border-radius: var(--radius-btn); transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .pc__step-mid { display: inline-flex; align-items: baseline; justify-content: center; gap: var(--space-2); }
+  .pc__step-label { font-size: var(--fs-small); color: var(--sable-300); }
   .pc__step-qty { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1; }
   .pc__step-qty[data-bump] { animation: pc-bump 0.35s var(--ease-out); }
   @keyframes pc-bump { 40% { transform: scale(1.3); color: var(--orange-500); } }
   @keyframes pc-step-in { from { opacity: 0; transform: scale(0.96); } }
 
   @media (hover: hover) {
-    .pc__add:hover { background: var(--fg); color: var(--bg); }
+    .pc__add:hover { background: var(--orange-400); border-color: var(--orange-400); }
     .pc__add:hover :global(.icon) { transform: rotate(90deg); }
     .pc__step-btn:hover { background: var(--brun-800); }
     .pc:hover .pc__pic img { transform: scale(1.05); }
