@@ -8,7 +8,7 @@ import products from '../../src/data/products.json';
 
 const MAX_PHOTO = 1.5 * 1024 * 1024;
 const NAME = /^\p{L}[\p{L}'’ -]{0,28}\s+\p{L}\.?$/u;
-const PRODUCT_IDS = new Set(products.map((p) => p.id));
+const LOCAL_IDS = new Set(products.map((p) => p.id));
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -32,7 +32,6 @@ export default async (req: Request) => {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) errors.push('rating');
   if (!NAME.test(name)) errors.push('display_name');
   if (comment.length < 20 || comment.length > 500) errors.push('comment');
-  if (productId && !PRODUCT_IDS.has(productId)) errors.push('product_id');
   if (b.consent !== true) errors.push('consent');
   if (errors.length) return json(422, { error: 'validation', fields: errors });
 
@@ -47,6 +46,13 @@ export default async (req: Request) => {
   const sb = (path: string, init: RequestInit = {}) => fetch(`${SUPABASE_URL}${path}`, {
     ...init, headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, ...(init.headers || {}) },
   });
+
+  // Création commandée : doit exister dans la carte (table products, gérée depuis /admin ; repli products.json).
+  if (productId) {
+    const r = await sb(`/rest/v1/products?select=id&id=eq.${encodeURIComponent(productId)}`).catch(() => null);
+    const known = r?.ok ? ((await r.json()) as unknown[]).length > 0 : LOCAL_IDS.has(productId);
+    if (!known) return json(422, { error: 'validation', fields: ['product_id'] });
+  }
 
   // 4. Limite de fréquence : 3 envois par IP sur 24 h
   const ipHash = await sha256(`${IP_HASH_SALT}:${ip}`);

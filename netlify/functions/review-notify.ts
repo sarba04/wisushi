@@ -6,6 +6,7 @@
  */
 export default async (req: Request) => {
   const { REVIEW_WEBHOOK_SECRET, RESEND_API_KEY, REVIEW_NOTIFY_TO, REVIEW_NOTIFY_FROM } = process.env;
+  const SITE = (process.env.PUBLIC_SITE_URL || process.env.URL || '').replace(/\/$/, '');
   if (req.method !== 'POST') return new Response('method', { status: 405 });
   if (!REVIEW_WEBHOOK_SECRET || req.headers.get('x-webhook-secret') !== REVIEW_WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
   if (!RESEND_API_KEY || !REVIEW_NOTIFY_TO || !REVIEW_NOTIFY_FROM) return new Response('not configured', { status: 503 });
@@ -18,7 +19,7 @@ export default async (req: Request) => {
 <p>${stars} — ${esc(record.display_name)}${record.product_id ? ` — ${esc(record.product_id)}` : ''}</p>
 <blockquote>${esc(record.comment)}</blockquote>
 <p>${record.photo_path ? 'Avec photo.' : 'Sans photo.'}</p>
-<p>Pour publier : Supabase → Table Editor → reviews → passer « status » à <code>approved</code>.</p>`;
+<p>Pour publier ou refuser : <a href="${esc(SITE)}/admin">ouvrir le back office</a>.</p>`;
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

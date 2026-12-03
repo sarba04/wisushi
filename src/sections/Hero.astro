@@ -4,7 +4,7 @@
  * un dégradé brun (tokens) assure la lecture du texte posé en bas à gauche.
  * Performance : l'image extraite de la vidéo est l'élément LCP (fetchpriority high) ; la vidéo n'est chargée
  * qu'après le load, jamais en mouvement réduit ni en économie de données.
- * Conversion : prix d'appel réel calculé depuis products.json, CTA WhatsApp direct.
+ * Conversion : prix d'appel réel calculé depuis la carte (src/lib/products.ts), CTA WhatsApp direct.
  */
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Button from '../components/Button.astro';
@@ -12,8 +12,8 @@ import Icon from '../components/Icon.astro';
 import { t, lines, d } from '../content/i18n';
 import { productSrc, productSrcset } from '../lib/image';
 import { site } from '../config/site';
-import products from '../data/products.json';
-const live = products.filter((p) => p.available);
+import { getAvailableProducts } from '../lib/products';
+const live = await getAvailableProducts();
 const from = Math.min(...live.map((p) => p.price));
 ---
 <section class="hero" id="accueil" data-theme="dark" aria-labelledby="hero-title" data-hero>

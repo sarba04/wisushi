@@ -1,7 +1,12 @@
-/** Chemins des images produits (kit fourni : public/assets/products/<nom>-<largeur>.webp). */
+/**
+ * Chemins des images produits, toujours en 3 largeurs WebP :
+ * - kit fourni : nom court → public/assets/products/<nom>-<largeur>.webp ;
+ * - back office : URL Supabase Storage (préfixe) → <préfixe>-<largeur>.webp.
+ */
 export const PRODUCT_WIDTHS = [480, 800, 1280] as const;
 
-export const productSrc = (name: string, w: number) => `/assets/products/${name}-${w}.webp`;
+export const productSrc = (name: string, w: number) =>
+  /^https?:\/\//.test(name) ? `${name}-${w}.webp` : `/assets/products/${name}-${w}.webp`;
 export const productSrcset = (name: string) =>
   PRODUCT_WIDTHS.map((w) => `${productSrc(name, w)} ${w}w`).join(', ');
 
@@ -21,6 +26,24 @@ export async function compressImage(file: File, max = 1200, quality = 0.8): Prom
   if (!ctx) throw new Error('canvas');
   ctx.drawImage(bitmap, 0, 0, w, h);
   if ('close' in bitmap) (bitmap as ImageBitmap).close();
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', quality));
+  if (!blob || blob.type !== 'image/webp') throw new Error('webp');
+  return blob;
+}
+
+/**
+ * Photo produit (back office) : WebP à une largeur donnée (jamais agrandie), qualité 0,82, sans métadonnées.
+ */
+export async function resizeToWidth(file: File, width: number, quality = 0.82): Promise<Blob> {
+  const bitmap = await loadBitmap(file);
+  const scale = Math.min(1, width / bitmap.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', quality));
   if (!blob || blob.type !== 'image/webp') throw new Error('webp');
   return blob;

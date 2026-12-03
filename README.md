@@ -60,6 +60,7 @@ Copiez `.env.example` en `.env` en local, et saisissez les mêmes clés dans **N
 | `IP_HASH_SALT` | **secret** | Hachage des IP pour la limite de 3 avis par jour |
 | `RESEND_API_KEY`, `REVIEW_NOTIFY_TO`, `REVIEW_NOTIFY_FROM` | **secret** | E-mail à chaque nouvel avis |
 | `REVIEW_WEBHOOK_SECRET` | **secret** | Secret partagé avec le webhook Supabase |
+| `NETLIFY_BUILD_HOOK` | **secret** | URL du build hook Netlify, appelée par le bouton « Publier » du back office |
 
 ## Déploiement Netlify
 
@@ -81,6 +82,18 @@ Garanties de sécurité :
 - Les photos sont ré-encodées en WebP 1200 px (qualité 0,8) dans le navigateur, ce qui supprime les métadonnées EXIF et GPS. Le serveur re-vérifie la signature WebP et le poids.
 
 **Alternative sans base de données** : remplacer l'envoi par un formulaire Netlify Forms (avec fichier), puis recopier à la main les avis validés dans `src/data/reviews.json` (format : `display_name`, `rating`, `created_at`, `product_id`, `comment`, `photo_url`). La section les affiche automatiquement au prochain déploiement.
+
+## Back office (`/admin`)
+
+Page privée (non indexée) pour modérer les avis, modifier la carte (prix, textes, photos, ordre, nouvelles créations) et partager le lien d'avis.
+
+1. Dans **SQL Editor**, exécuter [`supabase/admin.sql`](supabase/admin.sql) après `schema.sql`. Il crée les tables `admins` et `products`, les règles RLS (seuls les admins écrivent) et le bucket `product-photos`.
+2. Créer le compte : Supabase → **Authentication → Users → Add user** (e-mail + mot de passe). Les inscriptions publiques sont désactivées.
+3. Le déclarer admin : `insert into public.admins (user_id) select id from auth.users where email = '<e-mail>';`
+4. Netlify → **Site configuration → Build & deploy → Build hooks** : créer un hook, puis copier son URL dans `NETLIFY_BUILD_HOOK`.
+5. Le site étant statique, la carte est lue dans Supabase **au build** : les changements de carte apparaissent après « Publier » (1 à 2 minutes). Les avis validés, eux, apparaissent tout de suite. Si Supabase n'est pas configuré, le build utilise `src/data/products.json`.
+
+Test de bout en bout : `ADMIN_EMAIL=… ADMIN_PASSWORD=… node tests/admin-e2e.mjs` (aperçu lancé sur le port 4321).
 
 ## Arborescence
 

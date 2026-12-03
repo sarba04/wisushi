@@ -4,14 +4,14 @@
  * validation au blur, résumé d'erreurs focalisable, photo compressée en WebP 1200 px (EXIF supprimé),
  * honeypot + Cloudflare Turnstile + limite de fréquence côté serveur (netlify/functions/submit-review.ts).
  */
-import products from '../data/products.json';
+import { getAvailableProducts } from '../lib/products';
 import Icon from './Icon.astro';
 import Button from './Button.astro';
 import { t } from '../content/i18n';
 import { site } from '../config/site';
 interface Props { id: string }
 const { id } = Astro.props;
-const options = products.filter((p) => p.available).sort((a, b) => a.order - b.order);
+const options = await getAvailableProducts();
 const configured = Boolean(site.turnstileSiteKey);
 ---
 <form class="rf" id={id} data-review-form novalidate data-turnstile-key={site.turnstileSiteKey}

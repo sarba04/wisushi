@@ -49,7 +49,8 @@ Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À r
 
 ## 4. Accès et clés (à saisir dans Netlify, jamais dans le code)
 - ⛔ Netlify (compte ou invitation sur l'équipe).
-- ⛔ Supabase : projet + `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`.
+- ✅ Supabase : projet créé, `schema.sql` et `admin.sql` appliqués, inscriptions fermées. Reste : saisir `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` dans Netlify.
+- ⛔ Compte admin du back office (e-mail du gérant) + `NETLIFY_BUILD_HOOK` (build hook Netlify).
 - ⛔ Cloudflare Turnstile : `PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 - ⚠️ Resend (e-mail) : `RESEND_API_KEY`, `REVIEW_NOTIFY_FROM` (domaine vérifié), `REVIEW_NOTIFY_TO`.
 - ℹ️ Plausible : `PUBLIC_PLAUSIBLE_DOMAIN` (vide = pas de mesure).

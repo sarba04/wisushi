@@ -14,7 +14,8 @@ import Button from '../components/Button.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import reviews from '../data/reviews.json';
-import products from '../data/products.json';
+import { getProducts } from '../lib/products';
+const products = await getProducts();
 import { t } from '../content/i18n';
 import { site, hasReviewsBackend } from '../config/site';
 

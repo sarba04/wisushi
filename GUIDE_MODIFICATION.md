@@ -11,6 +11,17 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Toutes les modifications se 
 
 ---
 
+## Le plus simple : le back office
+
+Ouvrez **https://<votre-site>/admin** et connectez-vous avec votre e-mail et votre mot de passe.
+
+- **Avis** : les nouveaux avis arrivent dans « En attente ». Touchez **Publier** pour les afficher sur le site, **Retirer du site** pour les masquer, ou **Supprimer**.
+- **Carte** : modifiez un prix, un nom, une description ou une photo, puis **Enregistrer**. Vous pouvez aussi ajouter, masquer, réordonner ou supprimer une création. Quand vous avez fini, touchez **Publier le site** : vos changements sont en ligne 1 à 2 minutes plus tard.
+- **Partager** : copiez le lien d'avis et le message WhatsApp à envoyer après une commande.
+- Mot de passe oublié : lien « Mot de passe oublié ? » sur l'écran de connexion.
+
+Les méthodes ci-dessous (fichiers du dépôt) restent valables si le back office n'est pas configuré.
+
 ## Changer un prix
 
 Fichier : `src/data/products.json`

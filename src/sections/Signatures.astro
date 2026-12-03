@@ -1,6 +1,6 @@
 ---
 /**
- * S3 — 02 · La carte. Données : src/data/products.json (source unique).
+ * S3 — 02 · La carte. Données : src/lib/products.ts (Supabase via le back office, ou products.json).
  * Présentée comme une vraie carte de restaurant : une ligne par création, prix lisible d'un coup d'œil,
  * commande WhatsApp directe ou ajout au bon de commande (section 04). Aucun épinglage, aucun carrousel :
  * tout est visible et accessible au clavier, sur mobile comme sur desktop.
@@ -10,8 +10,8 @@ import ProductCard, { type Product } from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
 import { t, d } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
-import products from '../data/products.json';
-const items = (products as Product[]).filter((p) => p.available).sort((a, b) => a.order - b.order);
+import { getAvailableProducts } from '../lib/products';
+const items: Product[] = await getAvailableProducts();
 ---
 <section class="sig section grain" id="carte" data-theme="light" aria-labelledby="sig-title" data-signatures>
   <div class="container sig__inner">

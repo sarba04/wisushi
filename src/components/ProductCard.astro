@@ -10,10 +10,8 @@ import Icon from './Icon.astro';
 import { productSrc, productSrcset } from '../lib/image';
 import { t } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
-export interface Product {
-  id: string; name: string; pieces: number; price: number; currency: string; description?: string;
-  image?: string; imageAlt?: string; focalPoint?: string; badge?: string; available: boolean; order: number;
-}
+import type { Product } from '../lib/products';
+export type { Product };
 interface Props { product: Product; index: number; total: number }
 const { product: p, index } = Astro.props;
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][index] ?? String(index + 1);

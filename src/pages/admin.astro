@@ -1,0 +1,326 @@
+---
+/**
+ * /admin — back office WITISUSHI (hors index, hors sitemap).
+ * Avis : publier / refuser / supprimer. Carte : prix, noms, descriptions, photos, ordre, visibilité,
+ * puis « Publier sur le site » (relance le build Netlify). Partage : lien d'avis, message WhatsApp, QR code.
+ * Sécurité : connexion Supabase Auth (inscriptions fermées) ; toutes les écritures sont contrôlées
+ * côté base par RLS + public.is_admin(). Cette page ne contient aucun secret.
+ */
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/typography.css';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { list } from '../content/i18n';
+import { site } from '../config/site';
+const a = list<Record<string, string>>('admin');
+const reviewUrl = `${site.domain}/avis`;
+const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bucket: site.supabase.photoBucket };
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{a.metaTitle}</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content={site.themeColor} />
+  <link rel="icon" href="/assets/icons/favicon_WITISUSHI.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icons/favicon-180.png" />
+</head>
+<body class="adm" data-admin data-cfg={JSON.stringify(cfg)} data-i18n={JSON.stringify(a)}>
+  <header class="adm__bar" data-theme="dark">
+    <a href="/" class="adm__brand" aria-label="WITISUSHI"><Logo variant="dark" alt="" class="adm__logo" eager /></a>
+    <span class="adm__tag eyebrow">{a.title}</span>
+    <div class="adm__who" data-who hidden>
+      <span class="adm__email small" data-email></span>
+      <button type="button" class="adm__link" data-logout>{a.logout}</button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <p class="adm__boot small" data-boot>…</p>
+
+    <!-- Connexion -->
+    <section class="adm__auth" data-screen="login" hidden aria-labelledby="login-title">
+      <h1 class="h3" id="login-title">{a.loginTitle}</h1>
+      <p class="small muted">{a.loginIntro}</p>
+      <form class="adm__form" data-login novalidate>
+        <label class="fld"><span>{a.email}</span><input type="email" name="email" autocomplete="username" required /></label>
+        <label class="fld"><span>{a.password}</span><input type="password" name="password" autocomplete="current-password" required /></label>
+        <p class="adm__err small" role="alert" data-err></p>
+        <button class="abtn abtn--primary" type="submit">{a.login}</button>
+      </form>
+      <button type="button" class="adm__link" data-go="recover">{a.forgot}</button>
+    </section>
+
+    <section class="adm__auth" data-screen="recover" hidden aria-labelledby="rec-title">
+      <h1 class="h3" id="rec-title">{a.recoverTitle}</h1>
+      <p class="small muted">{a.recoverIntro}</p>
+      <form class="adm__form" data-recover novalidate>
+        <label class="fld"><span>{a.email}</span><input type="email" name="email" autocomplete="username" required /></label>
+        <p class="adm__err small" role="status" data-err></p>
+        <button class="abtn abtn--primary" type="submit">{a.recoverSend}</button>
+      </form>
+      <button type="button" class="adm__link" data-go="login">{a.backToLogin}</button>
+    </section>
+
+    <section class="adm__auth" data-screen="newpw" hidden aria-labelledby="pw-title">
+      <h1 class="h3" id="pw-title">{a.newPwTitle}</h1>
+      <p class="small muted">{a.newPwIntro}</p>
+      <form class="adm__form" data-newpw novalidate>
+        <label class="fld"><span>{a.newPw}</span><input type="password" name="password" autocomplete="new-password" minlength="8" required /></label>
+        <p class="adm__err small" role="alert" data-err></p>
+        <button class="abtn abtn--primary" type="submit">{a.newPwSave}</button>
+      </form>
+    </section>
+
+    <section class="adm__auth" data-screen="denied" hidden><p class="body">{a.denied}</p></section>
+    <section class="adm__auth" data-screen="config" hidden><p class="body">{a.notConfigured}</p></section>
+
+    <!-- Application -->
+    <div class="adm__app" data-screen="app" hidden>
+      <nav class="tabs" role="tablist" aria-label={a.title}>
+        <button type="button" role="tab" class="tab" id="tab-reviews" aria-controls="p-reviews" aria-selected="true" data-tab="reviews">{a.tabReviews}<span class="tab__count tabular" data-count-pending hidden></span></button>
+        <button type="button" role="tab" class="tab" id="tab-menu" aria-controls="p-menu" aria-selected="false" tabindex="-1" data-tab="menu">{a.tabMenu}</button>
+        <button type="button" role="tab" class="tab" id="tab-share" aria-controls="p-share" aria-selected="false" tabindex="-1" data-tab="share">{a.tabShare}</button>
+      </nav>
+
+      <!-- Avis -->
+      <section class="panel" id="p-reviews" role="tabpanel" aria-labelledby="tab-reviews" data-panel="reviews">
+        <div class="seg" role="group" aria-label={a.tabReviews}>
+          {(['pending', 'approved', 'rejected'] as const).map((s, i) => (
+            <button type="button" class="seg__btn" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={s}>
+              {a[`status${s[0].toUpperCase()}${s.slice(1)}` as 'statusPending']} <span class="tabular" data-count={s}></span>
+            </button>
+          ))}
+          <button type="button" class="adm__icon" data-refresh aria-label={a.refresh} title={a.refresh}><Icon name="arrow-down" size={18} /></button>
+        </div>
+        <ul class="rlist" role="list" data-rlist aria-live="polite"></ul>
+        <p class="adm__empty body muted" data-rempty hidden></p>
+        <button type="button" class="abtn abtn--ghost adm__more" data-rmore hidden>{a.more}</button>
+      </section>
+
+      <!-- Carte -->
+      <section class="panel" id="p-menu" role="tabpanel" aria-labelledby="tab-menu" data-panel="menu" hidden>
+        <div class="pub">
+          <p class="small">{a.menuIntro}</p>
+          <p class="pub__state small" data-pub-state role="status"></p>
+          <button type="button" class="abtn abtn--primary" data-publish>{a.publish}</button>
+        </div>
+        <ol class="plist" role="list" data-plist></ol>
+        <button type="button" class="abtn abtn--secondary" data-padd><Icon name="plus" size={18} /> {a.addProduct}</button>
+      </section>
+
+      <!-- Partager -->
+      <section class="panel share" id="p-share" role="tabpanel" aria-labelledby="tab-share" data-panel="share" hidden>
+        <p class="body">{a.shareIntro}</p>
+        <div class="share__item">
+          <p class="eyebrow">{a.shareLink}</p>
+          <div class="share__row"><code class="share__code" data-share-url>{reviewUrl}</code><button type="button" class="abtn abtn--secondary" data-copy="url">{a.copy}</button></div>
+        </div>
+        <div class="share__item">
+          <p class="eyebrow">{a.shareMessage}</p>
+          <div class="share__row"><p class="share__code" data-share-msg>{a.shareMessageText.replace('{url}', reviewUrl)}</p><button type="button" class="abtn abtn--secondary" data-copy="msg">{a.copy}</button></div>
+        </div>
+        <div class="share__item">
+          <p class="eyebrow">{a.qr}</p>
+          <img class="share__qr" src="/assets/qr-avis.svg" alt={a.qr} width="220" height="220" loading="lazy" />
+          <a class="abtn abtn--ghost" href="/assets/qr-avis.svg" download="witisushi-qr-avis.svg">{a.qrDownload}</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="atoast" role="status" aria-live="polite" data-atoast hidden></div>
+
+  <!-- Gabarits -->
+  <template data-tpl-review>
+    <li class="rcard">
+      <div class="rcard__head">
+        <span class="rcard__stars" data-r-stars></span>
+        <strong class="rcard__name" data-r-name></strong>
+        <time class="small muted" data-r-date></time>
+      </div>
+      <p class="eyebrow rcard__product" data-r-product></p>
+      <p class="rcard__text" data-r-text></p>
+      <a class="rcard__photo" data-r-photo target="_blank" rel="noopener" hidden><img alt="" loading="lazy" decoding="async" /></a>
+      <div class="rcard__actions" data-r-actions></div>
+    </li>
+  </template>
+
+  <template data-tpl-product>
+    <li class="pcard">
+      <form class="pcard__form" novalidate>
+        <div class="pcard__top">
+          <div class="pcard__photo" data-p-photo></div>
+          <div class="pcard__main">
+            <label class="fld"><span>{a.name}</span><input name="name" required maxlength="60" /></label>
+            <div class="pcard__nums">
+              <label class="fld"><span>{a.price}</span><input name="price" type="number" inputmode="numeric" min="1" max="100000" required /></label>
+              <label class="fld"><span>{a.pieces}</span><input name="pieces" type="number" inputmode="numeric" min="1" max="99" required /></label>
+            </div>
+            <label class="switch"><input type="checkbox" name="available" /><span class="switch__ui" aria-hidden="true"></span><span>{a.available}</span></label>
+          </div>
+        </div>
+        <details class="pcard__more">
+          <summary>{a.description} · {a.badge.split(' (')[0]} · {a.photoLabel}</summary>
+          <label class="fld"><span>{a.description}</span><textarea name="description" rows="2" maxlength="240"></textarea></label>
+          <label class="fld"><span>{a.badge}</span><input name="badge" maxlength="24" /></label>
+          <div class="fld"><span>{a.photoLabel}</span>
+            <p class="small muted">{a.photoHelp}</p>
+            <div class="pcard__photo-actions">
+              <label class="abtn abtn--secondary abtn--file"><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" data-p-file /><span data-p-file-label>{a.photoAdd}</span></label>
+              <button type="button" class="abtn abtn--ghost" data-p-photo-remove hidden>{a.photoRemove}</button>
+            </div>
+          </div>
+          <label class="fld"><span>{a.imageAlt}</span><input name="image_alt" maxlength="160" /></label>
+          <label class="fld"><span>{a.focal}</span>
+            <select name="focal_point">
+              <option value="50% 25%">{a.focalTop}</option>
+              <option value="50% 50%">{a.focalCenter}</option>
+              <option value="50% 75%">{a.focalBottom}</option>
+            </select>
+          </label>
+        </details>
+        <div class="pcard__actions">
+          <button type="submit" class="abtn abtn--primary" data-p-save>{a.save}</button>
+          <span class="small muted pcard__state" data-p-state role="status"></span>
+          <span class="pcard__order">
+            <button type="button" class="adm__icon" data-p-up aria-label={a.moveUp} title={a.moveUp}><Icon name="arrow-down" size={18} class="icon--up" /></button>
+            <button type="button" class="adm__icon" data-p-down aria-label={a.moveDown} title={a.moveDown}><Icon name="arrow-down" size={18} /></button>
+            <button type="button" class="adm__icon adm__icon--danger" data-p-delete aria-label={a.deleteProduct} title={a.deleteProduct}><Icon name="close" size={18} /></button>
+          </span>
+        </div>
+      </form>
+    </li>
+  </template>
+
+  <script>
+    import { initAdmin } from '../scripts/admin/app';
+    initAdmin();
+  </script>
+</body>
+</html>
+
+<style is:global>
+  .adm { min-height: 100dvh; background: var(--ivoire-100); color: var(--brun-900); }
+  .adm__bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;
+    padding: var(--space-3) var(--page-margin, 20px); background: var(--brun-900); color: var(--ivoire-100); }
+  .adm__logo { height: 34px; width: auto; }
+  .adm__tag { color: var(--sable-300); }
+  .adm__who { margin-left: auto; display: flex; align-items: center; gap: var(--space-4); }
+  .adm__email { color: var(--sable-300); max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 520px) { .adm__email { display: none; } }
+  .adm__link { min-height: var(--tap); padding-inline: var(--space-2); text-decoration: underline; text-underline-offset: 0.2em; color: inherit; font-size: var(--fs-small); }
+  .adm main { max-width: 920px; margin-inline: auto; padding: var(--space-6) var(--page-margin, 20px) var(--space-10); }
+  .adm__boot { color: var(--brun-700); }
+
+  /* Écrans d'authentification */
+  .adm__auth { max-width: 420px; margin: var(--space-7) auto 0; display: grid; gap: var(--space-4); padding: clamp(24px, 5vw, 40px);
+    background: var(--ivoire-50); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); }
+  .adm__form { display: grid; gap: var(--space-4); }
+  .adm__err { min-height: 1.4em; color: var(--orange-text); }
+  .adm__err:empty { min-height: 0; }
+
+  /* Champs */
+  .fld { display: grid; gap: var(--space-2); font-size: var(--fs-small); font-weight: 500; }
+  .fld input, .fld select, .fld textarea { width: 100%; min-height: var(--tap); padding: 10px 12px; font: 400 16px/1.4 var(--font-text);
+    color: var(--brun-900); background: var(--ivoire-50); border: var(--hairline) solid var(--brun-700); border-radius: var(--radius-btn); }
+  .fld textarea { resize: vertical; }
+  .fld input:focus-visible, .fld select:focus-visible, .fld textarea:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+
+  /* Boutons */
+  .abtn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap);
+    padding: 10px 18px; border-radius: var(--radius-btn); font: 500 var(--fs-small)/1.2 var(--font-text); cursor: pointer; text-decoration: none;
+    border: var(--hairline) solid transparent; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .abtn:active:not(:disabled) { transform: scale(0.97); }
+  .abtn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .abtn--primary { background: var(--orange-500); color: var(--brun-900); }
+  .abtn--primary:hover:not(:disabled) { background: var(--orange-400); }
+  .abtn--secondary { background: transparent; color: var(--brun-900); border-color: var(--brun-900); }
+  .abtn--secondary:hover:not(:disabled) { background: var(--ivoire-200); }
+  .abtn--ghost { background: transparent; color: var(--brun-900); text-decoration: underline; text-underline-offset: 0.2em; }
+  .abtn--danger { background: transparent; color: var(--orange-text); border-color: currentColor; }
+  .abtn--file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .abtn--file:has(input:focus-visible) { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+  .adm__icon { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-btn); color: var(--brun-900); }
+  .adm__icon:hover { background: var(--ivoire-200); }
+  .adm__icon--danger { color: var(--orange-text); }
+  .icon--up { transform: rotate(180deg); }
+
+  /* Onglets */
+  .tabs { display: flex; gap: var(--space-2); overflow-x: auto; border-bottom: var(--hairline) solid var(--sable-300); margin-bottom: var(--space-6); }
+  .tab { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-4);
+    font: 500 var(--fs-body)/1 var(--font-text); color: var(--brun-700); white-space: nowrap; }
+  .tab[aria-selected='true'] { color: var(--brun-900); }
+  .tab[aria-selected='true']::after { content: ''; position: absolute; left: var(--space-4); right: var(--space-4); bottom: -1px; height: 2px; background: var(--orange-500); }
+  .tab__count { min-width: 22px; height: 22px; padding-inline: 6px; display: inline-grid; place-items: center; border-radius: 999px;
+    background: var(--orange-500); color: var(--brun-900); font-size: 12px; font-weight: 600; }
+  .panel { display: grid; gap: var(--space-5); }
+
+  /* Filtre segmenté */
+  .seg { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .seg__btn { min-height: var(--tap); padding: 0 var(--space-4); border-radius: 999px; border: var(--hairline) solid var(--sable-300);
+    font: 500 var(--fs-small)/1 var(--font-text); background: var(--ivoire-50); }
+  .seg__btn[aria-pressed='true'] { background: var(--brun-900); color: var(--ivoire-100); border-color: var(--brun-900); }
+  .seg .adm__icon { margin-left: auto; }
+
+  /* Cartes d'avis */
+  .rlist { display: grid; gap: var(--space-4); }
+  .rcard { display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--ivoire-50); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); }
+  .rcard__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
+  .rcard__stars { color: var(--orange-text); letter-spacing: 2px; font-size: 18px; }
+  .rcard__name { font-weight: 600; }
+  .rcard__product { color: var(--brun-700); }
+  .rcard__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .rcard__photo img { width: 140px; height: 140px; object-fit: cover; border-radius: var(--radius-card); }
+  .rcard__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-2); border-top: var(--hairline) solid var(--sable-300); }
+  .adm__empty { padding: var(--space-7) 0; text-align: center; }
+  .adm__more { justify-self: center; }
+
+  /* Carte */
+  .pub { display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--brun-900); color: var(--ivoire-100); border-radius: var(--radius-card); }
+  .pub__state { color: var(--sable-300); }
+  .pub__state:empty { display: none; }
+  .pub .abtn { justify-self: start; }
+  .plist { display: grid; gap: var(--space-4); }
+  .pcard { padding: var(--space-5); background: var(--ivoire-50); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); }
+  .pcard[data-off] { background: var(--ivoire-200); }
+  .pcard__form { display: grid; gap: var(--space-4); }
+  .pcard__top { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); }
+  .pcard__photo { aspect-ratio: 4 / 5; border-radius: var(--radius-card); overflow: hidden; background: var(--brun-900); display: grid; place-items: center; }
+  .pcard__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .pcard__photo span { color: var(--sable-300); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; padding: 6px; }
+  .pcard__main { display: grid; gap: var(--space-3); align-content: start; }
+  .pcard__nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .pcard__more { display: grid; gap: var(--space-4); }
+  .pcard__more > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 0.2em; }
+  .pcard__more[open] > summary { margin-bottom: var(--space-3); }
+  .pcard__more > :not(summary) + * { margin-top: var(--space-4); }
+  .pcard__photo-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .pcard__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .pcard__state { flex: 1; }
+  .pcard__order { display: flex; gap: var(--space-1); margin-left: auto; }
+  @media (min-width: 640px) { .pcard__top { grid-template-columns: 128px minmax(0, 1fr); } }
+
+  /* Interrupteur « Visible » */
+  .switch { position: relative; display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--tap); font-size: var(--fs-small); font-weight: 500; cursor: pointer; }
+  .switch input { position: absolute; opacity: 0; width: 44px; height: 26px; margin: 0; cursor: pointer; }
+  .switch__ui { width: 44px; height: 26px; border-radius: 999px; background: var(--sable-300); position: relative; transition: background-color var(--dur-micro) var(--ease-out); flex: none; }
+  .switch__ui::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ivoire-50); transition: transform var(--dur-ui) var(--ease-out); }
+  .switch input:checked + .switch__ui { background: var(--brun-900); }
+  .switch input:checked + .switch__ui::after { transform: translateX(18px); }
+  .switch input:focus-visible + .switch__ui { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+
+  /* Partage */
+  .share__item { display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--ivoire-50); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); justify-items: start; }
+  .share__row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; width: 100%; }
+  .share__code { flex: 1 1 240px; padding: 10px 12px; background: var(--ivoire-50); border-radius: var(--radius-btn); font: 400 15px/1.5 var(--font-text); overflow-wrap: anywhere; }
+  .share__qr { width: 200px; height: 200px; background: var(--ivoire-50); padding: 10px; border-radius: var(--radius-card); }
+
+  /* Toast */
+  .atoast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; max-width: min(92vw, 460px);
+    padding: 12px 18px; border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100); font-size: var(--fs-small); }
+  @media (prefers-reduced-motion: reduce) { .abtn, .switch__ui, .switch__ui::after { transition: none; } }
+</style>

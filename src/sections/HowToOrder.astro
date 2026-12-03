@@ -10,9 +10,9 @@ import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import { t, d, list, raw, clean, lines } from '../content/i18n';
 import { site, hasWhatsApp } from '../config/site';
-import products from '../data/products.json';
+import { getAvailableProducts } from '../lib/products';
 const steps = list<{ title: string; text: string }[]>('order.steps');
-const items = products.filter((p) => p.available).sort((a, b) => a.order - b.order)
+const items = (await getAvailableProducts())
   .map(({ id, name, pieces, price }) => ({ id, name, pieces, price }));
 const tpl = {
   head: clean(raw('whatsapp.messageCart')), line: clean(raw('whatsapp.messageCartLine')),
