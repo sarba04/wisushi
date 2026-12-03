@@ -1,0 +1,21 @@
+---
+/**
+ * Geste de pinceau : courbe SVG *inspirée* du balayage du monogramme (ce n'est pas le logo).
+ * Se dessine au scroll (stroke-dashoffset, piloté par motion/index.ts).
+ */
+interface Props { class?: string; variant?: 'margin' | 'sweep' }
+const { class: cls, variant = 'margin' } = Astro.props;
+const d = variant === 'margin'
+  ? 'M60 6 C 18 120, 112 210, 52 340 S 8 560, 78 690 S 40 900, 56 1010'
+  : 'M6 74 C 160 18, 330 10, 520 34 S 820 96, 994 22';
+const vb = variant === 'margin' ? '0 0 120 1020' : '0 0 1000 100';
+---
+<svg class:list={['brush', `brush--${variant}`, cls]} viewBox={vb} preserveAspectRatio="none" aria-hidden="true" focusable="false" data-brush>
+  <path d={d} fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1" />
+</svg>
+<style>
+  .brush { color: var(--orange-500); pointer-events: none; overflow: visible; }
+  .brush path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  :global(html.motion) .brush path { stroke-dashoffset: 1; }
+  @media (prefers-reduced-motion: reduce) { :global(html.motion) .brush path { stroke-dashoffset: 0; } }
+</style>

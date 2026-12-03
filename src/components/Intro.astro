@@ -1,0 +1,33 @@
+---
+/**
+ * Intro (≤ 1,2 s, une fois par session) : marque révélée par masque, filet tracé, rideau brun qui remonte.
+ * Uniquement CSS : affichée seulement si le script inline de <head> pose html.has-intro
+ * (JS actif, pas de mouvement réduit, première visite de la session). Bouton « Passer » accessible.
+ */
+import { t } from '../content/i18n';
+---
+<div class="intro" data-intro>
+  <div class="intro__inner">
+    <img class="intro__mark" src="/assets/brand/05_ivoire_sur_brun-transparent.svg" alt="" aria-hidden="true" width="200" height="240" decoding="async" />
+    <span class="intro__rule" aria-hidden="true"></span>
+  </div>
+  <button type="button" class="intro__skip eyebrow" data-skip-intro>{t('a11y.skipIntro')}</button>
+</div>
+<style is:global>
+  .intro { display: none; }
+  html.has-intro .intro {
+    display: grid; place-items: center; position: fixed; inset: 0; z-index: var(--z-intro);
+    background: var(--brun-900); color: var(--ivoire-100);
+    animation: intro-up 0.5s var(--ease-in-out) 0.75s forwards;
+  }
+  .intro__inner { display: grid; justify-items: center; gap: var(--space-5); }
+  .intro__mark { height: clamp(96px, 16vw, 150px); width: auto; clip-path: inset(100% 0 0 0); animation: intro-mask 0.55s var(--ease-out) 0.05s forwards; }
+  .intro__rule { width: clamp(80px, 12vw, 140px); height: var(--rule-weight); background: var(--orange-500); transform: scaleX(0);
+    transform-origin: left; animation: intro-rule 0.45s var(--ease-out) 0.35s forwards; }
+  .intro__skip { position: absolute; right: var(--space-5); bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    min-height: var(--tap); padding-inline: var(--space-4); color: var(--sable-300); }
+  html.intro-done .intro { display: none; }
+  @keyframes intro-mask { to { clip-path: inset(0 0 0 0); } }
+  @keyframes intro-rule { to { transform: scaleX(1); } }
+  @keyframes intro-up { to { transform: translateY(-100%); } }
+</style>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { t, rich, raw, d } from '../content/i18n';
+---
+<BaseLayout title={t('notFound.metaTitle')} path="/404" noindex>
+  <section class="nf section grain" data-theme="dark" aria-labelledby="nf-title">
+    <div class="container nf__inner">
+      <span class="nf__ghost tabular" aria-hidden="true">404</span>
+      <h1 class="display nf__title" id="nf-title" set:html={rich(raw('notFound.title'))} {...d('notFound.title')} />
+      <p class="body muted">{t('notFound.text')}</p>
+      <Button href="/" variant="primary" size="lg">{t('notFound.back')}</Button>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .nf { min-height: 80svh; display: grid; align-items: center; overflow: clip; }
+  .nf__inner { position: relative; display: grid; gap: var(--space-6); justify-items: start; }
+  .nf__title { max-width: 12ch; }
+  .nf__title :global(em) { color: var(--orange-500); }
+  .nf__ghost { position: absolute; right: 0; top: 50%; translate: 0 -50%; z-index: -1; font-family: var(--font-display);
+    font-size: var(--fs-ghost); line-height: 0.8; color: var(--orange-500); opacity: var(--ghost-opacity); }
+</style>

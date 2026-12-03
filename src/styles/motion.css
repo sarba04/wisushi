@@ -1,0 +1,46 @@
+/* =========================================================================
+   États de mouvement CSS. Le site reste lisible sans JS : rien n'est masqué
+   tant que html.motion n'est pas posé (script inline, seulement si le mouvement est autorisé).
+   ========================================================================= */
+
+/* — Filet orange : se trace de gauche à droite — */
+.rule-draw { transform-origin: left center; }
+html.motion .rule-draw[data-in='false'] { transform: scaleX(0); }
+html.motion .rule-draw { transition: transform var(--dur-reveal) var(--ease-out); }
+
+/* — Révélations génériques (pilotées par IntersectionObserver dans main.ts) — */
+html.motion [data-reveal]:not([data-in='true']) { opacity: 0; transform: translateY(24px); }
+html.motion [data-reveal] {
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+/* Masque : appliqué à l'enfant direct, l'observateur reste sur le parent (un élément entièrement clippé n'intersecte jamais). */
+html.motion [data-reveal='mask'] { transition: none; }
+html.motion [data-reveal='mask']:not([data-in='true']) { opacity: 1; transform: none; }
+html.motion [data-reveal='mask']:not([data-in='true']) > * { clip-path: inset(0 0 100% 0); }
+html.motion [data-reveal='mask'] > * { transition: clip-path var(--dur-reveal-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 0.12s); }
+html.motion [data-reveal='lines']:not([data-in='true']) { opacity: 1; transform: none; }
+html.motion [data-reveal='lines'] .line > span { transition: transform var(--dur-reveal) var(--ease-out); transition-delay: calc(var(--l, 0) * var(--stagger) + 0.05s); }
+html.motion [data-reveal='lines']:not([data-in='true']) .line > span { transform: translateY(105%); }
+
+/* — Mouvement réduit : simples fondus de 0,2 s — */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: var(--dur-micro) !important; transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  html.motion [data-reveal]:not([data-in='true']),
+  html.motion [data-reveal='lines']:not([data-in='true']) .line > span { transform: none; clip-path: none; }
+  html.motion [data-reveal='mask']:not([data-in='true']) > * { clip-path: none; opacity: 0; }
+}
+
+/* — Curseur desktop (créé par motion/index.ts, souris uniquement). Uniquement transform/opacity. — */
+.cursor { position: fixed; left: 0; top: 0; z-index: var(--z-cursor); pointer-events: none; width: 0; height: 0; opacity: 0; transition: opacity var(--dur-micro); }
+.cursor[data-on='true'] { opacity: 1; }
+.cursor[data-mode='hidden'] { opacity: 0; }
+.cursor__dot { position: absolute; left: -52px; top: -52px; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brun-900); transform: scale(0.1); transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-micro); }
+.cursor[data-mode='order'] .cursor__dot { transform: scale(1); background: var(--orange-500); }
+.cursor__label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brun-900); opacity: 0; transition: opacity var(--dur-micro); }
+.cursor[data-mode='order'] .cursor__label { opacity: 1; }

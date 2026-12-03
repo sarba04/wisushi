@@ -1,0 +1,24 @@
+---
+/** Étoiles en lecture seule, valeurs partielles (ex. 4,3). Les étoiles se remplissent une à une à l'apparition. */
+import Icon from './Icon.astro';
+interface Props { value: number; size?: number; label?: string; class?: string }
+const { value, size = 16, label, class: cls } = Astro.props;
+const v = Math.max(0, Math.min(5, value));
+const aria = label ?? `${v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} étoiles sur 5`;
+---
+<span class:list={['stars', cls]} role="img" aria-label={aria} data-stars style={`--size:${size}px`}>
+  {[0, 1, 2, 3, 4].map((i) => (
+    <span class="stars__s" style={`--fill:${Math.max(0, Math.min(1, v - i)) * 100}%; --i:${i}`}>
+      <Icon name="star" size={size} class="stars__bg" />
+      <span class="stars__fg"><Icon name="star" size={size} /></span>
+    </span>
+  ))}
+</span>
+<style is:global>
+  .stars { display: inline-flex; gap: 2px; color: var(--accent); }
+  .stars__s { position: relative; width: var(--size); height: var(--size); }
+  .stars__bg { color: var(--rule); }
+  .stars__fg { position: absolute; inset: 0; overflow: hidden; width: var(--fill); transition: width var(--dur-ui) var(--ease-out); transition-delay: calc(var(--i) * 0.12s); }
+  .stars__fg svg { fill: currentColor; }
+  html.motion [data-stars]:not([data-in='true']) .stars__fg { width: 0; }
+</style>

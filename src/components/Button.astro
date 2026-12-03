@@ -1,0 +1,59 @@
+---
+/**
+ * Bouton / lien bouton. Variantes : primary (orange, texte brun 4,9:1), secondary (contour brun),
+ * ghost (texte + filet), dark (brun, texte ivoire — pour le bloc orange).
+ * Sans href (ou disabled) : rendu en <button>/<span> désactivé, jamais de faux lien.
+ */
+import type { HTMLAttributes } from 'astro/types';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'dark';
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  href?: string | null; variant?: Variant; size?: 'md' | 'lg'; disabled?: boolean; type?: 'button' | 'submit'; external?: boolean;
+}
+const { href, variant = 'primary', size = 'md', disabled = false, type = 'button', external = false, class: cls, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, cls];
+const isLink = href && !disabled;
+---
+{isLink ? (
+  <a href={href} class:list={classes} {...(external ? { target: '_blank', rel: 'noopener' } : {})} {...rest}><span class="btn__label"><slot /></span></a>
+) : (
+  <button type={type} class:list={classes} disabled={disabled || undefined} aria-disabled={disabled ? 'true' : undefined} {...(rest as Record<string, unknown>)}><span class="btn__label"><slot /></span></button>
+)}
+
+<style is:global>
+  .btn {
+    --btn-bg: transparent; --btn-fg: var(--fg); --btn-bd: transparent; --btn-bg-hover: var(--btn-bg);
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+    min-height: var(--tap); padding: var(--space-3) var(--space-5);
+    border: var(--hairline) solid var(--btn-bd); border-radius: var(--radius-btn);
+    background: var(--btn-bg); color: var(--btn-fg);
+    font-family: var(--font-text); font-weight: 500; font-size: var(--fs-small); letter-spacing: 0.02em; line-height: 1.2;
+    text-decoration: none; white-space: nowrap; touch-action: manipulation; overflow: hidden; isolation: isolate;
+    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+  .btn--lg { min-height: 56px; padding-inline: var(--space-6); font-size: var(--fs-body); }
+  .btn .icon { flex: none; }
+  .btn__label { display: inline-flex; align-items: center; gap: var(--space-3); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+
+  .btn--primary { --btn-bg: var(--orange-500); --btn-fg: var(--brun-900); --btn-bd: var(--orange-500); --btn-bg-hover: var(--orange-400); }
+  .btn--secondary { --btn-fg: var(--fg); --btn-bd: currentColor; }
+  .btn--dark { --btn-bg: var(--brun-900); --btn-fg: var(--ivoire-100); --btn-bd: var(--brun-900); --btn-bg-hover: var(--brun-800); }
+  .btn--ghost { padding-inline: 0; min-height: var(--tap); }
+  .btn--ghost::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: var(--hairline);
+    background: var(--accent); transform-origin: right; transform: scaleX(0.35);
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) { background-color: var(--btn-bg-hover); }
+    .btn--secondary:hover:not(:disabled) { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .btn--ghost:hover::after { transform-origin: left; transform: scaleX(1); }
+    .btn:hover .icon--arrow { transform: translateX(3px); }
+  }
+  .btn--ghost:focus-visible::after { transform: scaleX(1); }
+  .btn .icon--arrow { transition: transform var(--dur-micro) var(--ease-out); }
+  .btn:disabled, .btn[aria-disabled='true'] {
+    cursor: not-allowed; opacity: 0.45; filter: grayscale(0.4);
+  }
+</style>

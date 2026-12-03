@@ -1,0 +1,34 @@
+---
+/**
+ * Bouton de commande WhatsApp. Si le numéro n'est pas configuré : bouton désactivé
+ * avec mention explicite (jamais de faux lien).
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { buildWhatsAppLink, type ProductLike } from '../lib/whatsapp';
+import { t } from '../content/i18n';
+import type { Placement } from '../lib/analytics';
+interface Props {
+  product?: ProductLike & { id: string }; placement: Placement; variant?: 'primary' | 'secondary' | 'ghost' | 'dark';
+  size?: 'md' | 'lg'; label?: string; ariaLabel?: string; class?: string; icon?: boolean;
+}
+const { product, placement, variant = 'primary', size = 'md', label = t('whatsapp.cta'), ariaLabel, class: cls, icon = true } = Astro.props;
+const href = buildWhatsAppLink(product);
+---
+<Button
+  href={href}
+  disabled={!href}
+  variant={variant}
+  size={size}
+  external
+  class:list={['wa-btn', cls]}
+  data-track="whatsapp_click"
+  data-placement={placement}
+  data-product={product?.id ?? 'general'}
+  aria-label={ariaLabel}
+  title={!href ? t('whatsapp.notConfigured') : undefined}
+>
+  {icon && <Icon name="whatsapp" size={18} />}
+  {label}
+  {href && <span class="sr-only">{t('a11y.newTab')}</span>}
+</Button>

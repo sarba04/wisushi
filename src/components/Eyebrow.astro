@@ -1,0 +1,14 @@
+---
+/** Numérotation éditoriale « 01 · LE CONCEPT ». */
+interface Props { number?: string; class?: string }
+const { number, class: cls } = Astro.props;
+---
+<p class:list={['eyebrow', 'eb', cls]}>
+  {number && <span class="eb__num tabular">{number}</span>}
+  {number && <span class="eb__dot" aria-hidden="true">·</span>}
+  <span><slot /></span>
+</p>
+<style>
+  .eb__num { color: var(--link); }
+  .eb__dot { color: var(--accent); }
+</style>

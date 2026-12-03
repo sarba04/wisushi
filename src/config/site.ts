@@ -1,0 +1,44 @@
+/**
+ * Configuration centrale du site. Pour un non-développeur : voir GUIDE_MODIFICATION.md.
+ * Les valeurs [À FOURNIR] peuvent être saisies ici OU dans les variables d'environnement Netlify
+ * (les variables Netlify ont priorité).
+ */
+const env = import.meta.env;
+
+/** Nettoie un numéro : garde uniquement les chiffres (format international sans « + »). */
+const digits = (v?: string) => (v ?? '').replace(/\D/g, '');
+
+export const site = {
+  siteName: 'WITISUSHI',
+  /** [À FOURNIR] Domaine final, sans slash. */
+  domain: (env.PUBLIC_SITE_URL || 'https://witisushi.netlify.app').replace(/\/$/, ''),
+  /** Numéro de commande WhatsApp (fourni par le client), format international sans « + ».
+   *  Une variable Netlify PUBLIC_WHATSAPP_NUMBER le remplace si elle est définie. Vide = boutons désactivés. */
+  whatsappNumber: digits(env.PUBLIC_WHATSAPP_NUMBER || '212619484381'),
+  /** Numéro affiché (lisible). */
+  whatsappDisplay: '+212 6 19 48 43 81',
+  /** Ville de la marque (fournie par le client). Aucune adresse précise ni zone de livraison. */
+  city: 'Marrakech',
+  country: 'Maroc',
+  countryCode: 'MA',
+  /** [À FOURNIR] */
+  instagramUrl: env.PUBLIC_INSTAGRAM_URL || '',
+  /** [À FOURNIR] */
+  tiktokUrl: env.PUBLIC_TIKTOK_URL || '',
+  /** Staging : bannières de configuration visibles + noindex. */
+  isStaging: (env.PUBLIC_STAGING ?? 'true') !== 'false',
+  locale: 'fr',
+  currencyLabel: 'DH',
+  themeColor: '#3A1F0F',
+  backgroundColor: '#F7E9D8',
+  supabase: {
+    url: env.PUBLIC_SUPABASE_URL || '',
+    anonKey: env.PUBLIC_SUPABASE_ANON_KEY || '',
+    photoBucket: 'review-photos',
+  },
+  turnstileSiteKey: env.PUBLIC_TURNSTILE_SITE_KEY || '',
+  plausibleDomain: env.PUBLIC_PLAUSIBLE_DOMAIN || '',
+} as const;
+
+export const hasWhatsApp = site.whatsappNumber.length >= 8;
+export const hasReviewsBackend = Boolean(site.supabase.url && site.supabase.anonKey);

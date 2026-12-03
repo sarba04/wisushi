@@ -1,0 +1,15 @@
+{
+  "name": "WITISUSHI",
+  "short_name": "WITISUSHI",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#3A1F0F",
+  "background_color": "#F7E9D8",
+  "icons": [
+    { "src": "/assets/icons/favicon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/icons/favicon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icons/app-icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/favicon_WITISUSHI.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

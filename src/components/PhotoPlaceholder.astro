@@ -1,0 +1,25 @@
+---
+/**
+ * Placeholder photo brandé : fond brun, monogramme WT en filigrane, mention « Photo à venir ».
+ * Jamais d'image générée ni de banque d'images à la place d'un vrai produit.
+ */
+interface Props { label?: string; caption?: string; ratio?: string; class?: string; tone?: 'brun' | 'brun-800' }
+const { label = 'Photo à venir', caption, ratio = '4 / 5', class: cls, tone = 'brun' } = Astro.props;
+---
+<div class:list={['ph', `ph--${tone}`, cls]} style={`aspect-ratio:${ratio}`} role="img" aria-label={caption ? `${caption} — ${label}` : label}>
+  <img class="ph__mono" src="/assets/brand/03_monogramme_WT.svg" alt="" aria-hidden="true" loading="lazy" decoding="async" width="240" height="240" />
+  <span class="ph__label eyebrow" aria-hidden="true">{caption && <span>{caption}</span>}<span class="ph__soon">{label}</span></span>
+</div>
+<style>
+  .ph { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%;
+    background: var(--brun-900); color: var(--sable-300); border-radius: var(--radius-photo); isolation: isolate; }
+  .ph--brun-800 { background: var(--brun-800); }
+  .ph::after { content: ''; position: absolute; inset: 0; background-image: var(--grain-url); background-size: 180px;
+    opacity: calc(var(--grain-opacity) * 1.6); mix-blend-mode: screen; pointer-events: none; }
+  .ph__mono { width: 46%; max-width: 220px; opacity: 0.07; }
+  .ph__label { position: absolute; left: var(--space-5); right: var(--space-5); bottom: var(--space-5);
+    display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+  .ph__soon { color: var(--ivoire-100); }
+  .ph__soon::before { content: ''; display: inline-block; width: 18px; height: var(--hairline);
+    background: var(--orange-500); vertical-align: middle; margin-right: var(--space-2); }
+</style>

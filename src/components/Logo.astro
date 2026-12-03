@@ -1,0 +1,14 @@
+---
+/** Logo officiel : toujours via les SVG du kit, jamais retapé, recoloré ni déformé (largeur auto). */
+const files = {
+  vertical: '01_logo_vertical.svg', horizontal: '02_logo_horizontal.svg', monogram: '03_monogramme_WT.svg',
+  primary: '04_brun_sur_ivoire-transparent.svg', dark: '05_ivoire_sur_brun-transparent.svg',
+  orange: '06_blanc_sur_orange-transparent.svg', wordmark: '09_logotype_seul.svg', compact: '10_compact.svg',
+  dynamic: '11_dynamique.svg', seal: '12_badge_sceau.svg',
+} as const;
+interface Props { variant: keyof typeof files; alt?: string; height?: string; class?: string; eager?: boolean }
+const { variant, alt = 'WITISUSHI', height, class: cls, eager = false } = Astro.props;
+---
+<img class:list={['logo', cls]} src={`/assets/brand/${files[variant]}`} alt={alt} style={height ? `height:${height}` : undefined}
+  loading={eager ? 'eager' : 'lazy'} decoding="async" />
+<style>.logo { width: auto; max-width: 100%; }</style>

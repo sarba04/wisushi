@@ -1,0 +1,98 @@
+---
+/**
+ * Gabarit commun : SEO, Open Graph, JSON-LD Organization (aucun Person, aucun founder, aucune adresse précise),
+ * polices auto-hébergées (preload display uniquement), script d'amorçage inline (motion / intro / brouillon).
+ */
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/typography.css';
+import '../styles/motion.css';
+import Header from '../components/Header.astro';
+import Intro from '../components/Intro.astro';
+import Toast from '../components/Toast.astro';
+import StagingBanner from '../components/StagingBanner.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+import Footer from '../sections/Footer.astro';
+import { site } from '../config/site';
+import { t } from '../content/i18n';
+
+interface Props { title?: string; description?: string; path?: string; home?: boolean; intro?: boolean; noindex?: boolean; minimal?: boolean }
+const { title = t('meta.title'), description = t('meta.description'), path = Astro.url.pathname, home = false, intro = false, noindex = false, minimal = false } = Astro.props;
+const canonical = new URL(path === '/index' ? '/' : path, site.domain).href;
+const og = new URL('/assets/og/og-witisushi-1200x630.jpg', site.domain).href;
+const robots = site.isStaging || noindex ? 'noindex, nofollow' : 'index, follow';
+const sameAs = [site.instagramUrl, site.tiktokUrl].filter(Boolean);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.siteName,
+  url: site.domain,
+  logo: new URL('/assets/icons/app-icon-1024.png', site.domain).href,
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: site.countryCode },
+  ...(sameAs.length ? { sameAs } : {}),
+};
+---
+<!doctype html>
+<html lang="fr" id="top">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content={robots} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content={site.themeColor} />
+  <link rel="icon" href="/assets/icons/favicon_WITISUSHI.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/assets/icons/favicon-16.png" sizes="16x16" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/icons/favicon-180.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content={site.siteName} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={t('meta.ogAlt')} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={og} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  {/* Amorçage (avant le rendu) : active les états de révélation, l'intro (1×/session) et le mode relecture. */}
+  <script is:inline define:vars={{ withIntro: intro }}>
+    (function () {
+      var h = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      h.classList.add('motion');
+      try {
+        if (withIntro && !reduce && !sessionStorage.getItem('wt-intro')) { h.classList.add('has-intro'); sessionStorage.setItem('wt-intro', '1'); }
+      } catch (e) {}
+      if (/[?&]draft=1/.test(location.search)) h.classList.add('draft-mode');
+      // Filet de sécurité : si le JS principal ne démarre pas, tout redevient visible.
+      setTimeout(function () { if (!window.__wtReady) h.classList.remove('motion', 'has-intro'); }, 3500);
+      if (h.classList.contains('has-intro')) setTimeout(function () { h.classList.add('intro-done'); }, 1300);
+    })();
+  </script>
+  {site.plausibleDomain && <script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js"></script>}
+</head>
+<body>
+  <a class="skip-link" href="#contenu">{t('a11y.skip')}</a>
+  {intro && <Intro />}
+  <StagingBanner />
+  {!minimal && <Header home={home} />}
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+  {!minimal && <Footer />}
+  {!minimal && <FloatingWhatsApp />}
+  <Toast />
+  <script>
+    import { boot } from '../scripts/main';
+    boot();
+  </script>
+</body>
+</html>

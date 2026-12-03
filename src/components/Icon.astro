@@ -1,0 +1,17 @@
+---
+/** Icônes SVG maison, trait 1,5 px, une seule famille. Décoratives par défaut (aria-hidden). */
+interface Props { name: 'whatsapp' | 'arrow' | 'arrow-up-right' | 'arrow-down' | 'close' | 'menu' | 'star' | 'plus' | 'image'; size?: number; class?: string }
+const { name, size = 20, class: cls } = Astro.props;
+const paths: Record<Props['name'], string> = {
+  whatsapp: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.2 8.6c.2-.5.6-.5.9-.5h.4c.2 0 .4 0 .5.4l.6 1.4c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.2.4-.2.6-.1l1.4.6c.4.1.4.3.4.5v.4c0 .3 0 .7-.5.9-.6.3-1.6.5-3.3-.4-1.6-.8-2.9-2.2-3.6-3.7-.6-1.5-.3-2.4 0-2.7Z" fill="currentColor" stroke="none"/>',
+  arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+  'arrow-up-right': '<path d="M7 17 17 7M8 7h9v9"/>',
+  'arrow-down': '<path d="M12 4v16M6 14l6 6 6-6"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  menu: '<path d="M3 9h18M3 15h18"/>',
+  star: '<path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/>',
+};
+---
+<svg class:list={['icon', cls]} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={paths[name]} />

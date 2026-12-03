@@ -1,0 +1,30 @@
+---
+/** Bouton WhatsApp flottant (mobile) : apparaît après le Hero, pulsation unique, se cache au-dessus du footer. */
+import Icon from './Icon.astro';
+import { buildWhatsAppLink } from '../lib/whatsapp';
+import { t } from '../content/i18n';
+const href = buildWhatsAppLink();
+---
+{href && (
+  <a class="fwa" href={href} target="_blank" rel="noopener" data-floating-wa data-track="whatsapp_click" data-placement="floating" data-product="general">
+    <Icon name="whatsapp" size={22} />
+    <span class="fwa__label">{t('whatsapp.ctaShort')}</span>
+    <span class="sr-only">{t('whatsapp.floating')} {t('a11y.newTab')}</span>
+  </a>
+)}
+<style>
+  .fwa { position: fixed; right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); z-index: var(--z-floating);
+    display: inline-flex; align-items: center; gap: var(--space-2); min-height: 52px; padding-inline: var(--space-5);
+    border-radius: 999px; background: var(--orange-500); color: var(--brun-900); font-weight: 600; font-size: var(--fs-small);
+    box-shadow: var(--shadow-float);
+    opacity: 0; transform: translateY(140%); pointer-events: none;
+    transition: transform var(--dur-ui) var(--ease-out), opacity var(--dur-micro) var(--ease-out); }
+  .fwa[data-visible] { opacity: 1; transform: none; pointer-events: auto; }
+  .fwa[data-pulse]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--rule-weight) solid var(--orange-500);
+    animation: fwa-pulse 1.2s var(--ease-out) 0.4s 1 both; }
+  .fwa .fwa__label { display: none; }
+  @keyframes fwa-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
+  @media (max-width: 1023px) { .fwa .fwa__label { display: inline; } }
+  @media (min-width: 1024px) { .fwa { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .fwa[data-pulse]::after { animation: none; } }
+</style>

@@ -1,0 +1,121 @@
+---
+/**
+ * S6 — 05 · Avis clients. Note moyenne + nombre d'avis + cartes.
+ * Sources : Supabase (avis status='approved', chargés côté client) ou repli src/data/reviews.json.
+ * État vide élégant. Exemples factices UNIQUEMENT avec ?demo=1, libellés « EXEMPLE ».
+ * Pas de données structurées AggregateRating/Review (volontaire).
+ */
+import SectionTitle from '../components/SectionTitle.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import StarRating from '../components/StarRating.astro';
+import ReviewForm from '../components/ReviewForm.astro';
+import Drawer from '../components/Drawer.astro';
+import Button from '../components/Button.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import reviews from '../data/reviews.json';
+import products from '../data/products.json';
+import { t } from '../content/i18n';
+import { site, hasReviewsBackend } from '../config/site';
+
+type R = { display_name: string; rating: number; created_at: string; product_id?: string | null; comment: string; photo_url?: string | null };
+const approved = (reviews as R[]).sort((a, b) => b.created_at.localeCompare(a.created_at));
+const productName = (id?: string | null) => products.find((p) => p.id === id)?.name ?? '';
+const avg = approved.length ? approved.reduce((s, r) => s + r.rating, 0) / approved.length : 0;
+const rel = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
+const relDate = (iso: string) => {
+  const days = Math.round((new Date(iso).getTime() - Date.now()) / 86400000);
+  return Math.abs(days) < 30 ? rel.format(days, 'day') : Math.abs(days) < 365 ? rel.format(Math.round(days / 30), 'month') : rel.format(Math.round(days / 365), 'year');
+};
+const examples = [
+  { name: 'Prénom E.', rating: 5, date: 'il y a 2 jours', product: 'Crunchy Truite Avocat', comment: 'Texte d’exemple : cet avis est fictif et sert uniquement à montrer la mise en page.' },
+  { name: 'Prénom X.', rating: 4, date: 'il y a 1 semaine', product: '', comment: 'Texte d’exemple : avis factice, non publié, affiché seulement en démonstration (?demo=1).' },
+  { name: 'Prénom M.', rating: 5, date: 'il y a 3 semaines', product: 'Makis Thon Frit Avocat', comment: 'Texte d’exemple pour vérifier une carte avec un commentaire un peu plus long, sur plusieurs lignes, sans valeur de témoignage.' },
+];
+---
+<section class="rv section grain" id="avis" data-theme="light" aria-labelledby="rv-title" data-reviews
+  data-backend={hasReviewsBackend ? 'supabase' : 'static'} data-sb-url={site.supabase.url} data-sb-key={site.supabase.anonKey}
+  data-bucket={site.supabase.photoBucket} data-products={JSON.stringify(products.map((p) => [p.id, p.name]))}
+  data-i18n={JSON.stringify({ count: t('reviews.count'), countOne: t('reviews.countOne'), ordered: t('reviews.ordered'), photoOf: t('reviews.photoOf'), error: t('reviews.error') })}>
+  <div class="container rv__inner">
+    <div class="rv__head">
+      <SectionTitle ns="reviews" id="rv-title" />
+      <div class="rv__summary" data-summary hidden={!approved.length}>
+        <p class="rv__avg tabular"><span class="sr-only">{t('reviews.average')} : </span><span data-avg>{avg.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><small>/5</small></p>
+        <div data-avg-stars><StarRating value={avg} size={20} /></div>
+        <p class="eyebrow muted" data-review-count>{approved.length === 1 ? t('reviews.countOne') : t('reviews.count', { n: approved.length })}</p>
+      </div>
+    </div>
+
+    <div class="rv__empty" data-empty hidden={approved.length > 0}>
+      <div class="rv__seal" aria-hidden="true" data-seal><Logo variant="seal" alt="" /></div>
+      <p class="h3 rv__empty-text">{t('reviews.empty')}</p>
+      <Button variant="primary" size="lg" data-open-drawer="review-drawer" data-track="review_open" data-placement="reviews"><Icon name="plus" size={18} />{t('reviews.leave')}</Button>
+    </div>
+
+    <div class="rv__demo" data-demo hidden>
+      <p class="small muted rv__demo-note">{t('reviews.exampleNote')}</p>
+      <ul class="rv__list" role="list">{examples.map((e) => <li><ReviewCard {...e} example /></li>)}</ul>
+    </div>
+
+    <ul class="rv__list" role="list" data-list>
+      {approved.map((r, i) => (
+        <li hidden={i >= 6}><ReviewCard name={r.display_name} rating={r.rating} date={relDate(r.created_at)} product={productName(r.product_id)} comment={r.comment} photo={r.photo_url ?? ''} /></li>
+      ))}
+    </ul>
+
+    <div class="rv__actions" data-actions hidden={!approved.length}>
+      <Button variant="secondary" data-more hidden={approved.length <= 6}>{t('reviews.more')}</Button>
+      <Button variant="primary" data-open-drawer="review-drawer" data-track="review_open" data-placement="reviews"><Icon name="plus" size={18} />{t('reviews.leave')}</Button>
+    </div>
+    <p class="small muted" data-reviews-status role="status" aria-live="polite"></p>
+  </div>
+
+  <template data-card-template><ReviewCard template /></template>
+</section>
+
+<Drawer id="review-drawer" title={t('form.title')} closeLabel={t('form.close')}>
+  <ReviewForm id="review-form-drawer" />
+</Drawer>
+
+<dialog class="lightbox" data-lightbox aria-label={t('reviews.closeLightbox')}>
+  <button type="button" class="lightbox__close" data-lightbox-close><Icon name="close" size={24} /><span class="sr-only">{t('reviews.closeLightbox')}</span></button>
+  <img alt="" data-lightbox-img />
+</dialog>
+
+<style>
+  .rv { --bg: var(--ivoire-200); --bg-raised: var(--ivoire-50); overflow: clip; }
+  .rv__inner { display: grid; gap: var(--space-8); }
+  .rv__head { display: grid; gap: var(--space-7); align-items: end; }
+  .rv__summary { display: grid; gap: var(--space-2); justify-items: start; }
+  .rv__avg { font-family: var(--font-display); font-size: clamp(4rem, 9vw, 7.5rem); line-height: 0.9; }
+  .rv__avg small { font-size: 0.35em; color: var(--fg-muted); margin-left: var(--space-1); }
+  .rv__empty { position: relative; display: grid; justify-items: center; text-align: center; gap: var(--space-6);
+    padding: clamp(48px, 8vw, 120px) var(--space-5); border: var(--hairline) solid var(--rule); border-radius: var(--radius-card); }
+  .rv__empty-text { max-width: 20ch; font-style: italic; }
+  .rv__seal { width: clamp(110px, 12vw, 150px); }
+  .rv__demo { display: grid; gap: var(--space-5); }
+  .rv__demo-note { padding: var(--space-2) var(--space-4); border-left: var(--rule-weight) solid var(--accent); }
+  .rv__list { display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 380px); gap: var(--gutter); overflow-x: auto;
+    scroll-snap-type: x mandatory; margin-inline: calc(var(--page-margin) * -1); padding-inline: var(--page-margin); scroll-padding-inline: var(--page-margin);
+    scrollbar-width: none; padding-bottom: var(--space-2); }
+  .rv__list:empty { display: none; }
+  .rv__list > li { scroll-snap-align: start; }
+  .rv__list > li[hidden] { display: none; }
+  .rv__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  [data-reviews-status]:empty { display: none; }
+  @media (min-width: 1024px) {
+    .rv__head { grid-template-columns: 1fr auto; }
+    .rv__summary { justify-items: end; text-align: end; }
+    .rv__list { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible;
+      margin-inline: 0; padding-inline: 0; align-items: start; }
+    .rv__list > li:nth-child(3n + 2) { margin-top: var(--space-9); }
+    .rv__list > li:nth-child(3n + 3) { margin-top: var(--space-7); }
+    .rv__empty { grid-template-columns: auto 1fr auto; text-align: start; justify-items: start; align-items: center; gap: var(--space-8); }
+  }
+  :global(.lightbox) { border: 0; padding: 0; background: transparent; max-width: min(92vw, 1000px); max-height: 92dvh; overflow: visible; }
+  :global(.lightbox::backdrop) { background: var(--scrim); }
+  :global(.lightbox img) { max-height: 88dvh; width: auto; border-radius: var(--radius-card); }
+  :global(.lightbox__close) { position: absolute; top: calc(var(--tap) * -1 - var(--space-2)); right: 0; display: grid; place-items: center;
+    width: var(--tap); height: var(--tap); color: var(--ivoire-100); }
+</style>

@@ -1,0 +1,54 @@
+---
+/** S7 — 06 · Suivez-nous. Liens en grand corps (désactivés tant que les URLs ne sont pas fournies), mosaïque de placeholders. Aucun embed tiers. */
+import SectionTitle from '../components/SectionTitle.astro';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import Icon from '../components/Icon.astro';
+import { t } from '../content/i18n';
+import { site } from '../config/site';
+const links = [
+  { label: t('social.instagram'), href: site.instagramUrl },
+  { label: t('social.tiktok'), href: site.tiktokUrl },
+];
+---
+<section class="soc section grain" id="suivez-nous" data-theme="light" aria-labelledby="soc-title">
+  <div class="container grid soc__grid">
+    <div class="soc__head">
+      <SectionTitle ns="social" id="soc-title" />
+      <ul class="soc__links" role="list">
+        {links.map((l) => (
+          <li>
+            {l.href ? (
+              <a class="soc__link" href={l.href} target="_blank" rel="noopener me">{l.label}<Icon name="arrow-up-right" size={28} /><span class="sr-only">{t('a11y.newTab')}</span></a>
+            ) : (
+              <span class="soc__link soc__link--off" aria-disabled="true">{l.label}<span class="eyebrow muted">{t('social.soon')}</span></span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <ul class="soc__mosaic" role="list">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <li data-reveal style={`--i:${i}`}><PhotoPlaceholder label={t('social.visual')} ratio={i % 3 === 1 ? '4 / 5' : '1 / 1'} tone={i % 2 ? 'brun-800' : 'brun'} /></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .soc__grid { row-gap: var(--space-8); }
+  .soc__head { grid-column: 1 / -1; display: grid; gap: var(--space-7); }
+  .soc__links { display: grid; gap: var(--space-2); }
+  .soc__link { display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--tap);
+    font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.05; font-style: italic;
+    background: linear-gradient(var(--orange-500), var(--orange-500)) left bottom / 0 var(--rule-weight) no-repeat;
+    transition: background-size var(--dur-ui) var(--ease-out); }
+  a.soc__link:hover, a.soc__link:focus-visible { background-size: 100% var(--rule-weight); }
+  .soc__link--off { color: var(--fg-muted); cursor: default; }
+  .soc__mosaic { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }
+  .soc__mosaic > li:nth-child(even) { margin-top: var(--space-7); }
+  @media (min-width: 1024px) {
+    .soc__head { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--space-8)); align-self: start; }
+    .soc__mosaic { grid-column: 7 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .soc__mosaic > li:nth-child(even) { margin-top: 0; }
+    .soc__mosaic > li:nth-child(3n + 2) { margin-top: var(--space-9); }
+  }
+</style>

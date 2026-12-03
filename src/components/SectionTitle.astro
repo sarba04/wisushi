@@ -1,0 +1,32 @@
+---
+/**
+ * Titre de section : chiffre géant orange à 8 % en filigrane, eyebrow numérotée,
+ * titre révélé ligne par ligne, filet orange qui se trace.
+ */
+import Eyebrow from './Eyebrow.astro';
+import { lines, d, t } from '../content/i18n';
+interface Props { ns: string; id?: string; as?: 'h1' | 'h2'; align?: 'start' | 'end'; ghost?: boolean; class?: string }
+const { ns, id, as: Tag = 'h2', align = 'start', ghost = true, class: cls } = Astro.props;
+const number = t(`${ns}.number`);
+---
+<header class:list={['st', `st--${align}`, cls]}>
+  {ghost && <span class="st__ghost tabular" aria-hidden="true" data-ghost>{number}</span>}
+  <Eyebrow number={number}>{t(`${ns}.eyebrow`)}</Eyebrow>
+  <Tag id={id} class="h2 st__title" data-reveal="lines" {...d(`${ns}.title`)}>
+    {lines(`${ns}.title`).map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}
+  </Tag>
+  <span class="st__rule rule-draw" data-reveal-rule aria-hidden="true"></span>
+</header>
+<style>
+  .st { position: relative; display: grid; gap: var(--space-5); justify-items: start; }
+  .st--end { justify-items: end; text-align: end; }
+  .st__title { max-width: 16ch; }
+  .st__rule { width: clamp(64px, 8vw, 120px); height: var(--rule-weight); background: var(--accent); }
+  .st__ghost {
+    position: absolute; z-index: -1; pointer-events: none; user-select: none;
+    top: 50%; left: -0.06em; translate: 0 -55%;
+    font-family: var(--font-display); font-weight: 500; font-size: var(--fs-ghost); line-height: 0.8;
+    color: var(--ghost-number); opacity: var(--ghost-opacity); letter-spacing: -0.04em;
+  }
+  .st--end .st__ghost { left: auto; right: -0.06em; }
+</style>

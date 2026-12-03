@@ -1,0 +1,68 @@
+---
+/** S8 — Footer : logo ivoire sur brun, contact WhatsApp, réseaux, liens légaux, © dynamique, signature « Site by Meem. ». */
+import Logo from '../components/Logo.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Icon from '../components/Icon.astro';
+import { t } from '../content/i18n';
+import { site } from '../config/site';
+import { buildWhatsAppLink } from '../lib/whatsapp';
+const wa = buildWhatsAppLink();
+const year = new Date().getFullYear();
+---
+<footer class="ft grain" data-theme="dark" data-footer>
+  <div class="container ft__grid">
+    <div class="ft__brand">
+      <Logo variant="dark" alt="WITISUSHI" class="ft__logo" />
+      <div class="ft__seal" aria-hidden="true" data-seal><Logo variant="seal" alt="" /></div>
+    </div>
+    <div class="ft__col">
+      <p class="eyebrow ft__label">{t('footer.contact')}</p>
+      {wa ? <a class="ft__link" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="footer" data-product="general">WhatsApp · <span class="tabular">{site.whatsappDisplay}</span><span class="sr-only">{t('a11y.newTab')}</span></a>
+          : <span class="ft__link muted">{t('whatsapp.notConfigured')}</span>}
+      <p class="muted">{site.city}, {site.country}</p>
+      <WhatsAppButton placement="footer" />
+    </div>
+    <div class="ft__col">
+      <p class="eyebrow ft__label">{t('footer.follow')}</p>
+      {site.instagramUrl ? <a class="ft__link" href={site.instagramUrl} target="_blank" rel="noopener me">Instagram <Icon name="arrow-up-right" size={16} /></a> : <span class="ft__link muted">Instagram · {t('social.soon')}</span>}
+      {site.tiktokUrl ? <a class="ft__link" href={site.tiktokUrl} target="_blank" rel="noopener me">TikTok <Icon name="arrow-up-right" size={16} /></a> : <span class="ft__link muted">TikTok · {t('social.soon')}</span>}
+    </div>
+    <div class="ft__bottom">
+      <p class="small muted">© <span data-year>{year}</span> WITISUSHI. {t('footer.rights')}</p>
+      <ul class="ft__legal small" role="list">
+        <li><a href="/mentions-legales">{t('footer.legal')}</a></li>
+        <li><a href="/confidentialite">{t('footer.privacy')}</a></li>
+        <li><a href="#top" class="ft__top">{t('footer.backTop')} ↑</a></li>
+      </ul>
+      <p class="ft__credit">{t('footer.credit')}</p>
+    </div>
+  </div>
+</footer>
+<script>
+  // © année dynamique (le HTML statique porte l'année de build)
+  document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
+</script>
+<style>
+  .ft { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); padding-block: var(--space-10) var(--space-6); overflow: clip; }
+  .ft__grid { display: grid; gap: var(--space-8); }
+  .ft__brand { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); }
+  :global(.ft__logo) { height: clamp(140px, 18vw, 240px); }
+  .ft__seal { width: clamp(96px, 11vw, 150px); }
+  .ft__col { display: grid; gap: var(--space-3); align-content: start; justify-items: start; }
+  .ft__label { color: var(--orange-500); margin-bottom: var(--space-2); }
+  .ft__link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-family: var(--font-display); font-size: 1.5rem; }
+  a.ft__link:hover { color: var(--orange-500); }
+  .ft__bottom { display: grid; gap: var(--space-4); padding-top: var(--space-6); border-top: var(--hairline) solid var(--brun-700); }
+  .ft__legal { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .ft__legal a { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--brun-700); }
+  .ft__legal a:hover { text-decoration-color: var(--orange-500); }
+  .ft__credit { font-size: 0.75rem; color: var(--sable-300); letter-spacing: 0.04em; }
+  @media (min-width: 1024px) {
+    .ft__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .ft__brand { grid-column: 1 / span 5; }
+    .ft__col:nth-of-type(2) { grid-column: 7 / span 3; }
+    .ft__col:nth-of-type(3) { grid-column: 10 / -1; }
+    .ft__bottom { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; align-items: center; }
+    .ft__legal { justify-content: center; }
+  }
+</style>

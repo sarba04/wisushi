@@ -1,0 +1,24 @@
+---
+/** Étape du rituel de commande : numéro compté (0 → n), titre, texte. */
+import { clean, isDraftText } from '../content/i18n';
+interface Props { n: number; title: string; text: string }
+const { n, title, text } = Astro.props;
+---
+<li class="step" data-reveal style={`--i:${n}`}>
+  <span class="step__num tabular" aria-hidden="true"><span data-count={n}>{String(n).padStart(2, '0')}</span></span>
+  <span class="step__dot" aria-hidden="true"></span>
+  <h3 class="h3 step__title"><span class="sr-only">Étape {n} : </span>{clean(title)}</h3>
+  <p class="muted step__text" {...(isDraftText(text) ? { 'data-draft': '' } : {})}>{clean(text)}</p>
+</li>
+<style>
+  .step { position: relative; display: grid; gap: var(--space-4); align-content: start; padding-left: var(--space-8); }
+  .step__num { font-family: var(--font-display); font-size: clamp(4.5rem, 9vw, 8rem); line-height: 0.85; color: var(--accent); letter-spacing: -0.03em; }
+  .step__dot { position: absolute; left: 0; top: var(--space-5); width: 13px; height: 13px; border-radius: 50%;
+    background: var(--bg); border: var(--rule-weight) solid var(--accent); translate: -6px 0; }
+  .step__title { max-width: 16ch; }
+  .step__text { max-width: 34ch; }
+  @media (min-width: 1024px) {
+    .step { padding-left: 0; padding-top: var(--space-8); }
+    .step__dot { top: 0; left: 0; translate: 0 -6px; }
+  }
+</style>

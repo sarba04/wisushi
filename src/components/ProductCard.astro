@@ -1,0 +1,67 @@
+---
+/** Carte produit « Planche » : photo 4:5, nom, pièces, prix révélé depuis un masque, commande WhatsApp. */
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import { productSrc, productSrcset } from '../lib/image';
+import { t } from '../content/i18n';
+export interface Product {
+  id: string; name: string; pieces: number; price: number; currency: string; description?: string;
+  image?: string; imageAlt?: string; focalPoint?: string; badge?: string; available: boolean; order: number;
+}
+interface Props { product: Product; index: number; total: number }
+const { product: p, index, total } = Astro.props;
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][index] ?? String(index + 1);
+const price = p.price.toLocaleString('fr-FR');
+---
+<article class="pc" data-cursor="order" aria-labelledby={`pc-${p.id}`}>
+  <p class="pc__plate eyebrow">
+    <span>{t('signatures.plate')} {roman}</span>
+    <span class="pc__count tabular" aria-hidden="true">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+  </p>
+  <div class="pc__media">
+    {p.image ? (
+      <picture>
+        <source type="image/webp" srcset={productSrcset(p.image)} sizes="(min-width: 1024px) 34vw, 80vw" />
+        <img src={productSrc(p.image, 800)} alt={p.imageAlt || p.name} width="800" height="1000" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+      </picture>
+    ) : (
+      <PhotoPlaceholder label={t('signatures.photoSoon')} caption={p.name} />
+    )}
+    {p.badge && <span class="pc__badge eyebrow">{p.badge}</span>}
+  </div>
+  <div class="pc__body">
+    <h3 class="h3 pc__name" id={`pc-${p.id}`}><span>{p.name}</span><span class="pc__rule" aria-hidden="true"></span></h3>
+    <div class="pc__meta">
+      <p class="eyebrow muted">{t('signatures.pieces', { n: p.pieces })}</p>
+      <p class="pc__price tabular"><span class="line"><span>{price}<small> {p.currency}</small></span></span></p>
+    </div>
+    {p.description && <p class="pc__desc muted small">{p.description}</p>}
+    <WhatsAppButton product={p} placement="card" variant="secondary" label={t('signatures.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="pc__cta" />
+  </div>
+</article>
+<style>
+  .pc { display: grid; gap: var(--space-4); align-content: start; }
+  .pc__plate { justify-content: space-between; width: 100%; padding-bottom: var(--space-3); border-bottom: var(--hairline) solid var(--rule); }
+  .pc__count { color: var(--fg-muted); }
+  .pc__media { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--brun-900); }
+  .pc__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001);
+    transition: transform var(--dur-reveal) var(--ease-out); filter: saturate(1.04) sepia(0.06); }
+  .pc__badge { position: absolute; top: var(--space-4); left: var(--space-4); padding: var(--space-1) var(--space-3);
+    background: var(--orange-500); color: var(--brun-900); border-radius: var(--radius-btn); }
+  .pc__body { display: grid; gap: var(--space-3); }
+  .pc__name { position: relative; display: inline-grid; justify-self: start; padding-bottom: var(--space-2); }
+  .pc__rule { height: var(--rule-weight); background: var(--accent); transform: scaleX(0); transform-origin: left;
+    transition: transform var(--dur-ui) var(--ease-out); margin-top: var(--space-2); }
+  .pc__meta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+  .pc__price { font-family: var(--font-display); font-size: clamp(2rem, 3.2vw, 2.75rem); line-height: 1; font-weight: 500; }
+  .pc__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); letter-spacing: var(--tracking-eyebrow); font-weight: 500; }
+  .pc__desc { max-width: 40ch; }
+  :global(.pc__cta) { justify-self: start; margin-top: var(--space-2); }
+  @media (hover: hover) {
+    .pc:hover .pc__media img { transform: scale(1.05); }
+    .pc:hover .pc__rule { transform: scaleX(1); }
+  }
+  .pc:focus-within .pc__rule { transform: scaleX(1); }
+  html.motion .pc:not([data-in='true']) .pc__price .line > span { transform: translateY(105%); }
+  .pc__price .line > span { transition: transform var(--dur-reveal) var(--ease-out) 0.15s; }
+</style>

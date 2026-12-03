@@ -1,0 +1,50 @@
+---
+/**
+ * Carte d'avis. Rendu serveur pour les avis de reviews.json et les exemples (?demo=1),
+ * et sert de <template> pour les avis chargés depuis Supabase (voir scripts/reviews.ts).
+ */
+import StarRating from './StarRating.astro';
+import Icon from './Icon.astro';
+interface Props { name?: string; rating?: number; date?: string; product?: string; comment?: string; photo?: string; example?: boolean; template?: boolean }
+const { name = '', rating = 5, date = '', product = '', comment = '', photo = '', example = false, template = false } = Astro.props;
+const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+---
+<article class:list={['rc', { 'rc--example': example }]} data-review>
+  {example && <span class="rc__example eyebrow">EXEMPLE</span>}
+  <header class="rc__head">
+    <span class="rc__avatar" aria-hidden="true" data-avatar>
+      {photo && !template ? <img src={photo} alt="" width="48" height="48" loading="lazy" decoding="async" /> : <span data-initials>{initials}</span>}
+    </span>
+    <span class="rc__who">
+      <strong class="rc__name" data-name>{name}</strong>
+      <span class="rc__date small muted" data-date>{date}</span>
+    </span>
+  </header>
+  <div data-rating-slot><StarRating value={rating} /></div>
+  <p class="rc__product eyebrow muted" data-product hidden={!product}>{product}</p>
+  <p class="rc__text" data-comment>{comment}</p>
+  <button type="button" class="rc__photo" data-photo hidden={!photo || template} data-src={photo}>
+    <span class="sr-only" data-photo-label>Agrandir la photo de {name}</span>
+    {photo && !template && <img src={photo} alt="" width="320" height="320" loading="lazy" decoding="async" />}
+    <span class="rc__zoom" aria-hidden="true"><Icon name="plus" size={16} /></span>
+  </button>
+</article>
+<style is:global>
+  .rc { position: relative; display: grid; gap: var(--space-4); padding: var(--space-6); background: var(--bg-raised);
+    border: var(--hairline) solid var(--rule); border-radius: var(--radius-card); break-inside: avoid; }
+  .rc--example { border-style: dashed; }
+  .rc__example { position: absolute; top: var(--space-4); right: var(--space-4); padding: 2px var(--space-2);
+    border: var(--hairline) solid currentColor; border-radius: var(--radius-btn); color: var(--fg-muted); font-size: 0.6875rem; }
+  .rc__head { display: flex; align-items: center; gap: var(--space-3); }
+  .rc__avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+    background: var(--sable-300); color: var(--brun-900); font-weight: 600; font-size: var(--fs-small); }
+  .rc__avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .rc__who { display: grid; line-height: 1.3; }
+  .rc__name { font-weight: 600; }
+  .rc__text { font-family: var(--font-display); font-size: 1.3125rem; line-height: 1.45; }
+  .rc__photo { position: relative; width: 112px; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-btn); min-height: var(--tap); }
+  .rc__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-ui) var(--ease-out); }
+  .rc__zoom { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px;
+    border-radius: 50%; background: var(--ivoire-100); color: var(--brun-900); }
+  @media (hover: hover) { .rc__photo:hover img { transform: scale(1.06); } }
+</style>

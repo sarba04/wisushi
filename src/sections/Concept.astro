@@ -1,0 +1,53 @@
+---
+/**
+ * S2 — 01 · Le concept. Manifeste en grand corps serif dont les mots passent du sable au brun au scroll,
+ * geste de pinceau dans la marge, puis 4 piliers en quinconce.
+ */
+import SectionTitle from '../components/SectionTitle.astro';
+import BrushStroke from '../components/BrushStroke.astro';
+import { t, d, list, clean, isDraftText } from '../content/i18n';
+const pillars = list<{ title: string; text: string }[]>('concept.pillars');
+---
+<section class="concept section grain" id="concept" data-theme="light" aria-labelledby="concept-title">
+  <BrushStroke class="concept__brush" />
+  <div class="container grid concept__grid">
+    <SectionTitle ns="concept" id="concept-title" class="concept__head" />
+    <p class="concept__manifesto" data-scrub-words {...d('concept.manifesto')}>{t('concept.manifesto')}</p>
+    <ol class="concept__pillars" role="list">
+      {pillars.map((p, i) => (
+        <li class="pillar" data-reveal style={`--i:${i}`}>
+          <span class="pillar__num tabular" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="pillar__rule rule-draw" data-reveal-rule aria-hidden="true"></span>
+          <h3 class="h3 pillar__title">{clean(p.title)}</h3>
+          <p class="muted" {...(isDraftText(p.text) ? { 'data-draft': '' } : {})}>{clean(p.text)}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .concept { overflow: clip; }
+  .concept__grid { row-gap: var(--space-9); }
+  :global(.concept__head) { grid-column: 1 / -1; }
+  :global(.concept__brush) { position: absolute; left: clamp(4px, 1.6vw, 28px); top: 18%; height: 70%; width: clamp(28px, 4vw, 64px); }
+  .concept__manifesto { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(1.75rem, 3.6vw, 3.5rem); line-height: 1.2; letter-spacing: -0.01em; text-wrap: pretty; }
+  .concept__manifesto :global(.word) { transition: color var(--dur-micro) linear; }
+  .concept__pillars { grid-column: 1 / -1; display: grid; gap: var(--space-8) var(--gutter); }
+  .pillar { display: grid; gap: var(--space-3); align-content: start; max-width: 40ch; }
+  .pillar__num { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 3.5rem); line-height: 1; color: var(--orange-text); }
+  .pillar__rule { width: 100%; height: var(--hairline); background: var(--rule); }
+  @media (min-width: 768px) {
+    .concept__manifesto { grid-column: 2 / -1; }
+    .concept__pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pillar:nth-child(even) { margin-top: var(--space-9); }
+  }
+  @media (min-width: 1024px) {
+    :global(.concept__head) { grid-column: 1 / span 6; }
+    .concept__manifesto { grid-column: 3 / span 9; }
+    .concept__pillars { grid-column: 2 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pillar:nth-child(2) { margin-top: var(--space-9); }
+    .pillar:nth-child(3) { margin-top: var(--space-6); }
+    .pillar:nth-child(4) { margin-top: var(--space-10); }
+  }
+</style>

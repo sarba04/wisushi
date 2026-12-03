@@ -1,0 +1,27 @@
+---
+/** /avis — page épurée, mobile-first, ouverte depuis le lien partagé ou le QR code après une commande. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+import ReviewForm from '../components/ReviewForm.astro';
+import { t, d } from '../content/i18n';
+---
+<BaseLayout title={t('reviewPage.metaTitle')} description={t('reviewPage.metaDescription')} path="/avis" minimal>
+  <section class="ap grain" data-theme="light" aria-labelledby="ap-title">
+    <div class="ap__inner">
+      <a href="/" class="ap__logo" aria-label={t('a11y.home')}><Logo variant="vertical" alt="" eager /></a>
+      <h1 class="h2 ap__title" id="ap-title" {...d('reviewPage.title')}>{t('reviewPage.title')}</h1>
+      <p class="body muted" {...d('reviewPage.intro')}>{t('reviewPage.intro')}</p>
+      <div class="ap__card"><ReviewForm id="review-form-page" /></div>
+      <a href="/" class="ap__back small">{t('reviewPage.back')} →</a>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .ap { position: relative; isolation: isolate; min-height: 100dvh; background: var(--bg); padding: var(--space-7) var(--page-margin) var(--space-9); }
+  .ap__inner { max-width: 600px; margin-inline: auto; display: grid; gap: var(--space-5); justify-items: center; text-align: center; }
+  .ap__logo :global(img) { height: clamp(110px, 24vw, 150px); }
+  .ap__title { max-width: 14ch; }
+  .ap__card { width: 100%; text-align: start; margin-top: var(--space-5); padding: clamp(20px, 5vw, 40px); background: var(--ivoire-50);
+    border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); }
+  .ap__back { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

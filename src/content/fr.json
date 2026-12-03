@@ -1,0 +1,231 @@
+{
+  "_lisezmoi": "Tous les textes du site. Un texte qui commence par « [À VALIDER] » est provisoire : il s'affiche sans ce préfixe, et il est surligné en jaune avec ?draft=1. Une fois validé, supprimez simplement le préfixe. *mot* = mot en italique. Un retour à la ligne (\\n) = nouvelle ligne de titre.",
+  "meta": {
+    "title": "[À VALIDER] WITISUSHI — Sushi au manioc & vivriers ivoiriens",
+    "description": "[À VALIDER] Créations sushi au manioc et aux produits vivriers ivoiriens. Le savoir-faire culinaire de Côte d'Ivoire, à l'allure internationale. Commande WhatsApp.",
+    "ogAlt": "WITISUSHI, créations sushi au manioc et aux vivriers ivoiriens"
+  },
+  "a11y": {
+    "skip": "Aller au contenu",
+    "menuOpen": "Ouvrir le menu",
+    "menuClose": "Fermer le menu",
+    "home": "WITISUSHI, retour à l'accueil",
+    "mainNav": "Navigation principale",
+    "progress": "Progression de lecture",
+    "skipIntro": "Passer",
+    "newTab": "(nouvel onglet)"
+  },
+  "nav": {
+    "home": "Accueil",
+    "concept": "Le concept",
+    "menu": "La carte",
+    "craft": "Savoir-faire",
+    "reviews": "Avis",
+    "order": "Commander"
+  },
+  "whatsapp": {
+    "cta": "Commander sur WhatsApp",
+    "ctaShort": "Commander",
+    "messageGeneral": "Bonjour WITISUSHI, je souhaite passer une commande.",
+    "messageProduct": "Bonjour WITISUSHI, je souhaite commander {pieces} pièces de {name}.",
+    "notConfigured": "Numéro WhatsApp à configurer",
+    "notConfiguredHint": "Les boutons de commande sont désactivés tant que le numéro n'est pas renseigné.",
+    "floating": "Commander sur WhatsApp"
+  },
+  "hero": {
+    "eyebrow": "Sushi · Manioc · Vivriers ivoiriens",
+    "title": "[À VALIDER] La terre ivoirienne,\n*roulée* avec précision.",
+    "subtitle": "[À VALIDER] Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale.",
+    "ctaSecondary": "Découvrir la carte",
+    "scroll": "Défiler",
+    "folio": "[À VALIDER] Carnet n° 01",
+    "caption": "Planche I — Crunchy Truite Avocat",
+    "imageAlt": "Pièces de sushi WITISUSHI dressées, vues de près"
+  },
+  "concept": {
+    "number": "01",
+    "eyebrow": "Le concept",
+    "title": "[À VALIDER] Une autre façon de *goûter* l'Afrique.",
+    "manifesto": "[À VALIDER] Le savoir-faire culinaire ivoirien mérite sa place à la grande table. Nous le prenons au sérieux : le manioc et les produits vivriers deviennent la matière d'une création précise, généreuse et ouverte sur le monde.",
+    "pillars": [
+      {
+        "title": "L'inspiration ivoirienne",
+        "text": "[À VALIDER] Nos créations partent d'un répertoire : celui de la Côte d'Ivoire, de ses marchés et de ses tables."
+      },
+      {
+        "title": "Le manioc et les vivriers",
+        "text": "[À VALIDER] Le manioc et les produits vivriers ne sont pas un décor : ils entrent dans la construction même de chaque pièce."
+      },
+      {
+        "title": "La créativité culinaire",
+        "text": "[À VALIDER] Chaque création est pensée comme une composition : des textures, des contrastes, un équilibre."
+      },
+      {
+        "title": "L'ouverture internationale",
+        "text": "[À VALIDER] Les codes du sushi offrent un langage commun pour faire voyager une cuisine qui mérite d'être connue."
+      }
+    ]
+  },
+  "marquee": {
+    "words": [
+      "[À VALIDER] manioc",
+      "[À VALIDER] vivriers",
+      "[À VALIDER] savoir-faire ivoirien",
+      "[À VALIDER] création"
+    ]
+  },
+  "signatures": {
+    "number": "02",
+    "eyebrow": "Signatures",
+    "title": "[À VALIDER] Nos créations *signatures*.",
+    "intro": "[À VALIDER] Quatre pièces pour entrer dans l'univers WITISUSHI. Chacune se commande en un geste.",
+    "plate": "Planche",
+    "pieces": "{n} pièces",
+    "order": "Commander",
+    "orderAria": "Commander {name} sur WhatsApp",
+    "photoSoon": "Photo à venir",
+    "comingSoon": "[À VALIDER] Gamme complète à venir.",
+    "scrollHint": "Faites défiler"
+  },
+  "craft": {
+    "number": "03",
+    "eyebrow": "Savoir-faire",
+    "title": "[À VALIDER] La main, *le temps*,\nla précision.",
+    "text": "[À VALIDER] Derrière chaque pièce, une cuisine signée par notre chef : le respect du produit ivoirien, la précision du geste japonais. Rien n'est laissé au hasard, du choix de la matière au dressage.",
+    "markers": [
+      {
+        "value": "Diplômé",
+        "label": "Une cuisine signée par un chef diplômé."
+      },
+      {
+        "value": "3 ans +",
+        "label": "Plus de trois ans d'expérience professionnelle."
+      },
+      {
+        "value": "Fondateur",
+        "label": "Le chef à l'origine de WITISUSHI."
+      }
+    ],
+    "visuals": [
+      "La matière",
+      "Le geste",
+      "Le dressage"
+    ],
+    "photoSoon": "Photo à venir"
+  },
+  "order": {
+    "number": "04",
+    "eyebrow": "Comment commander",
+    "title": "[À VALIDER] Commander, *simplement*.",
+    "steps": [
+      {
+        "title": "Choisissez votre création",
+        "text": "[À VALIDER] Parcourez la carte et repérez la pièce qui vous appelle."
+      },
+      {
+        "title": "Touchez « Commander sur WhatsApp »",
+        "text": "[À VALIDER] Votre message est déjà rédigé : il ne reste qu'à l'envoyer."
+      },
+      {
+        "title": "Confirmez votre commande avec nous",
+        "text": "[À VALIDER] Nous vous répondons pour finaliser les détails ensemble."
+      }
+    ],
+    "ctaTitle": "[À VALIDER] Votre prochaine commande commence ici.",
+    "ctaText": "[À VALIDER] Un message, et nous nous occupons du reste."
+  },
+  "reviews": {
+    "number": "05",
+    "eyebrow": "Avis clients",
+    "title": "[À VALIDER] La parole à *nos clients*.",
+    "average": "Note moyenne",
+    "count": "{n} avis",
+    "countOne": "1 avis",
+    "empty": "Soyez parmi les premiers à partager votre expérience.",
+    "leave": "Laisser un avis",
+    "more": "Voir plus",
+    "example": "EXEMPLE",
+    "exampleNote": "Avis fictifs affichés pour la démonstration uniquement.",
+    "ordered": "A commandé : {name}",
+    "loading": "Chargement des avis…",
+    "error": "Les avis n'ont pas pu être chargés.",
+    "photoOf": "Photo partagée par {name}",
+    "closeLightbox": "Fermer la photo"
+  },
+  "form": {
+    "title": "Votre avis compte",
+    "intro": "[À VALIDER] Quelques mots sur votre expérience WITISUSHI. Votre avis sera publié après validation.",
+    "rating": "Votre note",
+    "ratingError": "Choisissez une note de 1 à 5 étoiles.",
+    "star": "{n} étoile sur 5",
+    "stars": "{n} étoiles sur 5",
+    "name": "Prénom et initiale du nom",
+    "nameHint": "Par exemple : Aïcha K.",
+    "nameError": "Indiquez votre prénom et l'initiale de votre nom (ex. Aïcha K.).",
+    "product": "Création commandée",
+    "productNone": "Je préfère ne pas préciser",
+    "optional": "facultatif",
+    "comment": "Votre commentaire",
+    "commentError": "Votre commentaire doit faire entre 20 et 500 caractères.",
+    "counter": "{n} / 500",
+    "photo": "Photo",
+    "photoHint": "Votre photo ou celle de votre plat. JPG, PNG, HEIC ou WebP, 8 Mo maximum.",
+    "photoChoose": "Ajouter une photo",
+    "photoRemove": "Retirer la photo",
+    "photoError": "Ce fichier n'est pas accepté. Choisissez une image de 8 Mo maximum.",
+    "photoProcessing": "Préparation de la photo…",
+    "consent": "J'accepte que mon prénom, mon avis et ma photo soient publiés sur le site de WITISUSHI.",
+    "consentLink": "Politique de confidentialité",
+    "consentError": "Votre accord est nécessaire pour publier votre avis.",
+    "submit": "Envoyer mon avis",
+    "sending": "Envoi en cours…",
+    "success": "Merci ! Votre avis sera publié après validation.",
+    "networkError": "L'envoi n'a pas abouti. Vérifiez votre connexion puis réessayez.",
+    "retry": "Réessayer",
+    "rateLimited": "Vous avez déjà envoyé plusieurs avis aujourd'hui. Merci, réessayez demain.",
+    "captchaError": "La vérification anti-spam a échoué. Réessayez.",
+    "notConfigured": "Le dépôt d'avis sera ouvert très prochainement.",
+    "errorSummary": "Merci de corriger les champs suivants :",
+    "close": "Fermer"
+  },
+  "reviewPage": {
+    "title": "[À VALIDER] Votre avis, notre fierté.",
+    "intro": "[À VALIDER] Merci d'avoir goûté WITISUSHI. Dites-nous ce que vous en avez pensé : chaque avis est lu avec attention.",
+    "back": "Découvrir le site",
+    "metaTitle": "Laisser un avis — WITISUSHI",
+    "metaDescription": "Partagez votre expérience WITISUSHI. Votre avis sera publié après validation."
+  },
+  "social": {
+    "number": "06",
+    "eyebrow": "Suivez-nous",
+    "title": "[À VALIDER] Les coulisses, *au quotidien*.",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "soon": "Lien à venir",
+    "visual": "Visuel à venir"
+  },
+  "footer": {
+    "contact": "Contact",
+    "follow": "Suivre",
+    "legal": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "rights": "Tous droits réservés.",
+    "credit": "Site by Meem.",
+    "backTop": "Haut de page"
+  },
+  "notFound": {
+    "title": "[À VALIDER] Cette page s'est *égarée*.",
+    "text": "La pièce que vous cherchez n'est pas sur notre carte. Revenez à l'accueil pour découvrir nos créations.",
+    "back": "Retour à l'accueil",
+    "metaTitle": "Page introuvable — WITISUSHI"
+  },
+  "legal": {
+    "metaTitle": "Mentions légales — WITISUSHI",
+    "title": "Mentions légales",
+    "privacyMetaTitle": "Politique de confidentialité — WITISUSHI",
+    "privacyTitle": "Politique de confidentialité"
+  },
+  "draft": {
+    "banner": "Mode relecture : les textes surlignés sont à valider."
+  }
+}

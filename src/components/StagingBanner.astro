@@ -1,0 +1,14 @@
+---
+/** Bannières de staging : numéro WhatsApp manquant, mode relecture. Jamais en production. */
+import { site, hasWhatsApp } from '../config/site';
+import { t } from '../content/i18n';
+const show = site.isStaging && !hasWhatsApp;
+---
+{show && (
+  <div class="staging" role="note"><strong>{t('whatsapp.notConfigured')}</strong> — {t('whatsapp.notConfiguredHint')}</div>
+)}
+<div class="staging staging--draft" data-draft-banner hidden>{t('draft.banner')}</div>
+<style>
+  .staging { position: relative; z-index: calc(var(--z-header) + 1); padding: var(--space-2) var(--page-margin);
+    background: var(--draft-highlight); color: var(--brun-900); font-size: var(--fs-small); text-align: center; }
+</style>

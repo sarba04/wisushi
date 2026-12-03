@@ -1,0 +1,24 @@
+---
+/** Mentions légales. Les champs <mark> sont [À FOURNIR] par WITISUSHI. */
+import LegalPage from '../components/LegalPage.astro';
+import { t } from '../content/i18n';
+import { site } from '../config/site';
+---
+<LegalPage title={t('legal.title')} metaTitle={t('legal.metaTitle')} path="/mentions-legales">
+  <h2>Éditeur du site</h2>
+  <p>Le site {site.domain.replace('https://', '')} est édité par WITISUSHI.</p>
+  <ul>
+    <li>Raison sociale et forme juridique : <mark>[À FOURNIR]</mark></li>
+    <li>Siège : <mark>[À FOURNIR]</mark>, {site.city}, {site.country}</li>
+    <li>Identifiants (RC, ICE, IF) : <mark>[À FOURNIR]</mark></li>
+    <li>Directeur ou directrice de la publication : <mark>[À FOURNIR]</mark></li>
+    <li>Contact : WhatsApp {site.whatsappDisplay}</li>
+  </ul>
+  <h2>Hébergement</h2>
+  <p>Site hébergé par Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis — netlify.com. <mark>[À VÉRIFIER au moment de la mise en ligne]</mark></p>
+  <p>Avis clients stockés chez Supabase, Inc. (région du projet : <mark>[À FOURNIR]</mark>).</p>
+  <h2>Propriété intellectuelle</h2>
+  <p>La marque WITISUSHI, son logo, ses textes et ses visuels sont protégés. Toute reproduction sans autorisation écrite est interdite.</p>
+  <h2>Données personnelles</h2>
+  <p>Voir notre <a href="/confidentialite">politique de confidentialité</a>.</p>
+</LegalPage>

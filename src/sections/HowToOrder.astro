@@ -1,0 +1,57 @@
+---
+/**
+ * S5 — 04 · Comment commander. 3 étapes reliées par une ligne orange qui se trace au scroll,
+ * numéros qui comptent. Bloc CTA final orange avec le logo blanc sur orange et un bouton brun.
+ * Aucune info livraison / délais / horaires / zones (non confirmées).
+ */
+import SectionTitle from '../components/SectionTitle.astro';
+import StepCard from '../components/StepCard.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Logo from '../components/Logo.astro';
+import { t, d, list } from '../content/i18n';
+const steps = list<{ title: string; text: string }[]>('order.steps');
+---
+<section class="order section grain" id="commander" data-theme="light" aria-labelledby="order-title">
+  <div class="container order__inner">
+    <SectionTitle ns="order" id="order-title" />
+    <div class="order__steps">
+      <span class="order__line" aria-hidden="true"><span data-steps-line></span></span>
+      <ol class="order__list" role="list" data-steps>
+        {steps.map((s, i) => <StepCard n={i + 1} title={s.title} text={s.text} />)}
+      </ol>
+    </div>
+  </div>
+  <div class="container">
+    <div class="cta-wrap" data-reveal="mask">
+    <div class="cta" data-theme="orange">
+      <Logo variant="orange" alt="WITISUSHI" class="cta__logo" />
+      <div class="cta__body">
+        <p class="h2 cta__title" {...d('order.ctaTitle')}>{t('order.ctaTitle')}</p>
+        <p class="cta__text" {...d('order.ctaText')}>{t('order.ctaText')}</p>
+        <WhatsAppButton placement="steps" variant="dark" size="lg" />
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+<style>
+  .order__inner { display: grid; gap: var(--space-9); }
+  .order__steps { position: relative; }
+  .order__list { display: grid; gap: var(--space-8); }
+  .order__line { position: absolute; left: 0; top: var(--space-5); bottom: 0; width: var(--rule-weight); background: var(--rule); }
+  .order__line > span { position: absolute; inset: 0; background: var(--orange-500); transform-origin: top; transform: scaleY(var(--p, 1)); }
+  :global(html.motion-ready) .order__line > span { --p: 0; }
+  .cta-wrap { margin-top: var(--space-10); }
+  .cta { position: relative; display: grid; gap: var(--space-7); padding: clamp(32px, 6vw, 96px);
+    background: var(--bg); color: var(--fg); border-radius: var(--radius-card); overflow: hidden; }
+  :global(.cta__logo) { height: clamp(120px, 16vw, 220px); justify-self: start; }
+  .cta__body { display: grid; gap: var(--space-5); justify-items: start; }
+  .cta__title { max-width: 18ch; }
+  .cta__text { max-width: 40ch; font-size: var(--fs-body); }
+  @media (min-width: 1024px) {
+    .order__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+    .order__line { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: var(--rule-weight); }
+    .order__line > span { transform-origin: left; transform: scaleX(var(--p, 1)); }
+    .cta { grid-template-columns: auto 1fr; align-items: center; gap: var(--space-9); }
+  }
+</style>

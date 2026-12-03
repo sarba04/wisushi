@@ -1,0 +1,59 @@
+[
+  {
+    "id": "crunchy-truite-avocat",
+    "name": "Crunchy Truite Avocat",
+    "pieces": 6,
+    "price": 120,
+    "currency": "DH",
+    "description": "",
+    "image": "sushi-01",
+    "imageAlt": "Pièces de sushi crunchy à la truite et à l'avocat, vues de près",
+    "imageNote": "[À CONFIRMER] La photo sushi-01 montre-t-elle bien ce produit ?",
+    "focalPoint": "50% 50%",
+    "badge": "",
+    "available": true,
+    "order": 1
+  },
+  {
+    "id": "crunchy-thon-avocat",
+    "name": "Crunchy Thon Avocat",
+    "pieces": 6,
+    "price": 160,
+    "currency": "DH",
+    "description": "",
+    "image": "",
+    "imageAlt": "",
+    "focalPoint": "50% 50%",
+    "badge": "",
+    "available": true,
+    "order": 2
+  },
+  {
+    "id": "makis-thon-frit-avocat",
+    "name": "Makis Thon Frit Avocat",
+    "pieces": 6,
+    "price": 110,
+    "currency": "DH",
+    "description": "",
+    "image": "",
+    "imageAlt": "",
+    "focalPoint": "50% 50%",
+    "badge": "",
+    "available": true,
+    "order": 3
+  },
+  {
+    "id": "makis-truite-frite-avocat",
+    "name": "Makis Truite Frite Avocat",
+    "pieces": 6,
+    "price": 95,
+    "currency": "DH",
+    "description": "",
+    "image": "",
+    "imageAlt": "",
+    "focalPoint": "50% 50%",
+    "badge": "",
+    "available": true,
+    "order": 4
+  }
+]

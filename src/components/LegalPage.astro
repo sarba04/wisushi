@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+interface Props { title: string; metaTitle: string; path: string }
+const { title, metaTitle, path } = Astro.props;
+---
+<BaseLayout title={metaTitle} path={path}>
+  <article class="lg section grain" data-theme="light" aria-labelledby="lg-title">
+    <div class="container lg__inner">
+      <p class="eyebrow muted">WITISUSHI</p>
+      <h1 class="h2" id="lg-title">{title}</h1>
+      <span class="lg__rule" aria-hidden="true"></span>
+      <div class="prose"><slot /></div>
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .lg { padding-top: var(--space-9); }
+  .lg__inner { display: grid; gap: var(--space-5); max-width: 820px; }
+  .lg__rule { width: 96px; height: var(--rule-weight); background: var(--accent); }
+  .prose { display: grid; gap: var(--space-4); max-width: var(--measure); }
+  .prose :global(h2) { font-family: var(--font-display); font-size: var(--fs-h3); margin-top: var(--space-6); }
+  .prose :global(ul) { padding-left: var(--space-5); display: grid; gap: var(--space-2); }
+  .prose :global(mark) { background: var(--draft-highlight); color: var(--brun-900); padding-inline: 2px; }
+</style>

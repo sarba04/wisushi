@@ -1,0 +1,104 @@
+---
+/**
+ * En-tête sticky : logo horizontal (desktop) / monogramme (mobile), navigation à ancres avec filet actif,
+ * bouton Commander. Se masque au scroll vers le bas, réapparaît vers le haut, se compacte.
+ * Barre de progression orange (le filet) en haut de l'écran. Menu mobile plein écran avec piège de focus.
+ */
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import { t } from '../content/i18n';
+import { site } from '../config/site';
+interface Props { home?: boolean }
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+const links = [
+  { href: `${base}#accueil`, key: 'nav.home', id: 'accueil' },
+  { href: `${base}#concept`, key: 'nav.concept', id: 'concept' },
+  { href: `${base}#carte`, key: 'nav.menu', id: 'carte' },
+  { href: `${base}#savoir-faire`, key: 'nav.craft', id: 'savoir-faire' },
+  { href: `${base}#avis`, key: 'nav.reviews', id: 'avis' },
+];
+---
+<div class="progress" aria-hidden="true"><span class="progress__bar" data-progress></span></div>
+<header class="hd" data-header>
+  <div class="hd__inner container">
+    <a href={home ? '#accueil' : '/'} class="hd__brand" aria-label={t('a11y.home')}>
+      <Logo variant="horizontal" alt="" class="hd__logo hd__logo--wide" eager />
+      <Logo variant="monogram" alt="" class="hd__logo hd__logo--mono" eager />
+    </a>
+    <nav class="hd__nav" aria-label={t('a11y.mainNav')}>
+      <ul role="list" class="hd__links">
+        {links.map((l) => <li><a href={l.href} class="hd__link" data-nav={l.id}>{t(l.key)}</a></li>)}
+      </ul>
+    </nav>
+    <div class="hd__actions">
+      <WhatsAppButton placement="header" label={t('nav.order')} size="md" class="hd__cta" />
+      <button type="button" class="hd__burger" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <Icon name="menu" size={24} /><span class="sr-only">{t('a11y.menuOpen')}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mm" id="mobile-menu" data-theme="dark" data-menu hidden role="dialog" aria-modal="true" aria-label={t('a11y.mainNav')}>
+  <div class="mm__top container">
+    <Logo variant="dark" alt="WITISUSHI" class="mm__logo" />
+    <button type="button" class="mm__close" data-menu-close><Icon name="close" size={26} /><span class="sr-only">{t('a11y.menuClose')}</span></button>
+  </div>
+  <nav class="container mm__nav" aria-label={t('a11y.mainNav')}>
+    <ol role="list">
+      {links.map((l, i) => (
+        <li style={`--i:${i}`}><a href={l.href} class="mm__link" data-menu-link><span class="mm__num eyebrow tabular">{String(i + 1).padStart(2, '0')}</span>{t(l.key)}</a></li>
+      ))}
+    </ol>
+  </nav>
+  <div class="container mm__foot">
+    <WhatsAppButton placement="menu" size="lg" />
+    <p class="small muted">{site.city}, {site.country}</p>
+  </div>
+</div>
+
+<style is:global>
+  .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: calc(var(--z-header) + 2); pointer-events: none; }
+  .progress__bar { display: block; height: 100%; background: var(--orange-500); transform-origin: left; transform: scaleX(0); }
+
+  .hd { position: sticky; top: 0; z-index: var(--z-header); height: var(--header-h);
+    color: var(--brun-900); transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out), height var(--dur-ui) var(--ease-out); }
+  .hd::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ivoire-100); opacity: 0;
+    border-bottom: var(--hairline) solid var(--sable-300); transition: opacity var(--dur-ui) var(--ease-out); }
+  .hd[data-compact]::before { opacity: 1; }
+  .hd[data-hidden]:not(:focus-within) { transform: translateY(-100%); }
+  .hd__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+  .hd__brand { display: flex; align-items: center; min-height: var(--tap); }
+  .hd__logo--wide { display: none; height: 40px; transition: height var(--dur-ui) var(--ease-out); }
+  .hd__logo--mono { height: 44px; }
+  .hd[data-compact] .hd__logo--wide { height: 34px; }
+  .hd__nav { display: none; }
+  .hd__links { display: flex; gap: clamp(16px, 2.2vw, 36px); }
+  .hd__link { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-small); font-weight: 500; }
+  .hd__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: var(--rule-weight); background: var(--orange-500);
+    transform: scaleX(0); transform-origin: left; transition: transform var(--dur-ui) var(--ease-out); }
+  .hd__link:hover::after, .hd__link[aria-current='true']::after { transform: scaleX(1); }
+  .hd__actions { display: flex; align-items: center; gap: var(--space-3); }
+  .hd .hd__cta { display: none; }
+  .hd__burger { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
+  @media (min-width: 1024px) {
+    .hd__logo--wide { display: block; } .hd__logo--mono { display: none; }
+    .hd__nav { display: block; } .hd .hd__cta { display: inline-flex; } .hd__burger { display: none; }
+  }
+
+  .mm { position: fixed; inset: 0; z-index: var(--z-drawer); display: grid; grid-template-rows: auto 1fr auto;
+    background: var(--bg); color: var(--fg); padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom)); overflow-y: auto; }
+  .mm[hidden] { display: none; }
+  .mm__top { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
+  .mm__logo { height: 52px; }
+  .mm__close { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
+  .mm__nav { align-self: center; }
+  .mm__link { display: flex; align-items: baseline; gap: var(--space-4); padding-block: var(--space-2);
+    font-family: var(--font-display); font-size: clamp(2.5rem, 11vw, 4rem); line-height: 1.1; }
+  .mm__num { color: var(--orange-500); }
+  .mm__nav li { opacity: 0; transform: translateY(16px); animation: mm-in var(--dur-ui) var(--ease-out) forwards; animation-delay: calc(0.1s + var(--i) * var(--stagger)); }
+  .mm__foot { display: grid; gap: var(--space-4); justify-items: start; }
+  @keyframes mm-in { to { opacity: 1; transform: none; } }
+</style>
