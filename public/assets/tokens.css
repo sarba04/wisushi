@@ -1,0 +1,36 @@
+/* =========================================================================
+   WITISUSHI — tokens couleur
+   ⚠ À REMPLACER / VÉRIFIER : ce fichier a été recréé à partir du §3.1 du brief
+   car le kit officiel (public/assets/) n'était pas dans le dépôt.
+   Les 5 valeurs de base proviennent du brief (« extraites des SVG officiels »).
+   Les nuances dérivées sont uniquement tonales (même teinte, luminosité modifiée).
+   ========================================================================= */
+:root {
+  /* — Base officielle (§3.1) — */
+  --brun-900:   #3A1F0F; /* texte, fonds sombres, logo */
+  --orange-500: #F16903; /* accent, filet, boutons, états actifs */
+  --ivoire-100: #F7E9D8; /* fond principal */
+  --sable-300:  #D6B48A; /* séparateurs, bordures, texte secondaire sur brun */
+  --blanc:      #FFFFFF; /* surfaces de cartes si nécessaire */
+
+  /* — Nuances tonales dérivées — */
+  --brun-950:   #26140A;
+  --brun-800:   #4E2A14;
+  --brun-700:   #6B391C;
+  --orange-400: #FC7F21;
+  --orange-600: #D35C03; /* hover bouton orange */
+  --ivoire-50:  #FBF5ED;
+  --ivoire-200: #F2DBBF;
+  --sable-200:  #E3CCB0;
+  --sable-400:  #C99C64;
+
+  /* — Orange lisible sur ivoire : 4,71:1 sur --ivoire-100 (WCAG AA texte) — */
+  --orange-text: #AB4B02;
+}
+/* Contrastes mesurés (WCAG 2.x) :
+   brun-900 / ivoire-100  12,73:1   texte courant
+   brun-900 / orange-500   4,89:1   texte des boutons orange
+   blanc    / orange-500   3,11:1   titres ≥ 24 px uniquement
+   orange-500 / ivoire-100 2,60:1   décoratif uniquement
+   sable-300 / brun-900    7,78:1   texte secondaire sur brun
+   orange-text / ivoire-100 4,71:1  liens orange sur ivoire */

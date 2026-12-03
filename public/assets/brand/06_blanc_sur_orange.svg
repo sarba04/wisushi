@@ -1,0 +1,6 @@
+<!-- PLACEHOLDER — À REMPLACER par le fichier officiel « 06_blanc_sur_orange.svg ». Ceci n'est PAS le logo. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="480" viewBox="0 0 400 480" role="img" aria-label="Placeholder à remplacer : 06_blanc_sur_orange.svg">
+  <rect x="1" y="1" width="398" height="478" fill="#F16903" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="50%" y="45%" text-anchor="middle" font-family="sans-serif" font-size="53" fill="#FFFFFF">À REMPLACER</text>
+  <text x="50%" y="62%" text-anchor="middle" font-family="monospace" font-size="26" fill="#FFFFFF">06_blanc_sur_orange</text>
+</svg>
