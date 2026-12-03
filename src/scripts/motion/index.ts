@@ -23,7 +23,6 @@ export function initMotion() {
   conceptWords();
   brushStrokes();
   marqueeVelocity();
-  signaturesHorizontal(lenis);
   craft();
   steps();
   reviewColumns();
@@ -98,36 +97,6 @@ function marqueeVelocity() {
       gsap.to(state, { rate: (v < 0 ? -1 : 1) * (1 + Math.abs(boost)), duration: 0.2, overwrite: true, onUpdate: apply,
         onComplete: () => gsap.to(state, { rate: v < 0 ? -1 : 1, duration: 0.9, ease: ease.inOut, onUpdate: apply }) });
     },
-  });
-}
-
-/* — Signatures : section épinglée, défilement horizontal (desktop uniquement) — */
-function signaturesHorizontal(lenis: Lenis) {
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1024px)', () => {
-    const pin = $('[data-sig-pin]');
-    const track = $('[data-sig-track]');
-    const viewport = $('[data-sig-viewport]');
-    const bar = $('[data-sig-bar]');
-    if (!pin || !track || !viewport) return;
-    const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth + 2 * parseFloat(getComputedStyle(viewport).paddingLeft));
-    const tween = gsap.to(track, {
-      x: () => -distance(), ease: 'none',
-      scrollTrigger: {
-        trigger: pin, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate: (self) => { if (bar) bar.style.transform = `scaleX(${self.progress})`; },
-      },
-    });
-    // Clavier : une carte focalisée hors champ ramène le scroll à sa position.
-    const onFocus = (e: FocusEvent) => {
-      const item = (e.target as HTMLElement).closest<HTMLElement>('.sig__item');
-      const st = tween.scrollTrigger;
-      if (!item || !st) return;
-      const ratio = Math.min(1, Math.max(0, (item.offsetLeft - viewport.clientWidth * 0.3) / Math.max(1, distance())));
-      lenis.scrollTo(st.start + ratio * (st.end - st.start), { immediate: true });
-    };
-    track.addEventListener('focusin', onFocus);
-    return () => track.removeEventListener('focusin', onFocus);
   });
 }
 

@@ -54,7 +54,7 @@ Copiez un bloc complet `{ ... }`, collez-le après le dernier, en séparant les 
 - `badge` : un court mot, par exemple « Nouveau ». Laissé vide, il n'est pas affiché.
 - `available` : mettez `false` pour masquer le produit sans le supprimer.
 
-Le bouton WhatsApp du produit est créé automatiquement : « Bonjour WITISUSHI, je souhaite commander 8 pièces de Nom affiché. »
+Le bouton WhatsApp du produit est créé automatiquement : « Bonjour WITISUSHI, je souhaite commander 8 pièces de Nom affiché. » Le produit apparaît aussi tout seul dans le **bon de commande** (section « Commander »), avec son prix.
 
 ## Remplacer ou ajouter une photo de produit
 
@@ -82,6 +82,17 @@ Fichier : `src/content/fr.json`. Tous les textes du site y sont rangés par sect
 - `*mot*` affiche « mot » en italique.
 - `\n` force un retour à la ligne, dans les grands titres uniquement.
 - Pour voir tous les textes encore provisoires, ouvrez le site avec `?draft=1` à la fin de l'adresse : ils apparaissent surlignés en jaune.
+
+## Le bon de commande
+
+Dans la section « Commander », le client choisit ses quantités. Le site calcule le total et rédige le message WhatsApp, par exemple :
+
+> Bonjour WITISUSHI, je souhaite commander :
+> • 2 × Crunchy Truite Avocat (6 pièces)
+> • 1 × Makis Truite Frite Avocat (6 pièces)
+> Total : 335 DH.
+
+Rien n'est payé en ligne : la commande se confirme sur WhatsApp. La formulation du message se change dans `src/content/fr.json`, clés `whatsapp.messageCart` et `whatsapp.messageCartLine` (gardez `{lines}`, `{total}`, `{qty}`, `{name}` et `{pieces}`).
 
 ## Changer le numéro WhatsApp
 

@@ -23,10 +23,29 @@ export function boot() {
   initReviewsLazy();
   initToast();
   initTracking();
+  if (document.querySelector('[data-ticket]')) import('./cart').then((m) => m.initCart());
+  initHeroVideo();
   if (document.documentElement.classList.contains('draft-mode')) $('[data-draft-banner]')?.removeAttribute('hidden');
   const avisForm = $<HTMLFormElement>('#review-form-page');
   if (avisForm) import('./review-form').then((m) => m.initReviewForm(avisForm));
   loadMotion();
+}
+
+/* — Hero : la vidéo produit n'est chargée qu'après le load, jamais en mouvement réduit ni en économie de données — */
+function initHeroVideo() {
+  const v = $<HTMLVideoElement>('[data-hero-video]');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (!v || reduceMotion() || conn?.saveData) return;
+  const start = () => {
+    for (const [type, src] of [['video/webm', v.dataset.srcWebm], ['video/mp4', v.dataset.srcMp4]] as const) {
+      if (!src) continue;
+      const s = document.createElement('source'); s.type = type; s.src = src; v.append(s);
+    }
+    v.addEventListener('playing', () => v.toggleAttribute('data-playing', true), { once: true });
+    v.load();
+    v.play().catch(() => { /* lecture auto refusée : l'image reste affichée */ });
+  };
+  if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300), { once: true });
 }
 
 /* — Intro : « Passer » (clic ou Échap) — */

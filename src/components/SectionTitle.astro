@@ -6,7 +6,7 @@
 import Eyebrow from './Eyebrow.astro';
 import { lines, d, t } from '../content/i18n';
 interface Props { ns: string; id?: string; as?: 'h1' | 'h2'; align?: 'start' | 'end'; ghost?: boolean; class?: string }
-const { ns, id, as: Tag = 'h2', align = 'start', ghost = true, class: cls } = Astro.props;
+const { ns, id, as: Tag = 'h2', align = 'start', ghost = false, class: cls } = Astro.props;
 const number = t(`${ns}.number`);
 ---
 <header class:list={['st', `st--${align}`, cls]}>

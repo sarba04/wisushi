@@ -1,8 +1,10 @@
 ---
 /**
- * S1 — Hero. Composition magazine : titre display XL à gauche, photo 4:5 qui déborde à droite
- * hors de la grille, folio et légende de planche. Entrée en CSS (pas d'attente du JS) :
- * photo inset → plein cadre + zoom 1.15 → 1, titre ligne par ligne derrière des masques.
+ * S1 — Hero « couverture ». Section brune : la vraie vidéo produit (boucle muette, 116 Ko) se fond
+ * dans le brun par un dégradé de masque, le titre display XL la chevauche.
+ * Performance : l'image extraite de la vidéo est l'élément LCP (fetchpriority high) ; la vidéo
+ * n'est chargée qu'après le load, jamais en mouvement réduit ni en mode économie de données.
+ * Conversion : prix d'appel réel calculé depuis products.json (« dès 95 DH »), CTA WhatsApp direct.
  */
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Button from '../components/Button.astro';
@@ -11,30 +13,35 @@ import Eyebrow from '../components/Eyebrow.astro';
 import { t, lines, d } from '../content/i18n';
 import { productSrc, productSrcset } from '../lib/image';
 import { site } from '../config/site';
+import products from '../data/products.json';
+const live = products.filter((p) => p.available);
+const from = Math.min(...live.map((p) => p.price));
 ---
-<section class="hero section grain" id="accueil" data-theme="light" aria-labelledby="hero-title" data-hero>
-  <div class="container grid hero__grid">
+<section class="hero grain" id="accueil" data-theme="dark" aria-labelledby="hero-title" data-hero>
+  <figure class="hero__media" data-hero-figure>
+    <div class="hero__frame">
+      <picture>
+        <source type="image/webp" srcset={productSrcset('sushi-02')} sizes="(min-width: 1024px) 64vw, 100vw" />
+        <img class="hero__img" src={productSrc('sushi-02', 800)} alt={t('hero.imageAlt')} width="1280" height="960"
+          fetchpriority="high" decoding="async" data-parallax />
+      </picture>
+      <video class="hero__video" muted loop playsinline preload="none" aria-label={t('hero.videoLabel')} data-hero-video
+        data-src-webm="/assets/video/hero-loop.webm" data-src-mp4="/assets/video/hero-loop.mp4"></video>
+    </div>
+    <figcaption class="hero__caption eyebrow" {...d('hero.caption')}>
+      <span class="hero__caption-rule" aria-hidden="true"></span>{t('hero.caption')}
+    </figcaption>
+  </figure>
+
+  <div class="container hero__content">
     <div class="hero__meta">
       <Eyebrow>{t('hero.eyebrow')}</Eyebrow>
-      <p class="eyebrow hero__folio muted" {...d('hero.folio')}>{t('hero.folio')} — {site.city}</p>
+      <p class="eyebrow hero__folio" {...d('hero.folio')}>{t('hero.folio')} — {site.city}</p>
     </div>
 
     <h1 class="display hero__title" id="hero-title" {...d('hero.title')}>
       {lines('hero.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}
     </h1>
-
-    <figure class="hero__figure" data-hero-figure>
-      <div class="hero__frame">
-        <picture>
-          <source type="image/webp" srcset={productSrcset('sushi-01')} sizes="(min-width: 1024px) 44vw, 100vw" />
-          <img class="hero__img" src={productSrc('sushi-01', 800)} alt={t('hero.imageAlt')} width="1280" height="886"
-            fetchpriority="high" decoding="async" data-parallax />
-        </picture>
-      </div>
-      <figcaption class="hero__caption eyebrow" {...d('hero.caption')}>
-        <span class="hero__caption-rule" aria-hidden="true"></span>{t('hero.caption')}
-      </figcaption>
-    </figure>
 
     <div class="hero__body">
       <p class="lead hero__sub" {...d('hero.subtitle')}>{t('hero.subtitle')}</p>
@@ -42,60 +49,72 @@ import { site } from '../config/site';
         <WhatsAppButton placement="hero" size="lg" />
         <Button href="#carte" variant="ghost" size="lg">{t('hero.ctaSecondary')} <Icon name="arrow-down" size={18} class="icon--arrow" /></Button>
       </div>
+      <ul class="hero__facts" role="list">
+        <li><span class="hero__fact-num tabular">{t('hero.tagFrom', { price: from })}</span></li>
+        <li>{t('hero.tagHow')}</li>
+      </ul>
     </div>
-
-    <a href="#concept" class="hero__scroll eyebrow" aria-label={t('hero.scroll')}>
-      <span class="hero__scroll-line" aria-hidden="true"></span><span aria-hidden="true">{t('hero.scroll')}</span>
-    </a>
   </div>
 </section>
 
 <style>
-  .hero { padding-block: var(--space-6) var(--space-9); min-height: calc(100svh - var(--header-h)); display: flex; align-items: stretch; }
-  .hero__grid { row-gap: var(--space-6); align-content: start; }
-  .hero__meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); }
-  .hero__title { grid-column: 1 / -1; position: relative; z-index: 2; font-size: clamp(3rem, 12.5vw, 8.5rem); }
-  .hero__title :global(em) { color: var(--orange-text); }
-  .hero__figure { grid-column: 1 / -1; margin-inline: calc(var(--page-margin) * -1); position: relative; }
-  .hero__frame { overflow: hidden; aspect-ratio: 5 / 4; max-height: 64svh; width: 100%; background: var(--brun-900); }
+  .hero { position: relative; isolation: isolate; overflow: clip; background: var(--bg); color: var(--fg);
+    min-height: calc(100svh - var(--header-h)); display: grid; align-content: start; padding-bottom: var(--space-8); }
+
+  /* — Média : plein cadre en haut sur mobile, fondu vers le brun en bas — */
+  .hero__media { position: relative; z-index: -1; margin: 0; }
+  .hero__frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3.4; max-height: 58svh; width: 100%; background: var(--brun-950);
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
   .hero__frame picture { display: block; height: 100%; }
-  .hero__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; filter: saturate(1.05) sepia(0.06); }
-  .hero__caption { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); padding-inline: var(--page-margin); color: var(--fg-muted); }
-  .hero__caption-rule { width: 28px; height: var(--rule-weight); background: var(--accent); }
-  .hero__body { grid-column: 1 / -1; display: grid; gap: var(--space-6); }
-  .hero__sub { max-width: 32ch; }
+  .hero__img, .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .hero__img { position: relative; filter: saturate(1.05) sepia(0.05); }
+  .hero__video { opacity: 0; transition: opacity 1s var(--ease-out); filter: saturate(1.05) sepia(0.05); }
+  .hero__video[data-playing] { opacity: 1; }
+  .hero__caption { position: absolute; right: var(--page-margin); top: var(--space-4); display: flex; align-items: center; gap: var(--space-3);
+    color: var(--ivoire-100); text-shadow: 0 1px 12px rgb(38 20 10 / 0.6); }
+  .hero__caption-rule { width: 28px; height: var(--rule-weight); background: var(--orange-500); }
+
+  /* — Contenu : le titre remonte sur le fondu de l'image — */
+  .hero__content { display: grid; gap: var(--space-6); margin-top: calc(var(--space-9) * -1); }
+  .hero__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); order: -1; }
+  .hero__folio { color: var(--sable-300); }
+  .hero__title { position: relative; font-size: clamp(3rem, 12.5vw, 8.5rem); color: var(--ivoire-100); text-wrap: balance; }
+  .hero__title :global(em) { color: var(--orange-500); }
+  .hero__body { display: grid; gap: var(--space-6); }
+  .hero__sub { max-width: 34ch; color: var(--sable-300); }
   .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
-  .hero__scroll { display: none; }
+  .hero__ctas :global(.wa-btn) { flex: 1 1 260px; }
+  .hero__facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); font-size: var(--fs-small); color: var(--sable-300);
+    padding-top: var(--space-5); border-top: var(--hairline) solid var(--brun-700); }
+  .hero__facts li { display: inline-flex; align-items: center; gap: var(--space-3); }
+  .hero__facts li::before { content: ''; width: 18px; height: var(--rule-weight); background: var(--orange-500); }
+  .hero__fact-num { color: var(--ivoire-100); font-weight: 600; }
 
   @media (min-width: 768px) {
-    .hero__figure { grid-column: 3 / -1; margin-inline: 0 calc(var(--page-margin) * -1); }
-    .hero__caption { padding-inline: 0; }
+    .hero__ctas :global(.wa-btn) { flex: 0 0 auto; }
   }
   @media (min-width: 1024px) {
-    .hero { padding-block: var(--space-7) var(--space-8); }
-    .hero__grid { grid-template-rows: auto auto 1fr auto; row-gap: var(--space-7); }
-    .hero__title { grid-column: 1 / span 7; grid-row: 2; align-self: end; margin-top: var(--space-8); font-size: clamp(3.5rem, 6.4vw, 8.5rem); }
-    .hero__figure { grid-column: 8 / -1; grid-row: 2 / span 3; align-self: start; margin-right: calc(var(--page-margin) * -1); }
-    .hero__frame { max-height: none; height: min(78svh, 860px); aspect-ratio: auto; }
-    .hero__body { grid-column: 1 / span 6; grid-row: 3; align-self: start; }
-    .hero__scroll { grid-column: 1 / span 3; grid-row: 4; display: inline-flex; align-items: center; gap: var(--space-3);
-      min-height: var(--tap); color: var(--fg-muted); align-self: end; justify-self: start; }
-    .hero__scroll-line { position: relative; width: 56px; height: var(--hairline); background: var(--rule); overflow: hidden; }
-    .hero__scroll-line::after { content: ''; position: absolute; inset: 0; background: var(--brun-900); transform: translateX(-100%);
-      animation: hero-scroll 2.4s var(--ease-in-out) 2.2s infinite; }
+    .hero { min-height: calc(100svh - var(--header-h)); align-content: center; padding-block: var(--space-8); }
+    .hero__media { position: absolute; inset: 0 0 0 auto; width: 64%; }
+    .hero__frame { height: 100%; max-height: none; aspect-ratio: auto;
+      -webkit-mask-image: linear-gradient(to right, transparent 4%, #000 48%); mask-image: linear-gradient(to right, transparent 4%, #000 48%); }
+    .hero__caption { top: auto; bottom: var(--space-7); }
+    .hero__content { margin-top: 0; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--space-7); }
+    .hero__meta { grid-column: 1 / -1; justify-content: flex-start; gap: var(--space-7); }
+    .hero__title { grid-column: 1 / span 8; font-size: clamp(3.5rem, 7vw, 8.5rem); text-shadow: 0 2px 40px rgb(38 20 10 / 0.35); }
+    .hero__body { grid-column: 1 / span 5; }
   }
 
   /* — Entrée (CSS, démarre au premier rendu ; décalée si l'intro est jouée) — */
   :global(html.motion) .hero__frame { animation: hero-clip var(--dur-reveal-long) var(--ease-out) var(--hero-delay, 0.1s) both; }
-  :global(html.motion) .hero__img { animation: hero-zoom 1.6s var(--ease-out) var(--hero-delay, 0.1s) both; }
+  :global(html.motion) .hero__img { animation: hero-zoom 1.8s var(--ease-out) var(--hero-delay, 0.1s) both; }
   :global(html.motion) .hero__title .line > span { animation: hero-line var(--dur-reveal) var(--ease-out) both;
     animation-delay: calc(var(--hero-delay, 0.1s) + 0.15s + var(--l) * 0.09s); }
-  :global(html.motion) .hero__meta, :global(html.motion) .hero__body, :global(html.motion) .hero__caption, :global(html.motion) .hero__scroll {
+  :global(html.motion) .hero__meta, :global(html.motion) .hero__body, :global(html.motion) .hero__caption {
     animation: hero-fade var(--dur-reveal) var(--ease-out) both; animation-delay: calc(var(--hero-delay, 0.1s) + 0.45s); }
   :global(html.has-intro) .hero { --hero-delay: 1s; }
-  @keyframes hero-clip { from { clip-path: inset(14% 10% 14% 10%); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes hero-clip { from { clip-path: inset(8% 6% 8% 6%); } to { clip-path: inset(0 0 0 0); } }
   @keyframes hero-zoom { from { transform: scale(1.15); } to { transform: scale(1); } }
   @keyframes hero-line { from { transform: translateY(105%); } to { transform: none; } }
   @keyframes hero-fade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-  @keyframes hero-scroll { 0% { transform: translateX(-100%); } 50% { transform: translateX(0); } 100% { transform: translateX(100%); } }
 </style>

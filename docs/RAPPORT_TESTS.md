@@ -40,6 +40,15 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 - **Menu mobile** : le focus est piégé, Échap ferme le menu et le focus revient sur le bouton.
 - **Débordement horizontal** : aucun à 375, 393, 412 et 768 px.
 
+## Bon de commande (ajouté le 3 déc. 2026)
+
+- « + » sur la carte et +/− dans le ticket : 2 × Crunchy Truite Avocat + 1 × Makis Truite Frite Avocat donnent un total de **335 DH** et le message attendu.
+- Le bouton flottant mobile envoie le même message.
+- Un badge de quantité s'affiche sur la carte.
+- Quand le bon est vidé, le message général revient.
+- Sans JavaScript, le ticket reste masqué et le bouton WhatsApp général s'affiche.
+- Lighthouse de l'accueil après la refonte : performance 97, accessibilité 100, bonnes pratiques 100.
+
 ## Fonction `submit-review` (services Supabase et Turnstile simulés) : 14 cas, tous réussis
 
 - Envoi valide accepté (201). Le statut est **forcé à `pending`** et l'IP est stockée **hachée** (SHA-256 salé), jamais en clair.

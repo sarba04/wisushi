@@ -25,10 +25,15 @@ Adaptations faites sans toucher aux logos :
 ### `public/assets/qr-avis.svg` ⚠️
 Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À régénérer** avec `PUBLIC_SITE_URL=https://<domaine> npm run qr` dès que le domaine est connu.
 
+### Vidéo produit ✅ reçue (WhatsApp, 3 déc. 2026)
+- Boucle muette du Hero : `public/assets/video/hero-loop.webm` (116 Ko) et `hero-loop.mp4` (175 Ko). Elle n'est chargée qu'après le chargement de la page, et jamais en mouvement réduit ni en mode économie de données.
+- Image extraite de la vidéo : `public/assets/products/sushi-02-480/800/1280.webp`. Elle sert d'image principale du Hero et de visuel « Le dressage » dans Savoir-faire.
+- ⚠️ **Quel produit montre cette vidéo ?** Elle n'est associée à aucune ligne de la carte tant que ce n'est pas confirmé. Légende provisoire : « Création signature WITISUSHI ».
+
 ## 2. Visuels non fournis
 - ⚠️ Photos des 3 autres produits (Crunchy Thon Avocat, Makis Thon Frit Avocat, Makis Truite Frite Avocat). Placeholder brandé en attendant.
 - ⚠️ **Quel produit montre `sushi-01` ?** Elle est associée à Crunchy Truite Avocat (Planche I) et utilisée dans le Hero ; la légende « Planche I — Crunchy Truite Avocat » est à confirmer.
-- ℹ️ Photos sans visage : la matière (manioc, vivriers), le geste, le dressage (section Savoir-faire, 3 emplacements).
+- ℹ️ Photos sans visage : le geste, les ingrédients (manioc, vivriers). La section Savoir-faire utilise pour l'instant les deux photos produit ; ajoutez une entrée dans `craft.visuals` (fr.json) pour chaque nouvelle photo.
 - ℹ️ Motif du packaging (slot `--pattern-url` prévu dans `src/styles/tokens.css`, non inventé).
 - ℹ️ 6 visuels Instagram / TikTok (section « Suivez-nous »).
 
@@ -59,7 +64,8 @@ Visibles surlignés en jaune avec `?draft=1`. Pour valider : supprimer le préfi
 | `hero.title` | La terre ivoirienne, / *roulée* avec précision. |
 | `hero.subtitle` | Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale. |
 | `hero.folio` | Carnet n° 01 |
-| `hero.caption` | Planche I — Crunchy Truite Avocat |
+| `hero.caption` | Création signature WITISUSHI |
+| `order.ticketNote` | Le total est indicatif : nous le confirmons avec vous sur WhatsApp. |
 | `concept.title` | Une autre façon de *goûter* l'Afrique. |
 | `concept.manifesto` | Le savoir-faire culinaire ivoirien mérite sa place à la grande table. Nous le prenons au sérieux : le manioc et les produits vivriers deviennent la matière d'une création précise, généreuse et ouverte sur le monde. |
 | `concept.pillars[0].text` | Nos créations partent d'un répertoire : celui de la Côte d'Ivoire, de ses marchés et de ses tables. |

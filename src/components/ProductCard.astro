@@ -1,68 +1,106 @@
 ---
-/** Carte produit « Planche » : photo 4:5, nom, pièces, prix révélé depuis un masque, commande WhatsApp. */
+/**
+ * Ligne de carte (menu) : numéro romain, nom en display, pièces, filet pointillé, prix bien visible,
+ * deux actions : « Commander » (WhatsApp direct, message propre au produit) et « + » (ajoute au bon de commande).
+ * Vignette photo (ou placeholder brandé) ; sur desktop, l'image s'agrandit au survol de la ligne.
+ */
 import PhotoPlaceholder from './PhotoPlaceholder.astro';
 import WhatsAppButton from './WhatsAppButton.astro';
+import Icon from './Icon.astro';
 import { productSrc, productSrcset } from '../lib/image';
 import { t } from '../content/i18n';
+import { hasWhatsApp } from '../config/site';
 export interface Product {
   id: string; name: string; pieces: number; price: number; currency: string; description?: string;
   image?: string; imageAlt?: string; focalPoint?: string; badge?: string; available: boolean; order: number;
 }
 interface Props { product: Product; index: number; total: number }
-const { product: p, index, total } = Astro.props;
+const { product: p, index } = Astro.props;
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][index] ?? String(index + 1);
 const price = p.price.toLocaleString('fr-FR');
 ---
-<article class="pc" data-cursor="order" aria-labelledby={`pc-${p.id}`}>
-  <p class="pc__plate eyebrow">
-    <span>{t('signatures.plate')} {roman}</span>
-    <span class="pc__count tabular" aria-hidden="true">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
-  </p>
+<article class="pc" data-cursor="order" aria-labelledby={`pc-${p.id}`} data-reveal style={`--i:${index}`}>
+  <span class="pc__num" aria-hidden="true">{roman}</span>
   <div class="pc__media">
     {p.image ? (
       <picture>
-        <source type="image/webp" srcset={productSrcset(p.image)} sizes="(min-width: 1024px) 34vw, 80vw" />
-        <img src={productSrc(p.image, 800)} alt={p.imageAlt || p.name} width="800" height="554" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+        <source type="image/webp" srcset={productSrcset(p.image)} sizes="(min-width: 1024px) 30vw, 30vw" />
+        <img src={productSrc(p.image, 480)} alt={p.imageAlt || p.name} width="480" height="384" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
       </picture>
     ) : (
-      <PhotoPlaceholder label={t('signatures.photoSoon')} caption={p.name} />
+      <PhotoPlaceholder label={t('signatures.photoSoon')} ratio="1 / 1" />
     )}
-    {p.badge && <span class="pc__badge eyebrow">{p.badge}</span>}
   </div>
-  <div class="pc__body">
-    <h3 class="h3 pc__name" id={`pc-${p.id}`}><span>{p.name}</span><span class="pc__rule" aria-hidden="true"></span></h3>
-    <div class="pc__meta">
-      <p class="eyebrow muted">{t('signatures.pieces', { n: p.pieces })}</p>
-      <p class="pc__price tabular"><span class="line"><span>{price}<small> {p.currency}</small></span></span></p>
-    </div>
-    {p.description && <p class="pc__desc muted small">{p.description}</p>}
-    <WhatsAppButton product={p} placement="card" variant="secondary" label={t('signatures.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="pc__cta" />
+  <div class="pc__main">
+    <h3 class="pc__name" id={`pc-${p.id}`}>{p.name}</h3>
+    <p class="pc__pieces eyebrow">{t('signatures.pieces', { n: p.pieces })}{p.badge && <span class="pc__badge">{p.badge}</span>}</p>
+    {p.description && <p class="pc__desc small">{p.description}</p>}
+  </div>
+  <span class="pc__leader" aria-hidden="true"></span>
+  <p class="pc__price tabular"><span class="line"><span>{price}<small> {p.currency}</small></span></span></p>
+  <div class="pc__actions">
+    <WhatsAppButton product={p} placement="card" variant="primary" label={t('signatures.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="pc__cta" />
+    {hasWhatsApp && (
+      <button type="button" class="pc__add" data-cart-add={p.id} aria-label={t('signatures.addAria', { name: p.name })} hidden>
+        <Icon name="plus" size={20} /><span class="pc__add-count tabular" data-cart-count={p.id} aria-hidden="true"></span>
+      </button>
+    )}
   </div>
 </article>
 <style>
-  .pc { display: grid; gap: var(--space-4); align-content: start; }
-  .pc__plate { justify-content: space-between; width: 100%; padding-bottom: var(--space-3); border-bottom: var(--hairline) solid var(--rule); }
-  .pc__count { color: var(--fg-muted); }
-  .pc__media { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--brun-900); }
+  .pc { position: relative; display: grid; align-items: center; column-gap: var(--space-4); row-gap: var(--space-4);
+    grid-template-columns: 88px minmax(0, 1fr) auto; grid-template-areas: 'media main price' 'actions actions actions';
+    padding-block: var(--space-6); border-top: var(--hairline) solid var(--rule); }
+  .pc__num { display: none; }
+  .pc__media { grid-area: media; position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius-card); background: var(--brun-900); }
   .pc__media picture { display: block; height: 100%; }
-  .pc__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001);
-    transition: transform var(--dur-reveal) var(--ease-out); filter: saturate(1.04) sepia(0.06); }
-  .pc__badge { position: absolute; top: var(--space-4); left: var(--space-4); padding: var(--space-1) var(--space-3);
-    background: var(--orange-500); color: var(--brun-900); border-radius: var(--radius-btn); }
-  .pc__body { display: grid; gap: var(--space-3); }
-  .pc__name { position: relative; display: inline-grid; justify-self: start; padding-bottom: var(--space-2); }
-  .pc__rule { height: var(--rule-weight); background: var(--accent); transform: scaleX(0); transform-origin: left;
-    transition: transform var(--dur-ui) var(--ease-out); margin-top: var(--space-2); }
-  .pc__meta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
-  .pc__price { font-family: var(--font-display); font-size: clamp(2rem, 3.2vw, 2.75rem); line-height: 1; font-weight: 500; }
+  .pc__media img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.04) sepia(0.06); transition: transform var(--dur-reveal) var(--ease-out); }
+  .pc__media :global(.ph__mono) { width: 86%; }
+  @media (max-width: 1023px) { .pc__media :global(.ph__label) { display: none; } }
+  .pc__main { grid-area: main; display: grid; gap: var(--space-2); }
+  .pc__name { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.5rem, 3.2vw, 2.75rem); line-height: 1.05; letter-spacing: -0.01em; }
+  .pc__pieces { color: var(--fg-muted); display: flex; gap: var(--space-3); align-items: center; }
+  .pc__badge { padding: 2px var(--space-2); background: var(--orange-500); color: var(--brun-900); border-radius: var(--radius-btn); }
+  .pc__desc { color: var(--fg-muted); max-width: 46ch; }
+  .pc__leader { display: none; }
+  .pc__price { grid-area: price; justify-self: end; font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 4.4vw, 3.75rem); line-height: 1; white-space: nowrap; }
   .pc__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); letter-spacing: var(--tracking-eyebrow); font-weight: 500; }
-  .pc__desc { max-width: 40ch; }
-  :global(.pc__cta) { justify-self: start; margin-top: var(--space-2); }
-  @media (hover: hover) {
-    .pc:hover .pc__media img { transform: scale(1.05); }
-    .pc:hover .pc__rule { transform: scaleX(1); }
+  .pc__actions { grid-area: actions; display: flex; gap: var(--space-3); }
+  .pc__actions :global(.pc__cta) { flex: 1; }
+  .pc__add { position: relative; flex: none; display: inline-grid; place-items: center; width: var(--tap); min-height: var(--tap); height: auto;
+    border: var(--hairline) solid currentColor; border-radius: var(--radius-btn); color: var(--fg); background: transparent; cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .pc__add:active { transform: scale(0.94); }
+  .pc__add-count { position: absolute; }
+  .pc__add-count:not(:empty) { top: -8px; right: -8px; min-width: 22px; height: 22px; padding-inline: 5px; display: grid; place-items: center;
+    border-radius: 999px; background: var(--brun-900); color: var(--ivoire-100); font-size: 12px; font-weight: 600; }
+  .pc__add[data-bump] { animation: pc-bump 0.4s var(--ease-out); }
+  @keyframes pc-bump { 40% { transform: scale(1.12); } }
+  @media (hover: hover) { .pc__add:hover { background: var(--fg); color: var(--bg); } }
+
+  @media (min-width: 768px) {
+    .pc { grid-template-columns: 112px minmax(0, 1fr) auto; grid-template-areas: 'media main price' 'media actions actions'; }
+    .pc__actions { justify-content: flex-end; }
+    .pc__actions :global(.pc__cta) { flex: 0 0 auto; }
   }
-  .pc:focus-within .pc__rule { transform: scaleX(1); }
+  @media (min-width: 1024px) {
+    .pc { grid-template-columns: 4.5rem 0 minmax(0, auto) minmax(48px, 1fr) auto auto; grid-template-areas: 'num media main leader price actions';
+      column-gap: var(--space-6); padding-block: var(--space-7); }
+    .pc__num { grid-area: num; display: block; font-family: var(--font-display); font-style: italic; font-size: 1.75rem; color: var(--orange-text); }
+    .pc__leader { grid-area: leader; display: block; align-self: end; margin-bottom: 0.9em; height: 2px;
+      background-image: radial-gradient(circle, var(--sable-400) 1px, transparent 1.5px); background-size: 10px 2px; background-repeat: repeat-x; }
+    .pc__name { font-size: clamp(2.25rem, 3.6vw, 3.5rem); }
+    /* La vignette devient une image flottante qui apparaît au survol, sans décaler la ligne. */
+    .pc__media { grid-area: auto; position: absolute; z-index: 3; left: 50%; top: 50%; width: clamp(170px, 14vw, 230px); aspect-ratio: 4 / 5; pointer-events: none;
+      opacity: 0; transform: translate(0, -50%) rotate(-3deg) scale(0.9); transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out); }
+    .pc__actions { justify-content: flex-end; }
+  }
+  @media (min-width: 1024px) and (hover: hover) {
+    .pc:hover .pc__media, .pc:has(:focus-visible) .pc__media { opacity: 1; transform: translate(0, -50%) rotate(-3deg) scale(1); }
+    .pc:hover .pc__name { color: var(--orange-text); }
+  }
+  .pc__name { transition: color var(--dur-micro) var(--ease-out); }
   html.motion .pc:not([data-in='true']) .pc__price .line > span { transform: translateY(105%); }
-  .pc__price .line > span { transition: transform var(--dur-reveal) var(--ease-out) 0.15s; }
+  .pc__price .line > span { display: inline-block; transition: transform var(--dur-reveal) var(--ease-out) 0.15s; }
+  .pc__price .line { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.06em; }
 </style>

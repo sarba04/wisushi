@@ -1,27 +1,34 @@
 ---
 /**
  * S4 — 03 · Le savoir-faire. Section brune et ANONYME : aucun nom, aucune photo, aucune silhouette du chef.
- * Visuels (matière, geste, dressage) en placeholders révélés derrière des masques verticaux décalés.
- * Sceau qui tourne au scroll. 3 repères autorisés uniquement.
+ * Deux vraies photos produit (matière, dressage) en cadrages serrés, révélées derrière des masques décalés,
+ * sceau qui tourne au scroll, puis les 3 repères autorisés en très grand.
+ * Photos de gestes / ingrédients sans visage : à ajouter dans craft.visuals (fr.json) dès réception.
  */
 import SectionTitle from '../components/SectionTitle.astro';
-import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
 import Logo from '../components/Logo.astro';
 import { t, d, list } from '../content/i18n';
+import { productSrc, productSrcset } from '../lib/image';
 const markers = list<{ value: string; label: string }[]>('craft.markers');
-const visuals = list<string[]>('craft.visuals');
+const visuals = list<{ src: string; caption: string; alt: string }[]>('craft.visuals');
 ---
 <section class="craft section grain" id="savoir-faire" data-theme="dark" aria-labelledby="craft-title">
   <div class="container grid craft__grid">
     <div class="craft__intro">
-      <SectionTitle ns="craft" id="craft-title" />
+      <SectionTitle ns="craft" id="craft-title" ghost={false} />
       <p class="body craft__text muted" data-reveal {...d('craft.text')}>{t('craft.text')}</p>
     </div>
     <div class="craft__visuals" data-craft-visuals>
       {visuals.map((v, i) => (
-        <div class="craft__v" data-reveal="mask" style={`--i:${i}`}>
-          <PhotoPlaceholder label={t('craft.photoSoon')} caption={v} ratio={i === 1 ? '3 / 5' : '4 / 5'} framed />
-        </div>
+        <figure class="craft__v" data-reveal="mask" style={`--i:${i}`}>
+          <div class="craft__frame">
+            <picture>
+              <source type="image/webp" srcset={productSrcset(v.src)} sizes="(min-width: 1024px) 26vw, 50vw" />
+              <img src={productSrc(v.src, 800)} alt={v.alt} width="800" height="1000" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <figcaption class="eyebrow craft__cap"><span aria-hidden="true"></span>{v.caption}</figcaption>
+        </figure>
       ))}
       <div class="craft__seal" data-seal aria-hidden="true"><Logo variant="seal" alt="" /></div>
     </div>
@@ -40,23 +47,26 @@ const visuals = list<string[]>('craft.visuals');
   .craft { overflow: clip; }
   .craft__grid { row-gap: var(--space-9); }
   .craft__intro { grid-column: 1 / -1; display: grid; gap: var(--space-7); align-content: start; }
-  .craft__visuals { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
-  .craft__v:nth-child(1) { grid-column: 1 / -1; width: 78%; }
-  .craft__v:nth-child(2) { margin-top: calc(var(--space-9) * -0.5); }
-  .craft__v:nth-child(3) { margin-top: var(--space-8); }
-  .craft__seal { position: absolute; right: 2%; top: 18%; width: clamp(110px, 16vw, 200px); z-index: 2; }
+  .craft__visuals { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: start; }
+  .craft__v { margin: 0; display: grid; gap: var(--space-3); }
+  .craft__v:nth-of-type(2) { margin-top: var(--space-9); }
+  .craft__frame { overflow: hidden; aspect-ratio: 3 / 4; background: var(--brun-950); }
+  .craft__frame picture { display: block; height: 100%; }
+  .craft__frame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.05) sepia(0.06); }
+  .craft__v:nth-of-type(1) img { object-position: 30% 40%; }
+  .craft__v:nth-of-type(2) img { object-position: 45% 35%; }
+  .craft__cap { display: flex; align-items: center; gap: var(--space-3); color: var(--sable-300); }
+  .craft__cap span { width: 18px; height: var(--hairline); background: var(--orange-500); }
+  .craft__seal { position: absolute; left: 50%; top: 42%; translate: -50% -50%; width: clamp(96px, 14vw, 180px); z-index: 2; }
   .craft__markers { grid-column: 1 / -1; display: grid; gap: var(--space-7); }
   .marker { display: grid; gap: var(--space-3); }
   .marker__rule { height: var(--rule-weight); width: 100%; background: var(--orange-500); }
-  .marker__value { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; color: var(--ivoire-100); }
+  .marker__value { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.95; color: var(--ivoire-100); letter-spacing: -0.02em; }
   @media (min-width: 768px) { .craft__markers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); } }
   @media (min-width: 1024px) {
     .craft__intro { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--space-8)); align-self: start; }
-    .craft__visuals { grid-column: 7 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .craft__v:nth-child(1) { width: 100%; grid-column: 1; }
-    .craft__v:nth-child(2) { grid-column: 2; margin-top: var(--space-10); }
-    .craft__v:nth-child(3) { grid-column: 1; margin-top: calc(var(--space-9) * -1); }
-    .craft__seal { right: auto; left: 14%; top: 34%; }
-    .craft__markers { grid-column: 1 / -1; margin-top: var(--space-8); }
+    .craft__visuals { grid-column: 7 / -1; }
+    .craft__v:nth-of-type(2) { margin-top: var(--space-10); }
+    .craft__markers { margin-top: var(--space-6); }
   }
 </style>

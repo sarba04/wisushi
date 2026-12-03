@@ -25,6 +25,33 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.close();
 }
 
+// 1 bis. Bon de commande : « + » sur la carte, quantités, total, message WhatsApp, bouton flottant
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await p.goto(base + '/');
+  await p.evaluate(() => sessionStorage.removeItem('wt-cart'));
+  await p.reload();
+  await p.waitForSelector('[data-ticket]:not([hidden])');
+  await p.click('[data-cart-add="crunchy-truite-avocat"]');
+  await p.click('[data-cart-add="crunchy-truite-avocat"]');
+  await p.click('[data-qty-plus="makis-truite-frite-avocat"]');
+  const total = await p.textContent('[data-cart-total]');
+  ok(total === '335', 'Bon de commande : total 2 × 120 + 95 = 335 DH', `→ ${total}`);
+  const href = await p.getAttribute('[data-cart-send]', 'href');
+  const msg = decodeURIComponent(new URL(href).searchParams.get('text'));
+  const expected = 'Bonjour WITISUSHI, je souhaite commander :\n• 2 × Crunchy Truite Avocat (6 pièces)\n• 1 × Makis Truite Frite Avocat (6 pièces)\nTotal : 335 DH.';
+  ok(href.startsWith('https://wa.me/212619484381?text=') && msg === expected, 'Bon de commande : message WhatsApp', `→ « ${msg} »`);
+  const fl = await p.getAttribute('[data-floating-wa]', 'href');
+  ok(fl === href, 'Bouton flottant : envoie le même bon de commande');
+  ok((await p.textContent('[data-cart-count="crunchy-truite-avocat"]')) === '2', 'Carte : badge de quantité');
+  await p.click('[data-qty-minus="crunchy-truite-avocat"]');
+  await p.click('[data-qty-minus="crunchy-truite-avocat"]');
+  await p.click('[data-qty-minus="makis-truite-frite-avocat"]');
+  const back = decodeURIComponent(new URL(await p.getAttribute('[data-cart-send]', 'href')).searchParams.get('text'));
+  ok(back === 'Bonjour WITISUSHI, je souhaite passer une commande.', 'Bon vide : message général');
+  await p.close();
+}
+
 // 2. Formulaire d'avis (drawer) : validation, photo sans EXIF, envoi
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });

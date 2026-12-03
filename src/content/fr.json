@@ -30,7 +30,9 @@
     "messageProduct": "Bonjour WITISUSHI, je souhaite commander {pieces} pièces de {name}.",
     "notConfigured": "Numéro WhatsApp à configurer",
     "notConfiguredHint": "Les boutons de commande sont désactivés tant que le numéro n'est pas renseigné.",
-    "floating": "Commander sur WhatsApp"
+    "floating": "Commander sur WhatsApp",
+    "messageCart": "Bonjour WITISUSHI, je souhaite commander :\n{lines}\nTotal : {total} DH.",
+    "messageCartLine": "• {qty} × {name} ({pieces} pièces)"
   },
   "hero": {
     "eyebrow": "Sushi · Manioc · Vivriers ivoiriens",
@@ -39,8 +41,11 @@
     "ctaSecondary": "Découvrir la carte",
     "scroll": "Défiler",
     "folio": "[À VALIDER] Carnet n° 01",
-    "caption": "[À VALIDER] Planche I — Crunchy Truite Avocat",
-    "imageAlt": "Pièces de sushi WITISUSHI dressées, vues de près"
+    "caption": "[À VALIDER] Création signature WITISUSHI",
+    "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
+    "tagFrom": "4 créations · dès {price} DH",
+    "tagHow": "Commande en un message WhatsApp",
+    "videoLabel": "Vidéo de présentation d'une création WITISUSHI"
   },
   "concept": {
     "number": "01",
@@ -85,7 +90,10 @@
     "orderAria": "Commander {name} sur WhatsApp",
     "photoSoon": "Photo à venir",
     "comingSoon": "[À VALIDER] Gamme complète à venir.",
-    "scrollHint": "Faites défiler"
+    "scrollHint": "Touchez « + » pour composer votre commande",
+    "add": "Ajouter",
+    "addAria": "Ajouter {name} au bon de commande",
+    "added": "{name} ajouté au bon de commande"
   },
   "craft": {
     "number": "03",
@@ -107,9 +115,16 @@
       }
     ],
     "visuals": [
-      "La matière",
-      "Le geste",
-      "Le dressage"
+      {
+        "src": "sushi-02",
+        "caption": "Le dressage",
+        "alt": "Pièces de sushi WITISUSHI alignées sur une ardoise noire, coulis rouge en trait"
+      },
+      {
+        "src": "sushi-01",
+        "caption": "La matière",
+        "alt": "Coupe de pièces de sushi crunchy laissant voir la garniture"
+      }
     ],
     "photoSoon": "Photo à venir"
   },
@@ -132,7 +147,17 @@
       }
     ],
     "ctaTitle": "[À VALIDER] Votre prochaine commande commence ici.",
-    "ctaText": "[À VALIDER] Un message, et nous nous occupons du reste."
+    "ctaText": "[À VALIDER] Un message, et nous nous occupons du reste.",
+    "ticketTitle": "Bon de commande",
+    "ticketEmpty": "Votre bon est vide. Ajoutez une création avec « + », ou écrivez-nous directement.",
+    "ticketTotal": "Total",
+    "ticketSend": "Envoyer sur WhatsApp",
+    "ticketPreview": "Votre message",
+    "ticketClear": "Vider",
+    "qtyMinus": "Retirer une portion de {name}",
+    "qtyPlus": "Ajouter une portion de {name}",
+    "qtyLabel": "{qty} portion(s) de {name}",
+    "ticketNote": "[À VALIDER] Le total est indicatif : nous le confirmons avec vous sur WhatsApp."
   },
   "reviews": {
     "number": "05",
@@ -227,5 +252,8 @@
   },
   "draft": {
     "banner": "Mode relecture : les textes surlignés sont à valider."
+  },
+  "floating": {
+    "cart": "Ma commande · {total} DH"
   }
 }
