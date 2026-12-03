@@ -72,7 +72,7 @@ Tant que `image` est vide, la carte affiche le placeholder brandé « Photo à v
 
 ## Remplacer un logo ou une icône
 
-Déposez le fichier officiel dans `public/assets/brand/` ou `public/assets/icons/`, **sous exactement le même nom** que le placeholder « À REMPLACER ». Rien d'autre à changer.
+Les logos officiels sont en place. Pour livrer une nouvelle version, déposez le fichier dans `public/assets/brand/` ou `public/assets/icons/` **sous exactement le même nom** que l'ancien. Rien d'autre à changer.
 
 ## Modifier un texte
 

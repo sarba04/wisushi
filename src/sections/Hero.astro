@@ -27,11 +27,11 @@ import { site } from '../config/site';
       <div class="hero__frame">
         <picture>
           <source type="image/webp" srcset={productSrcset('sushi-01')} sizes="(min-width: 1024px) 44vw, 100vw" />
-          <img class="hero__img" src={productSrc('sushi-01', 800)} alt={t('hero.imageAlt')} width="1280" height="1600"
+          <img class="hero__img" src={productSrc('sushi-01', 800)} alt={t('hero.imageAlt')} width="1280" height="886"
             fetchpriority="high" decoding="async" data-parallax />
         </picture>
       </div>
-      <figcaption class="hero__caption eyebrow">
+      <figcaption class="hero__caption eyebrow" {...d('hero.caption')}>
         <span class="hero__caption-rule" aria-hidden="true"></span>{t('hero.caption')}
       </figcaption>
     </figure>
@@ -57,8 +57,9 @@ import { site } from '../config/site';
   .hero__title { grid-column: 1 / -1; position: relative; z-index: 2; font-size: clamp(3rem, 12.5vw, 8.5rem); }
   .hero__title :global(em) { color: var(--orange-text); }
   .hero__figure { grid-column: 1 / -1; margin-inline: calc(var(--page-margin) * -1); position: relative; }
-  .hero__frame { overflow: hidden; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%; background: var(--brun-900); }
-  .hero__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; filter: saturate(1.05) sepia(0.06); }
+  .hero__frame { overflow: hidden; aspect-ratio: 5 / 4; max-height: 64svh; width: 100%; background: var(--brun-900); }
+  .hero__frame picture { display: block; height: 100%; }
+  .hero__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; filter: saturate(1.05) sepia(0.06); }
   .hero__caption { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); padding-inline: var(--page-margin); color: var(--fg-muted); }
   .hero__caption-rule { width: 28px; height: var(--rule-weight); background: var(--accent); }
   .hero__body { grid-column: 1 / -1; display: grid; gap: var(--space-6); }

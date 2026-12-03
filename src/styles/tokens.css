@@ -1,8 +1,17 @@
+/* Contrastes (WCAG) :
+
+   brun-900 / ivoire-100  12,73:1   texte courant
+   brun-900 / orange-500   4,89:1   texte des boutons orange
+   blanc    / orange-500   3,11:1   titres ≥ 24 px uniquement
+   orange-500 / ivoire-100 2,60:1   décoratif uniquement
+   sable-300 / brun-900    7,78:1   texte secondaire sur brun
+   orange-text / ivoire-100 4,71:1  liens orange sur ivoire 
+*/
 /* =========================================================================
    Design tokens WITISUSHI. Les couleurs de base viennent du kit (public/assets/tokens.css).
    Aucune valeur « magique » dans les composants : tout passe par ces variables.
    ========================================================================= */
-@import '../../public/assets/tokens.css';
+@import '../../public/assets/tokens.css'; /* kit officiel : 5 couleurs de base, ne pas modifier */
 
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500; font-display: swap;
   src: url('/fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
@@ -23,6 +32,20 @@
   size-adjust: 107%; ascent-override: 90%; descent-override: 22%; }
 
 :root {
+  /* Nuances tonales dérivées des 4 teintes officielles (même teinte, luminosité modifiée). */
+  --brun-950:   #26140A;
+  --brun-800:   #4E2A14;
+  --brun-700:   #6B391C;
+  --orange-400: #FC7F21;
+  --orange-600: #D35C03; /* réserve : 3,8:1 avec le brun, donc jamais sous du texte brun (hover = --orange-400) */
+  --ivoire-50:  #FBF5ED;
+  --ivoire-200: #F2DBBF;
+  --sable-200:  #E3CCB0;
+  --sable-400:  #C99C64;
+
+  /* — Orange lisible sur ivoire : 4,71:1 sur --ivoire-100 (WCAG AA texte) — */
+  --orange-text: #AB4B02;
+
   /* — Rôles sémantiques (thème ivoire par défaut) — */
   --bg: var(--ivoire-100);
   --bg-raised: var(--ivoire-50);

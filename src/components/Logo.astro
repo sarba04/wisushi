@@ -9,6 +9,11 @@ const files = {
 interface Props { variant: keyof typeof files; alt?: string; height?: string; class?: string; eager?: boolean }
 const { variant, alt = 'WITISUSHI', height, class: cls, eager = false } = Astro.props;
 ---
-<img class:list={['logo', cls]} src={`/assets/brand/${files[variant]}`} alt={alt} style={height ? `height:${height}` : undefined}
+<img class:list={['logo', { 'logo--seal': variant === 'seal' }, cls]} src={`/assets/brand/${files[variant]}`} alt={alt} style={height ? `height:${height}` : undefined}
   loading={eager ? 'eager' : 'lazy'} decoding="async" />
-<style>.logo { width: auto; max-width: 100%; }</style>
+<style is:global>
+  .logo { width: auto; max-width: 100%; }
+  /* Le sceau officiel est brun sur transparent : posé sur une pastille ivoire (comme un sceau de packaging)
+     pour rester lisible sur les sections brunes. Le fichier n'est ni modifié ni recoloré. */
+  .logo--seal { width: 100%; height: auto; aspect-ratio: 1; background: var(--ivoire-100); border-radius: 50%; }
+</style>

@@ -1,6 +1,6 @@
 # Éléments manquants — WITISUSHI
 
-Dernière mise à jour : 2026-12-03 (étapes 1 à 8). Ce fichier est tenu à jour à chaque étape.
+Dernière mise à jour : 2026-12-03 (étapes 1 à 8, kit de marque intégré). Ce fichier est tenu à jour à chaque étape.
 
 Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant validation finale · ℹ️ souhaitable
 
@@ -8,37 +8,19 @@ Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant valida
 - Numéro WhatsApp de commande : **+212 6 19 48 43 81** (`212619484381`, dans `src/config/site.ts`).
 - Ville : **Marrakech** (footer, mentions légales, JSON-LD `addressLocality`). Aucune adresse précise ni zone de livraison n'est affichée.
 
-## 1. Fichiers du kit de marque (placeholders « À REMPLACER »)
+## 1. Kit de marque : ✅ reçu (Google Drive, dossier `WITISUSHI_SITE_ASSETS`)
 
-Le dossier `public/assets/` **n'existait pas** dans le dépôt. Chaque fichier ci-dessous est un **placeholder** (cadre pointillé + « À REMPLACER »), jamais un faux logo. Il suffit de déposer le fichier officiel **sous le même nom** : le site le prend automatiquement.
+Les fichiers officiels sont en place, copiés sans aucune modification :
+- `public/assets/brand/` : 01 à 12, y compris `07_monochrome_noir.svg` et `08_monochrome_blanc.svg` (en réserve) ;
+- `public/assets/icons/` : favicons SVG et PNG, icône d'application ;
+- `public/assets/products/` : `sushi-01-480/800/1280.webp` (52 Ko en 800 px, sous le budget de 160 Ko) ;
+- `public/assets/og/og-witisushi-1200x630.jpg` ;
+- `public/assets/tokens.css` : version officielle, identique aux 5 couleurs du brief.
 
-### `public/assets/brand/` ⛔
-| Fichier | Usage dans le site |
-|---|---|
-| `01_logo_vertical.svg` | page /avis |
-| `02_logo_horizontal.svg` | header desktop |
-| `03_monogramme_WT.svg` | header mobile, filigrane des placeholders photo |
-| `04_brun_sur_ivoire(-transparent).svg` | version principale (réserve) |
-| `05_ivoire_sur_brun-transparent.svg` | footer, menu mobile, **intro** |
-| `06_blanc_sur_orange-transparent.svg` | bloc CTA orange |
-| `09_logotype_seul.svg` · `10_compact.svg` · `11_dynamique.svg` | réserve |
-| `12_badge_sceau.svg` | sceau tournant (Signatures, Savoir-faire, Avis, footer) |
-
-Questions ouvertes :
-- La numérotation saute `07` et `08` : fichiers absents ou volontairement exclus ?
-- L'intro devait montrer le **monogramme** sur le rideau brun. Sans monogramme ivoire, on utilise `05_ivoire_sur_brun-transparent.svg` (on ne recolore jamais un logo). Une version **monogramme ivoire** est-elle disponible ?
-
-### `public/assets/icons/` ⛔
-`favicon_WITISUSHI.svg`, `favicon-16.png`, `favicon-32.png`, `favicon-180.png`, `favicon-512.png`, `app-icon-1024.png`, `app_WITISUSHI.svg`
-
-### `public/assets/products/` ⛔
-`sushi-01-480.webp`, `sushi-01-800.webp`, `sushi-01-1280.webp` (ratio 4:5 attendu, ≤ 160 Ko pour la 800). La seule vraie photo produit annoncée.
-
-### `public/assets/og/` ⚠️
-`og-witisushi-1200x630.jpg` : image de partage réseaux sociaux.
-
-### `public/assets/tokens.css` ⚠️
-Recréé à partir du §3.1 du brief. À comparer avec le `tokens.css` officiel dès qu'il est fourni.
+Adaptations faites sans toucher aux logos :
+- Il n'existe pas de **monogramme seul en ivoire**. Le filigrane des placeholders photo utilise `icons/app_WITISUSHI.svg` à 12 % d'opacité, et l'intro utilise `05_ivoire_sur_brun-transparent.svg`. ℹ️ Un monogramme ivoire seul reste souhaitable.
+- Le sceau `12_badge_sceau.svg` est brun sur fond transparent. Sur les sections brunes, il est posé sur une pastille ivoire pour rester lisible, sans être recoloré.
+- La photo `sushi-01` est **en paysage** (1280 × 886) et non en 4:5. Elle est recadrée en `object-fit: cover` : 5:4 dans le Hero, 4:5 sur la carte produit. Pour les prochaines photos, le format 4:5 est préféré.
 
 ### `public/assets/qr-avis.svg` ⚠️
 Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À régénérer** avec `PUBLIC_SITE_URL=https://<domaine> npm run qr` dès que le domaine est connu.
@@ -77,6 +59,7 @@ Visibles surlignés en jaune avec `?draft=1`. Pour valider : supprimer le préfi
 | `hero.title` | La terre ivoirienne, / *roulée* avec précision. |
 | `hero.subtitle` | Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale. |
 | `hero.folio` | Carnet n° 01 |
+| `hero.caption` | Planche I — Crunchy Truite Avocat |
 | `concept.title` | Une autre façon de *goûter* l'Afrique. |
 | `concept.manifesto` | Le savoir-faire culinaire ivoirien mérite sa place à la grande table. Nous le prenons au sérieux : le manioc et les produits vivriers deviennent la matière d'une création précise, généreuse et ouverte sur le monde. |
 | `concept.pillars[0].text` | Nos créations partent d'un répertoire : celui de la Côte d'Ivoire, de ses marchés et de ses tables. |

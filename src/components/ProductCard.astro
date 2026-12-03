@@ -22,7 +22,7 @@ const price = p.price.toLocaleString('fr-FR');
     {p.image ? (
       <picture>
         <source type="image/webp" srcset={productSrcset(p.image)} sizes="(min-width: 1024px) 34vw, 80vw" />
-        <img src={productSrc(p.image, 800)} alt={p.imageAlt || p.name} width="800" height="1000" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+        <img src={productSrc(p.image, 800)} alt={p.imageAlt || p.name} width="800" height="554" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
       </picture>
     ) : (
       <PhotoPlaceholder label={t('signatures.photoSoon')} caption={p.name} />
@@ -44,6 +44,7 @@ const price = p.price.toLocaleString('fr-FR');
   .pc__plate { justify-content: space-between; width: 100%; padding-bottom: var(--space-3); border-bottom: var(--hairline) solid var(--rule); }
   .pc__count { color: var(--fg-muted); }
   .pc__media { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--brun-900); }
+  .pc__media picture { display: block; height: 100%; }
   .pc__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001);
     transition: transform var(--dur-reveal) var(--ease-out); filter: saturate(1.04) sepia(0.06); }
   .pc__badge { position: absolute; top: var(--space-4); left: var(--space-4); padding: var(--space-1) var(--space-3);

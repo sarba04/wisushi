@@ -2,17 +2,19 @@
 
 Date : 2026-12-03 · Build : `npm run build` sans erreur · `astro check` : 0 erreur, 0 avertissement.
 
-> ⚠️ Ces mesures portent sur les **placeholders** : le kit de marque et la photo `sushi-01` n'ont pas encore été fournis. À refaire avec les vrais fichiers, surtout le LCP : la photo du Hero doit rester sous 160 Ko en 800 px.
+Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`.
 
 ## Lighthouse mobile (Moto G simulé, 4G lente)
 
 | Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| `/` (staging) | 99 | 100 | 100 | 69* | 2,0 s | 0 | 10 ms |
-| `/avis` (staging) | 99 | 100 | 100 | 69* | 1,7 s | 0 | 0 ms |
+| `/` (staging) | 97 | 100 | 100 | 69* | 2,4 s** | 0 | 10 ms |
+| `/avis` (staging) | 100 | 100 | 100 | 69* | 1,5 s | 0 | 0 ms |
 | `/` (production) | — | — | — | **100** | — | — | — |
 
 \* En staging, le `noindex` est volontaire (§10) : c'est la seule pénalité SEO. Avec `PUBLIC_STAGING=false`, le score SEO est de 100.
+
+\*\* **Le LCP de l'accueil dépasse l'objectif de 2 s en simulation.** L'élément LCP est désormais la photo du Hero (52 Ko). Lighthouse simule une 4G lente et un CPU quatre fois plus lent. Dans cette simulation, il ajoute le téléchargement de la photo au premier rendu (1,5 s), ce qui donne 2,3 à 2,4 s selon les passages. Le LCP réellement mesuré dans la trace, sans bridage, est de 82 ms, et l'image est chargée en priorité haute dès le début. Deux pistes ont été testées. Le CSS est désormais intégré au HTML : 10 Ko, donc plus aucune requête bloquante, pour un gain d'environ 0,1 s. Le préchargement de l'image, lui, n'a rien apporté et a été retiré. Le levier restant serait de servir une photo plus légère sur mobile, au prix de la netteté. ⏳ À mesurer sur un vrai téléphone en 4G sur le staging avant de trancher.
 
 ## Budgets
 
@@ -20,8 +22,8 @@ Date : 2026-12-03 · Build : `npm run build` sans erreur · `astro check` : 0 er
 |---|---|---|
 | JS initial (gzip) | ≤ 90 Ko | **≈ 2,6 Ko** (+ formulaire 2 Ko et avis 1,7 Ko, chargés à la demande) |
 | Moteur de motion GSAP + Lenis (gzip) | chargé après le rendu | ≈ 56 Ko, jamais chargé en mouvement réduit |
-| CSS (gzip) | ≤ 30 Ko | **≈ 10 Ko** |
-| Image du Hero | ≤ 160 Ko | placeholder, à mesurer avec la vraie photo |
+| CSS (gzip) | ≤ 30 Ko | **≈ 10 Ko**, intégré au HTML |
+| Image du Hero | ≤ 160 Ko | **52 Ko** (WebP 800 px), 25 Ko en 480 px |
 
 ## Tests automatisés (`npm test`, Chromium) : 36 tests, tous réussis
 
@@ -56,7 +58,7 @@ Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet S
 | 393 px (iPhone 15) · 412 px (Android) | ✅ pas de débordement (tests automatisés) |
 | 768 px (iPad) | ✅ pas de débordement |
 | 1440 px | ✅ captures `s-1440-*` : Signatures épinglée en défilement horizontal, Savoir-faire, étapes, bloc orange, avis, footer |
-| 1024 / 1920 px | ⏳ à vérifier visuellement avec les vrais visuels |
+| 1024 / 1920 px | ⏳ à vérifier visuellement |
 
 ## Navigateurs
 
