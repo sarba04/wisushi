@@ -100,3 +100,11 @@ Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet S
 - Chiffre « 01 » géant en filigrane (parallaxe), manifeste en très grand corps qui s'encre au scroll, geste de pinceau dessiné dans la marge.
 - Les 4 piliers en cartes empilées (sticky, CSS pur, lisible sans JS) ; la carte posée recule et s'assombrit à l'arrivée de la suivante. Captures `concept-*.png`.
 - Monogramme en filigrane : fichiers officiels uniquement (03_monogramme_WT.svg, app_WITISUSHI.svg sur la carte brune), jamais recoloré.
+
+## Reconception de « La carte »
+
+- Ordinateur (≥ 1024 px) : index sticky à gauche (numéro, nom, prix, quantité choisie, création en cours surlignée par le filet orange) et accès « Voir ma commande » ; à droite, une grande page par création (photo 3:2, nom, pièces, prix, ajout).
+- Mobile / tablette : créations en colonne, photo 4:3, prix et bouton d'ajout de 56 px ; récapitulatif sous la carte et bouton flottant.
+- Tiroir « Ma commande » : total indicatif et bouton d'envoi épinglés en bas, toujours visibles.
+- « Gamme complète à venir » retiré de l'affichage public.
+- Vérifié à 375 / 390 / 430 / 768 / 1440 px : aucun débordement horizontal, aucune erreur console ; `tests/e2e.mjs` : tous les tests passent. Captures : `docs/screenshots/carte/`.

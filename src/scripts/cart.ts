@@ -39,13 +39,15 @@ export function initCart() {
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
   const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
   const drawer = ticket.closest('dialog');
-  const send = $<HTMLAnchorElement>('[data-cart-send]', ticket)!;
+  const scope: ParentNode = drawer ?? ticket; // le pied épinglé (total + envoi) est hors du corps du tiroir
+  const send = $<HTMLAnchorElement>('[data-cart-send]', scope)!;
+  const pinned = $('[data-cart-pinned]', scope);
   const floating = $<HTMLAnchorElement>('[data-floating-wa]');
   const floatingLabel = floating ? $('.fwa__label', floating) : null;
   const floatingHref = floating?.href ?? '';
   const status = $('[data-cart-status]', ticket);
-  const summary = $<HTMLAnchorElement>('[data-cart-summary]');
-  const sumTpl = summary ? JSON.parse(summary.dataset.tpl || '{}') : null;
+  const summaries = $$<HTMLAnchorElement>('[data-cart-summary]');
+  const sumTpl = summaries[0] ? JSON.parse(summaries[0].dataset.tpl || '{}') : null;
 
   // Amélioration progressive : boutons « Ajouter », accès à « Ma commande » et récapitulatif n'existent qu'avec JS.
   $$('[data-cart-ui], [data-cart-hint], [data-cart-open]').forEach((b) => (b.hidden = false));
@@ -71,12 +73,15 @@ export function initCart() {
       if (lt) lt.textContent = fmt(q * i.price);
       $$(`[data-cart-count="${i.id}"]`).forEach((b) => (b.textContent = String(q)));
       $$(`[data-cart-ui="${i.id}"]`).forEach((b) => b.toggleAttribute('data-active', q > 0));
+      // Index de la carte : quantité choisie à côté du prix.
+      $$(`[data-cart-index-qty="${i.id}"]`).forEach((b) => { b.hidden = q === 0; b.textContent = `× ${q}`; });
     }
     // Tiroir : vide / rempli, total, message, envoi possible seulement avec au moins une création.
     $('[data-cart-empty]', ticket)!.hidden = n > 0;
     $('[data-cart-foot]', ticket)!.hidden = n === 0;
     $('[data-cart-subtotal]', ticket)!.textContent = fmt(total());
-    $('[data-cart-total]', ticket)!.textContent = fmt(total());
+    $('[data-cart-total]', scope)!.textContent = fmt(total());
+    if (pinned) pinned.hidden = n === 0;
     $('[data-cart-preview]', ticket)!.textContent = message();
     if (n > 0) { send.href = link; send.removeAttribute('aria-disabled'); }
     else { send.href = '#ma-commande'; send.setAttribute('aria-disabled', 'true'); } // pas de lien WhatsApp sans création
@@ -86,11 +91,13 @@ export function initCart() {
     $$('[data-cart-open]').forEach((b) => b.setAttribute('aria-label', fill(tpl.openAria, { n })));
     $$('[data-cart-when-full]').forEach((b) => (b.hidden = n === 0));
 
-    if (summary && sumTpl) {
+    if (sumTpl) {
       const kinds = items.filter((i) => qty[i.id] > 0).length;
-      summary.hidden = kinds === 0;
       const label = kinds === 1 ? sumTpl.one : fill(sumTpl.many, { n: kinds });
-      $('[data-cart-summary-text]', summary)!.textContent = fill(sumTpl.text, { count: label, total: fmt(total()) });
+      summaries.forEach((summary) => {
+        summary.hidden = kinds === 0;
+        $('[data-cart-summary-text]', summary)!.textContent = fill(sumTpl.text, { count: label, total: fmt(total()) });
+      });
     }
     // Mobile : le bouton flottant ouvre « Ma commande » dès qu'elle contient quelque chose.
     if (floating) {

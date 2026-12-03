@@ -14,6 +14,7 @@ const { id, title, closeLabel } = Astro.props;
       <button type="button" class="drawer__close" data-close-drawer aria-label={closeLabel}><Icon name="close" size={22} /></button>
     </header>
     <div class="drawer__body"><slot /></div>
+    {Astro.slots.has('footer') && <footer class="drawer__foot"><slot name="footer" /></footer>}
   </div>
 </dialog>
 <style is:global>
@@ -21,7 +22,7 @@ const { id, title, closeLabel } = Astro.props;
     width: min(100%, 560px); max-width: 100%; height: 100dvh; max-height: 100dvh; background: transparent; color: var(--brun-900); overflow: visible; }
   .drawer::backdrop { background: var(--scrim); opacity: 0; transition: opacity var(--dur-ui) var(--ease-out); }
   .drawer[open]::backdrop { opacity: 1; }
-  .drawer__panel { height: 100%; display: grid; grid-template-rows: auto 1fr; background: var(--ivoire-100);
+  .drawer__panel { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--ivoire-100);
     transform: translateX(100%); transition: transform var(--dur-ui) var(--ease-out); }
   .drawer[open][data-visible] .drawer__panel { transform: none; }
   .drawer__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
@@ -30,5 +31,7 @@ const { id, title, closeLabel } = Astro.props;
   .drawer__close:hover { background: var(--ivoire-200); }
   .drawer__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     padding: var(--space-6) var(--space-6) calc(var(--space-8) + env(safe-area-inset-bottom)); }
+  .drawer__foot { padding: var(--space-4) var(--space-6) calc(var(--space-4) + env(safe-area-inset-bottom)); border-top: var(--hairline) solid var(--sable-300); background: var(--ivoire-100); }
+  .drawer__foot:has([data-cart-pinned][hidden]) { display: none; }
   @starting-style { .drawer[open]::backdrop { opacity: 0; } }
 </style>

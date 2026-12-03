@@ -1,12 +1,12 @@
 ---
 /**
- * S3 — 02 · La carte. Données : src/lib/products.ts (Supabase via le back office, ou products.json).
- * Le plat d'abord : une galerie qu'on feuillette, sur tous les écrans.
- * - défilement natif (scroll-snap) : glisser au doigt, au trackpad, ou à la souris (drag) sur desktop ;
- * - flèches précédent / suivant, clavier (← →), compteur et filet orange de progression ;
- * - au défilement : la photo glisse en parallaxe dans son cadre et le plat actif passe au premier plan
- *   (transform / opacity seuls, rAF). Rien n'est bloqué : le scroll vertical reste libre.
- * Commande WhatsApp directe ou ajout au bon de commande (section 04).
+ * S3 — 01 · La carte. Données : src/lib/products.ts (Supabase via le back office, ou products.json).
+ * Une carte gastronomique, pas une grille de boutique :
+ * - ordinateur : à gauche, un index sticky façon menu imprimé (numéro, nom, filet pointillé, prix, quantité choisie,
+ *   création en cours de lecture surlignée) et l'accès à « Ma commande » ; à droite, chaque création en grande page ;
+ * - mobile : les créations se suivent en colonne, grande photo puis prix et ajout ; « Ma commande » sous la carte
+ *   et dans le bouton flottant.
+ * Sans JS : liens d'ancrage et commande WhatsApp directe fonctionnent.
  */
 import SectionTitle from '../components/SectionTitle.astro';
 import ProductCard, { type Product } from '../components/ProductCard.astro';
@@ -15,201 +15,118 @@ import { t, d } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
 import { getAvailableProducts } from '../lib/products';
 const items: Product[] = await getAvailableProducts();
-const pad = (n: number) => String(n).padStart(2, '0');
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') });
 ---
 <section class="sig section grain" id="carte" data-theme="light" aria-labelledby="sig-title" data-signatures>
-  <div class="container sig__head">
-    <SectionTitle ns="signatures" id="sig-title" ghost />
-    <div class="sig__aside">
-      <p class="body muted" {...d('signatures.intro')}>{t('signatures.intro')}</p>
-    </div>
-  </div>
+  <div class="container sig__layout">
+    <aside class="sig__aside">
+      <div class="sig__sticky">
+        <SectionTitle ns="signatures" id="sig-title" ghost />
+        <p class="body muted sig__intro" {...d('signatures.intro')}>{t('signatures.intro')}</p>
 
-  <div class="sig__gallery" data-sig>
-    <div class="sig__track" role="list" data-sig-track tabindex="0" aria-label={t('signatures.galleryLabel')} aria-roledescription="carrousel">
-      {items.map((p, i) => (
-        <div class="sig__item" role="listitem" data-sig-item aria-label={t('signatures.slideLabel', { n: i + 1, total: items.length })}>
-          <ProductCard product={p} index={i} total={items.length} />
-        </div>
-      ))}
-    </div>
+        <nav class="sig__index" aria-label={t('signatures.indexLabel')}>
+          <ol role="list">
+            {items.map((p, i) => (
+              <li>
+                <a href={`#creation-${p.id}`} class="sig__link" data-sig-link={p.id}>
+                  <span class="sig__link-num" aria-hidden="true">{roman[i] ?? i + 1}</span>
+                  <span class="sig__link-name">{p.name}</span>
+                  <span class="sig__link-dots" aria-hidden="true"></span>
+                  <span class="sig__link-price tabular">{p.price.toLocaleString('fr-FR')} {p.currency}</span>
+                  {hasWhatsApp && <span class="sig__link-qty tabular" data-cart-index-qty={p.id} hidden></span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
 
-    <div class="container sig__bar">
-      <p class="sig__counter tabular" aria-hidden="true"><span data-sig-current>01</span><span class="sig__sep">/</span>{pad(items.length)}</p>
-      <div class="sig__progress" aria-hidden="true"><span data-sig-progress></span></div>
-      <div class="sig__nav">
-        <button type="button" class="sig__btn sig__btn--prev" data-sig-prev aria-label={t('signatures.prev')} disabled><Icon name="arrow" size={20} /></button>
-        <button type="button" class="sig__btn" data-sig-next aria-label={t('signatures.next')}><Icon name="arrow" size={20} /></button>
+        {hasWhatsApp && (
+          <a class="sig__summary sig__summary--aside" href="#ma-commande" data-open-drawer="cart-drawer" data-cart-summary hidden data-tpl={summaryTpl}>
+            <span class="sig__summary-ico" aria-hidden="true"><Icon name="bag" size={20} /></span>
+            <span data-cart-summary-text></span><Icon name="arrow" size={18} />
+          </a>
+        )}
       </div>
-    </div>
-  </div>
+    </aside>
 
-  <div class="container sig__foot">
+    <div class="sig__list">
+      {items.map((p, i) => <ProductCard product={p} index={i} total={items.length} />)}
+    </div>
+
     {hasWhatsApp && (
-      <a class="sig__summary" href="#ma-commande" data-open-drawer="cart-drawer" data-cart-summary hidden
-        data-tpl={JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') })}>
-        <span data-cart-summary-text></span><Icon name="arrow-down" size={18} />
+      <a class="sig__summary sig__summary--foot" href="#ma-commande" data-open-drawer="cart-drawer" data-cart-summary hidden data-tpl={summaryTpl}>
+        <span class="sig__summary-ico" aria-hidden="true"><Icon name="bag" size={20} /></span>
+        <span data-cart-summary-text></span><Icon name="arrow" size={18} />
       </a>
     )}
-    <p class="sig__soon" {...d('signatures.comingSoon')}><span aria-hidden="true" class="sig__soon-rule"></span>{t('signatures.comingSoon')}</p>
   </div>
 </section>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-sig]');
-  const track = root?.querySelector<HTMLElement>('[data-sig-track]');
-  if (root && track) {
-    const items = [...track.querySelectorAll<HTMLElement>('[data-sig-item]')];
-    const pics = items.map((it) => it.querySelector<HTMLElement>('[data-pc-pic]'));
-    const medias = items.map((it) => it.querySelector<HTMLElement>('[data-pc-media]'));
-    const prev = root.querySelector<HTMLButtonElement>('[data-sig-prev]')!;
-    const next = root.querySelector<HTMLButtonElement>('[data-sig-next]')!;
-    const bar = root.querySelector<HTMLElement>('[data-sig-progress]')!;
-    const current = root.querySelector<HTMLElement>('[data-sig-current]')!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let active = 0;
-    let raf = 0;
-
-    const step = () => (items[1] ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth);
-    const startPad = () => parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
-
-    /* Rendu lié au défilement : progression, index actif, parallaxe et premier plan. */
-    const render = () => {
-      raf = 0;
-      const max = track.scrollWidth - track.clientWidth;
-      const p = max > 0 ? track.scrollLeft / max : 0;
-      const visible = max > 0 ? track.clientWidth / track.scrollWidth : 1;
-      bar.style.width = `${visible * 100}%`;
-      bar.style.transform = `translateX(${p * (1 / visible - 1) * 100}%)`;
-
-      const s = step();
-      const base = items[0].offsetLeft - startPad();
-      const pos = (track.scrollLeft - base) / s; // 0 = première carte alignée
-      const idx = Math.round(pos);
-      if (idx !== active) { active = Math.max(0, Math.min(items.length - 1, idx)); items.forEach((it, i) => it.toggleAttribute('data-active', i === active)); }
-      current.textContent = String(active + 1).padStart(2, '0');
-      prev.disabled = track.scrollLeft < 4;
-      next.disabled = max - track.scrollLeft < 4;
-
-      if (reduce.matches) return;
-      items.forEach((_, i) => {
-        const dist = i - pos; // < 0 : déjà passée, > 0 : à venir
-        const pic = pics[i];
-        if (pic) pic.style.transform = `translate3d(${Math.max(-1, Math.min(1, dist)) * -4}%, 0, 0) scale(1.08)`;
-        const m = medias[i];
-        if (m) m.style.transform = `scale(${1 - Math.min(Math.abs(dist), 1) * 0.06})`;
-      });
-    };
-    const queue = () => { raf ||= requestAnimationFrame(render); };
-    track.addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', queue);
-    items[0]?.setAttribute('data-active', '');
-    render();
-
-    /* Flèches et clavier */
-    const go = (dir: 1 | -1) => {
-      const target = Math.max(0, Math.min(items.length - 1, active + dir));
-      track.scrollTo({ left: items[target].offsetLeft - startPad(), behavior: reduce.matches ? 'auto' : 'smooth' });
-    };
-    prev.addEventListener('click', () => go(-1));
-    next.addEventListener('click', () => go(1));
-    track.addEventListener('keydown', (e) => {
-      if (e.target !== track) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
-    });
-
-    /* Glisser à la souris (desktop) : on suit le pointeur, puis la carte la plus proche s'aligne. */
-    let down = false, moved = false, x0 = 0, s0 = 0;
-    track.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as Element).closest('a, button, input, select, output')) return;
-      down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft;
-    });
-    addEventListener('pointermove', (e) => {
-      if (!down) return;
-      const dx = e.clientX - x0;
-      if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('is-dragging'); }
-      if (moved) track.scrollLeft = s0 - dx;
-    });
-    addEventListener('pointerup', () => {
-      if (!down) return;
-      down = false;
-      if (!moved) return;
-      const s = step();
-      const base = items[0].offsetLeft - startPad();
-      const dir = track.scrollLeft - s0;
-      const raw = (track.scrollLeft - base) / s;
-      const target = Math.max(0, Math.min(items.length - 1, Math.abs(dir) > s * 0.15 ? (dir > 0 ? Math.ceil(raw) : Math.floor(raw)) : Math.round(raw)));
-      track.classList.remove('is-dragging');
-      track.scrollTo({ left: items[target].offsetLeft - startPad(), behavior: reduce.matches ? 'auto' : 'smooth' });
-      // Empêche le clic accidentel juste après un glisser.
-      track.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
-      setTimeout(() => { moved = false; }, 0);
-    });
-    track.addEventListener('dragstart', (e) => e.preventDefault());
+  /* Index : la création en cours de lecture est surlignée (filet orange), sans bloquer le défilement. */
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-sig-link]')].map((a) => [a.dataset.sigLink!, a]));
+  const spreads = document.querySelectorAll<HTMLElement>('.sig__list [data-sig-item]');
+  if (links.size && spreads.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a, id) => (id === (e.target as HTMLElement).dataset.sigItem ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      }
+    }, { rootMargin: '-40% 0px -50% 0px' });
+    spreads.forEach((s) => io.observe(s));
   }
 </script>
 
 <style>
-  .sig { display: grid; gap: var(--space-8); }
-  .sig__head { display: grid; gap: var(--space-6); }
-  .sig__aside { display: grid; gap: var(--space-4); align-content: end; }
-  .sig__hint { color: var(--orange-text); }
-  @media (min-width: 1024px) {
-    .sig__head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
-    .sig__head > :global(:first-child) { grid-column: 1 / span 7; }
-    .sig__aside { grid-column: 9 / -1; }
-  }
+  .sig__layout { display: grid; gap: var(--space-8); }
+  .sig__sticky { display: grid; gap: var(--space-6); }
+  .sig__intro { max-width: 42ch; }
 
-  /* — Galerie : pleine largeur, alignée sur la grille à gauche, qui déborde à droite — */
-  .sig__gallery { display: grid; gap: var(--space-6); }
-  .sig__track { --edge: max(var(--page-margin), calc((100% - var(--container)) / 2 + var(--page-margin)));
-    --card: min(calc(100vw - 2 * var(--page-margin) - 36px), 420px);
-    display: grid; grid-auto-flow: column; grid-auto-columns: var(--card); gap: var(--space-4);
-    /* À droite, assez de marge pour que chaque carte, la dernière comprise, puisse venir en premier plan. */
-    padding: var(--space-2) max(var(--edge), calc(100% - var(--edge) - var(--card))) var(--space-4) var(--edge); scroll-padding-inline: var(--edge);
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-    cursor: grab; outline-offset: -2px; }
-  .sig__track::-webkit-scrollbar { display: none; }
-  .sig__track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
-  .sig__track.is-dragging :global(*) { pointer-events: none; }
-  .sig__item { scroll-snap-align: start; min-width: 0; }
-  @media (min-width: 768px) { .sig__track { --card: clamp(320px, 42vw, 440px); gap: var(--gutter); } }
-  @media (min-width: 1024px) { .sig__track { --card: clamp(360px, 31vw, 480px); gap: clamp(24px, 3vw, 56px); } }
+  /* — Liste des créations : de grandes pages qui se suivent — */
+  .sig__list { display: grid; gap: clamp(var(--space-9), 12vw, var(--space-11)); }
 
-  /* Premier plan : la carte active est pleine, les autres reculent légèrement (piloté par le script). */
-  .sig__item :global(.pc__media) { transform-origin: 50% 100%; will-change: transform; }
-  .sig__item :global(.pc__pic) { will-change: transform; }
+  /* — Index façon menu imprimé (ordinateur) — */
+  .sig__index { display: none; }
+  .sig__index ol { margin: 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
+  .sig__link { position: relative; display: grid; grid-template-columns: 2.25rem auto minmax(16px, 1fr) auto; align-items: baseline; column-gap: var(--space-3);
+    min-height: 56px; padding-block: var(--space-4); border-bottom: var(--hairline) solid var(--rule); color: var(--fg); text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-out); }
+  .sig__link::before { content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--rule-weight); background: var(--orange-500);
+    transform: scaleX(0); transform-origin: left; transition: transform var(--dur-ui) var(--ease-out); }
+  .sig__link[aria-current='true']::before { transform: scaleX(1); }
+  .sig__link-num { font-family: var(--font-display); font-style: italic; font-size: 1.2rem; color: var(--fg-muted); transition: color var(--dur-micro) var(--ease-out); }
+  .sig__link[aria-current='true'] .sig__link-num { color: var(--orange-text); }
+  .sig__link-name { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; line-height: 1.2; }
+  .sig__link-dots { align-self: end; margin-bottom: 0.4em; border-bottom: 2px dotted var(--sable-400); }
+  .sig__link-price { font-weight: 600; white-space: nowrap; }
+  .sig__link-qty { grid-column: 2 / -1; justify-self: start; margin-top: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-btn);
+    background: var(--brun-900); color: var(--ivoire-100); font-size: var(--fs-small); font-weight: 600; animation: sig-in var(--dur-ui) var(--ease-out); }
+  .sig__link-qty[hidden] { display: none; }
+  @media (hover: hover) { .sig__link:hover .sig__link-name { color: var(--orange-text); } }
 
-  /* — Barre : compteur, filet de progression, flèches — */
-  .sig__bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-5); }
-  .sig__counter { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; display: flex; align-items: baseline; gap: var(--space-2); }
-  .sig__counter [data-sig-current] { font-weight: 600; font-size: 2rem; }
-  .sig__sep { color: var(--fg-muted); }
-  .sig__progress { position: relative; height: var(--rule-weight); background: var(--rule); overflow: hidden; }
-  .sig__progress span { position: absolute; inset: 0 auto 0 0; width: 25%; background: var(--orange-500); }
-  .sig__nav { display: flex; gap: var(--space-2); }
-  .sig__btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: var(--hairline) solid var(--fg);
-    background: transparent; color: var(--fg); cursor: pointer;
-    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-  .sig__btn--prev :global(.icon) { transform: rotate(180deg); }
-  .sig__btn:active:not(:disabled) { transform: scale(0.92); }
-  .sig__btn:disabled { opacity: 0.3; cursor: default; }
-  @media (hover: hover) { .sig__btn:hover:not(:disabled) { background: var(--fg); color: var(--bg); } }
-  @media (max-width: 767px) { .sig__btn { width: 44px; height: 44px; } }
-
-  /* — Pied : récapitulatif du bon de commande, « gamme à venir » — */
-  .sig__foot { display: grid; gap: var(--space-6); }
-  .sig__summary { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
-    min-height: 56px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100);
-    font-weight: 500; text-decoration: none; animation: sig-in var(--dur-ui) var(--ease-out);
-    transition: background-color var(--dur-micro) var(--ease-out); }
+  /* — Accès à « Ma commande » — */
+  .sig__summary { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100); font-weight: 500; text-decoration: none;
+    animation: sig-in var(--dur-ui) var(--ease-out); transition: background-color var(--dur-micro) var(--ease-out); }
   .sig__summary[hidden] { display: none; }
-  .sig__summary :global(.icon) { color: var(--orange-500); transition: transform var(--dur-ui) var(--ease-out); }
+  .sig__summary [data-cart-summary-text] { flex: 1; }
+  .sig__summary-ico { display: grid; color: var(--orange-500); }
+  .sig__summary > :global(.icon) { color: var(--orange-500); transition: transform var(--dur-ui) var(--ease-out); }
   .sig__summary:hover { background: var(--brun-800); }
-  .sig__summary:hover :global(.icon) { transform: translateY(3px); }
-  @keyframes sig-in { from { opacity: 0; transform: translateY(12px); } }
-  @media (min-width: 1024px) { .sig__summary { justify-self: end; min-width: 420px; } }
-  .sig__soon { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-display); font-style: italic; font-size: clamp(1.25rem, 2vw, 1.6rem); color: var(--fg-muted); }
-  .sig__soon-rule { width: 40px; height: var(--rule-weight); background: var(--orange-500); }
+  .sig__summary:hover > :global(.icon) { transform: translateX(3px); }
+  .sig__summary--aside { display: none; }
+  @keyframes sig-in { from { opacity: 0; transform: translateY(8px); } }
+
+  @media (min-width: 1024px) {
+    .sig__layout { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+    .sig__aside { grid-column: 1 / span 4; align-self: stretch; }
+    .sig__sticky { position: sticky; top: calc(var(--header-h) + var(--space-6)); gap: var(--space-6); }
+    .sig__list { grid-column: 6 / -1; }
+    .sig__index { display: block; }
+    .sig__sticky :global(.st__title) { font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
+    .sig__summary--aside:not([hidden]) { display: flex; }
+    .sig__summary--foot { display: none !important; }
+  }
+  @media (min-width: 1024px) and (max-height: 760px) { .sig__intro { display: none; } }
 </style>

@@ -107,7 +107,10 @@
     "next": "Création suivante",
     "orderDirect": "Commander directement",
     "inCart": "dans ma commande",
-    "signatureKicker": "Création signature"
+    "signatureKicker": "Création signature",
+    "creationOf": "Création {n} / {total}",
+    "priceLabel": "Prix",
+    "indexLabel": "Index de la carte"
   },
   "craft": {
     "number": "03",
