@@ -87,7 +87,12 @@
     "orderAria": "Commander {name} sur WhatsApp",
     "photoSoon": "Photo à venir",
     "comingSoon": "[À VALIDER] Gamme complète à venir.",
-    "scrollHint": "Touchez « + » pour composer votre commande",
+    "scrollHint": "Ajoutez plusieurs créations, envoyez une seule commande",
+    "qtyGroup": "Quantité de {name}",
+    "decAria": "Retirer un {name} du bon de commande",
+    "summary": "Voir ma commande · {count} · {total} DH",
+    "summaryOne": "1 création",
+    "summaryMany": "{n} créations",
     "add": "Ajouter",
     "addAria": "Ajouter {name} au bon de commande",
     "added": "{name} ajouté au bon de commande"

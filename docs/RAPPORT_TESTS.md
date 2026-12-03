@@ -42,7 +42,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 
 ## Bon de commande (ajouté le 3 déc. 2026)
 
-- « + » sur la carte et +/− dans le ticket : 2 × Crunchy Truite Avocat + 1 × Makis Truite Frite Avocat donnent un total de **335 DH** et le message attendu.
+- Carte : « Ajouter » se transforme en sélecteur « − n + » dans la ligne, avec un récapitulatif « Voir ma commande · n créations · total ». Avec le ticket, 2 × Crunchy Truite Avocat + 1 × Makis Truite Frite Avocat donnent un total de **335 DH** et le message attendu. Revenir à 0 réaffiche « Ajouter » et masque le récapitulatif.
 - Le bouton flottant mobile envoie le même message.
 - Un badge de quantité s'affiche sur la carte.
 - Quand le bon est vidé, le message général revient.

@@ -7,7 +7,9 @@
  */
 import SectionTitle from '../components/SectionTitle.astro';
 import ProductCard, { type Product } from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
 import { t, d } from '../content/i18n';
+import { hasWhatsApp } from '../config/site';
 import products from '../data/products.json';
 const items = (products as Product[]).filter((p) => p.available).sort((a, b) => a.order - b.order);
 ---
@@ -23,6 +25,12 @@ const items = (products as Product[]).filter((p) => p.available).sort((a, b) => 
     <div class="sig__list" role="list">
       {items.map((p, i) => <div role="listitem"><ProductCard product={p} index={i} total={items.length} /></div>)}
     </div>
+    {hasWhatsApp && (
+      <a class="sig__summary" href="#commander" data-cart-summary hidden
+        data-tpl={JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') })}>
+        <span data-cart-summary-text></span><Icon name="arrow-down" size={18} />
+      </a>
+    )}
     <p class="sig__soon" {...d('signatures.comingSoon')}><span aria-hidden="true" class="sig__soon-rule"></span>{t('signatures.comingSoon')}</p>
   </div>
 </section>
@@ -32,6 +40,16 @@ const items = (products as Product[]).filter((p) => p.available).sort((a, b) => 
   .sig__aside { display: grid; gap: var(--space-4); align-content: end; }
   .sig__hint { color: var(--orange-text); }
   .sig__list { border-bottom: var(--hairline) solid var(--rule); }
+  .sig__summary { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+    min-height: 56px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100);
+    font-weight: 500; text-decoration: none; animation: sig-in var(--dur-ui) var(--ease-out);
+    transition: background-color var(--dur-micro) var(--ease-out); }
+  .sig__summary[hidden] { display: none; }
+  .sig__summary :global(.icon) { color: var(--orange-500); transition: transform var(--dur-ui) var(--ease-out); }
+  .sig__summary:hover { background: var(--brun-800); }
+  .sig__summary:hover :global(.icon) { transform: translateY(3px); }
+  @keyframes sig-in { from { opacity: 0; transform: translateY(12px); } }
+  @media (min-width: 1024px) { .sig__summary { justify-self: end; min-width: 420px; } }
   .sig__soon { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-display); font-style: italic; font-size: clamp(1.25rem, 2vw, 1.6rem); color: var(--fg-muted); }
   .sig__soon-rule { width: 40px; height: var(--rule-weight); background: var(--orange-500); }
   @media (min-width: 1024px) {

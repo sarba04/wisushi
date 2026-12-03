@@ -33,7 +33,8 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.reload();
   await p.waitForSelector('[data-ticket]:not([hidden])');
   await p.click('[data-cart-add="crunchy-truite-avocat"]');
-  await p.click('[data-cart-add="crunchy-truite-avocat"]');
+  ok(await p.isVisible('[data-cart-inc="crunchy-truite-avocat"]'), 'Carte : « Ajouter » devient un sélecteur de quantité');
+  await p.click('[data-cart-inc="crunchy-truite-avocat"]');
   await p.click('[data-qty-plus="makis-truite-frite-avocat"]');
   const total = await p.textContent('[data-cart-total]');
   ok(total === '335', 'Bon de commande : total 2 × 120 + 95 = 335 DH', `→ ${total}`);
@@ -43,12 +44,15 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   ok(href.startsWith('https://wa.me/212619484381?text=') && msg === expected, 'Bon de commande : message WhatsApp', `→ « ${msg} »`);
   const fl = await p.getAttribute('[data-floating-wa]', 'href');
   ok(fl === href, 'Bouton flottant : envoie le même bon de commande');
-  ok((await p.textContent('[data-cart-count="crunchy-truite-avocat"]')) === '2', 'Carte : badge de quantité');
+  ok((await p.textContent('[data-cart-count="crunchy-truite-avocat"]')) === '2', 'Carte : quantité affichée dans la ligne');
+  const sum = await p.textContent('[data-cart-summary]');
+  ok(sum.includes('2 créations') && sum.includes('335 DH'), 'Carte : récapitulatif « Voir ma commande »', `→ ${sum}`);
   await p.click('[data-qty-minus="crunchy-truite-avocat"]');
   await p.click('[data-qty-minus="crunchy-truite-avocat"]');
   await p.click('[data-qty-minus="makis-truite-frite-avocat"]');
   const back = decodeURIComponent(new URL(await p.getAttribute('[data-cart-send]', 'href')).searchParams.get('text'));
   ok(back === 'Bonjour WITISUSHI, je souhaite passer une commande.', 'Bon vide : message général');
+  ok(await p.isVisible('[data-cart-add="crunchy-truite-avocat"]') && await p.isHidden('[data-cart-summary]'), 'Bon vide : « Ajouter » revient, récapitulatif masqué');
   await p.close();
 }
 

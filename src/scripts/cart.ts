@@ -33,7 +33,9 @@ export function initCart() {
   // Amélioration progressive : le ticket et les boutons « + » n'apparaissent qu'avec JS.
   ticket.hidden = false;
   $('[data-cart-fallback]')?.setAttribute('hidden', '');
-  $$('[data-cart-add], [data-cart-hint]').forEach((b) => (b.hidden = false));
+  $$('[data-cart-ui], [data-cart-hint]').forEach((b) => (b.hidden = false));
+  const summary = $<HTMLAnchorElement>('[data-cart-summary]');
+  const sumTpl = summary ? JSON.parse(summary.dataset.tpl || '{}') : null;
 
   const total = () => items.reduce((s, i) => s + (qty[i.id] || 0) * i.price, 0);
   const count = () => Object.values(qty).reduce((a, b) => a + b, 0);
@@ -53,7 +55,14 @@ export function initCart() {
       $(`[data-row="${i.id}"]`, ticket)?.toggleAttribute('data-active', q > 0);
       const minus = $<HTMLButtonElement>(`[data-qty-minus="${i.id}"]`, ticket);
       if (minus) minus.disabled = q === 0;
-      $$(`[data-cart-count="${i.id}"]`).forEach((b) => (b.textContent = q ? String(q) : ''));
+      $$(`[data-cart-count="${i.id}"]`).forEach((b) => (b.textContent = String(q)));
+      $$(`[data-cart-ui="${i.id}"]`).forEach((b) => b.toggleAttribute('data-active', q > 0));
+    }
+    if (summary && sumTpl) {
+      const kinds = items.filter((i) => qty[i.id] > 0).length;
+      summary.hidden = kinds === 0;
+      const label = kinds === 1 ? sumTpl.one : fill(sumTpl.many, { n: kinds });
+      $('[data-cart-summary-text]', summary)!.textContent = fill(sumTpl.text, { count: label, total: fmt(total()) });
     }
     $('[data-cart-total]', ticket)!.textContent = fmt(total());
     $('[data-cart-preview]', ticket)!.textContent = message();
@@ -82,15 +91,28 @@ export function initCart() {
     if (status) status.textContent = `${byId.get(id)!.name} : ${qty[id] || 0} · ${fmt(total())} DH`;
   });
 
+  // Carte : « Ajouter » (0 → 1), puis sélecteur − n + dans la ligne. Le focus suit le contrôle visible.
+  const bump = (id: string) => {
+    const out = $(`[data-cart-count="${id}"]`);
+    if (!out) return;
+    out.removeAttribute('data-bump'); void (out as HTMLElement).offsetWidth; out.setAttribute('data-bump', '');
+  };
   document.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cart-add]');
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cart-add],[data-cart-inc],[data-cart-dec]');
     if (!b) return;
-    const id = b.dataset.cartAdd!;
+    const id = (b.dataset.cartAdd || b.dataset.cartInc || b.dataset.cartDec)!;
+    const ui = b.closest('[data-cart-ui]') ?? document;
+    if (b.dataset.cartDec) {
+      change(id, -1);
+      if (!qty[id]) $<HTMLButtonElement>('[data-cart-add]', ui)?.focus();
+      else bump(id);
+      return;
+    }
+    const first = !qty[id];
     change(id, 1);
-    b.toggleAttribute('data-bump', false);
-    void b.offsetWidth;
-    b.toggleAttribute('data-bump', true);
-    dispatchEvent(new CustomEvent('toast', { detail: fill(tpl.added, { name: byId.get(id)!.name }) }));
+    bump(id);
+    if (b.dataset.cartAdd) $<HTMLButtonElement>('[data-cart-inc]', ui)?.focus();
+    if (first) dispatchEvent(new CustomEvent('toast', { detail: fill(tpl.added, { name: byId.get(id)!.name }) }));
     track('cart_add', { product: id });
   });
 
