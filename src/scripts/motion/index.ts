@@ -108,6 +108,9 @@ function stack() {
   const main = pairs[0].parentElement!;
   const chain = [...main.children].flatMap((el) =>
     el.classList.contains('stack') ? Array.from(el.querySelectorAll<HTMLElement>(':scope > section')).slice(-1) : el.matches('section.section') ? [el as HTMLElement] : []);
+  // À partir de « Commander, simplement », les sections défilent normalement (choix du client).
+  const stop = chain.findIndex((el) => el.id === 'commander');
+  if (stop > 0) chain.length = stop;
   if (chain.length < 2) return;
   document.documentElement.classList.add('stacking-chain');
   main.classList.add('stack-chain');
