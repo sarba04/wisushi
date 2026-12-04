@@ -15,7 +15,6 @@ import { anySrc, anySrcset } from '../lib/image';
 const markers = list<{ value: string; label: string }[]>('craft.markers');
 const gestures = list<{ title: string; text: string; image?: string; alt?: string; focal?: string }[]>('craft.gestures');
 const visual = list<{ src: string; caption: string; alt: string; focal?: string }[]>('craft.visuals')[0];
-const roman = ['I', 'II', 'III'];
 ---
 <section class="craft section grain kraft" id="savoir-faire" data-theme="dark" aria-labelledby="craft-title">
   <div class="container craft__inner">
@@ -54,7 +53,6 @@ const roman = ['I', 'II', 'III'];
               </div>
             )}
             <span class="gesture__rule rule-draw" data-reveal-rule aria-hidden="true" style={`transition-delay:${0.1 + i * 0.18}s`}></span>
-            <span class="gesture__num" aria-hidden="true">{roman[i] ?? i + 1}</span>
             <h3 class="gesture__title">{clean(g.title)}</h3>
             <p class="gesture__text" {...(isDraftText(g.text) ? { 'data-draft': '' } : {})}>{clean(g.text)}</p>
           </li>

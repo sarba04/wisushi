@@ -70,10 +70,6 @@ html.stacking .stack > :nth-child(2) { position: relative; z-index: 1;
   border-radius: var(--stack-radius) var(--stack-radius) 0 0; }
 html.stacking { --stack-radius: clamp(20px, 3vw, 44px); }
 html.stacking .stack { background: var(--brun-950); }
-/* Chaîne (sections suivantes) : fond sombre derrière les sections qui reculent, coins arrondis de celle qui arrive. */
-html.stacking-chain .stack-chain { background: var(--brun-950); }
-html.stacking-chain .stack-over { position: relative; border-radius: var(--stack-radius) var(--stack-radius) 0 0; overflow: clip; }
-html.stacking-chain .stack-chain > .stack .stack-shade, html.stacking-chain .stack-chain > section .stack-shade { border-radius: inherit; }
 .stack-shade { position: absolute; inset: 0; z-index: 50; pointer-events: none; background: var(--brun-950); opacity: 0; }
 
 /* Manifeste : chaque mot s'encre au fil du scroll (opacité pilotée par GSAP ; rien sans JS). */

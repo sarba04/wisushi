@@ -104,27 +104,6 @@ function stack() {
       .fromTo(shade, { opacity: 0 }, { opacity: 0.65, ease: 'none' }, 0);
   });
 
-  // Chaîne : la dernière section de la pile (la carte), puis les sections suivantes de <main>.
-  const main = pairs[0].parentElement!;
-  const chain = [...main.children].flatMap((el) =>
-    el.classList.contains('stack') ? Array.from(el.querySelectorAll<HTMLElement>(':scope > section')).slice(-1) : el.matches('section.section') ? [el as HTMLElement] : []);
-  // À partir de « Commander, simplement », les sections défilent normalement (choix du client).
-  const stop = chain.findIndex((el) => el.id === 'commander');
-  if (stop > 0) chain.length = stop;
-  if (chain.length < 2) return;
-  document.documentElement.classList.add('stacking-chain');
-  main.classList.add('stack-chain');
-  chain.forEach((el, i) => {
-    el.style.zIndex = String(i + 1);
-    if (i === 0) return;
-    el.classList.add('stack-over');
-    const under = chain[i - 1];
-    const shade = shadeOf(under);
-    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } })
-      .fromTo(under, { y: 0, scale: 1, transformOrigin: () => `50% ${Math.max(0, under.offsetHeight - innerHeight / 2)}px` },
-        { y: () => innerHeight, scale: 0.92, ease: 'none', immediateRender: false }, 0)
-      .fromTo(shade, { opacity: 0 }, { opacity: 0.6, ease: 'none', immediateRender: false }, 0);
-  });
 }
 
 /* — Hero : au scroll, le média s'enfonce (scale + parallaxe ≤ 10 %), le texte s'éloigne et s'efface — */

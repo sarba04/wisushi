@@ -16,9 +16,7 @@ import type { Product } from '../lib/products';
 export type { Product };
 interface Props { product: Product; index: number; total: number }
 const { product: p, index, total } = Astro.props;
-const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][index] ?? String(index + 1);
 const price = p.price.toLocaleString('fr-FR');
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <article class="pc" id={`creation-${p.id}`} data-cursor="order" aria-labelledby={`pc-${p.id}`} data-reveal data-sig-item={p.id} style={`--i:${index}`}>
   <div class="pc__media">
@@ -29,16 +27,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
           style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
       </picture>
     ) : (
-      <PhotoPlaceholder tone="light" numeral={roman} kicker={t('signatures.signatureKicker')} label={p.imageAlt || p.name} ratio="4 / 3" class="pc__ph" />
+      <PhotoPlaceholder tone="light" kicker={t('signatures.signatureKicker')} label={p.imageAlt || p.name} ratio="4 / 3" class="pc__ph" />
     )}
     {p.badge && <span class="pc__badge eyebrow">{p.badge}</span>}
   </div>
 
   <div class="pc__body">
-    <p class="pc__kicker" aria-hidden="true">
-      <span class="pc__num">{roman}</span>
-      <span class="eyebrow">{t('signatures.creationOf', { n: pad(index + 1), total: pad(total) })}</span>
-    </p>
     <h3 class="pc__name" id={`pc-${p.id}`}>{p.name}</h3>
     <p class="pc__pieces eyebrow">{t('signatures.pieces', { n: p.pieces })}</p>
     {p.description && <p class="pc__desc">{p.description}</p>}
@@ -78,8 +72,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* — Texte — */
   .pc__body { display: grid; gap: var(--space-3); }
-  .pc__kicker { display: flex; align-items: baseline; gap: var(--space-4); color: var(--fg-muted); }
-  .pc__num { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(2.25rem, 4vw, 3.25rem); line-height: 0.9; color: var(--orange-text); }
   .pc__name { position: relative; justify-self: start; font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.4vw, 3.5rem);
     line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
   .pc__name::after { content: ''; position: absolute; left: 0; bottom: -6px; width: 100%; height: var(--rule-weight); background: var(--orange-500);

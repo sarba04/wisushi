@@ -15,7 +15,6 @@ import { t, d } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
 import { getAvailableProducts } from '../lib/products';
 const items: Product[] = await getAvailableProducts();
-const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') });
 ---
 <section class="sig section grain" id="carte" data-theme="light" aria-labelledby="sig-title" data-signatures>
@@ -30,7 +29,6 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
             {items.map((p, i) => (
               <li>
                 <a href={`#creation-${p.id}`} class="sig__link" data-sig-link={p.id}>
-                  <span class="sig__link-num" aria-hidden="true">{roman[i] ?? i + 1}</span>
                   <span class="sig__link-name">{p.name}</span>
                   <span class="sig__link-dots" aria-hidden="true"></span>
                   <span class="sig__link-price tabular">{p.price.toLocaleString('fr-FR')} {p.currency}</span>
@@ -89,7 +87,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   /* — Index façon menu imprimé (ordinateur) — */
   .sig__index { display: none; }
   .sig__index ol { margin: 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
-  .sig__link { position: relative; display: grid; grid-template-columns: 2.25rem auto minmax(16px, 1fr) auto; align-items: baseline; column-gap: var(--space-3);
+  .sig__link { position: relative; display: grid; grid-template-columns: auto minmax(16px, 1fr) auto; align-items: baseline; column-gap: var(--space-3);
     min-height: 56px; padding-block: var(--space-4); border-bottom: var(--hairline) solid var(--rule); color: var(--fg); text-decoration: none;
     transition: color var(--dur-micro) var(--ease-out); }
   .sig__link::before { content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--rule-weight); background: var(--orange-500);

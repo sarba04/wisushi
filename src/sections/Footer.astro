@@ -35,7 +35,7 @@ const contents = [
       <p class="eyebrow ft__label">{t('footer.contents')}</p>
       <ol role="list">
         {contents.map((c, i) => (
-          <li><a href={c.href}><span class="ft__n tabular" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{t(c.key)}</a></li>
+          <li><a href={c.href}>{t(c.key)}</a></li>
         ))}
       </ol>
     </nav>
@@ -92,7 +92,6 @@ const contents = [
   .ft__contents ol { margin: 0; padding: 0; list-style: none; display: grid; }
   .ft__contents a { display: flex; align-items: baseline; gap: var(--space-4); min-height: var(--tap); padding-block: var(--space-1);
     font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; color: var(--ivoire-100); transition: color var(--dur-micro) var(--ease-out); }
-  .ft__n { font-family: var(--font-text); font-size: var(--fs-eyebrow); letter-spacing: 0.18em; color: var(--orange-500); }
   .ft__contents a:hover { color: var(--orange-500); }
   .ft__link { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); min-height: var(--tap); font-family: var(--font-display); font-size: 1.5rem; color: var(--ivoire-100); }
   .ft__num { font-family: var(--font-text); font-size: var(--fs-small); color: var(--sable-300); }

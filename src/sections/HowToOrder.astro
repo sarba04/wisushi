@@ -33,7 +33,7 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
       <ol class="howto rv-child" style="--i:3" role="list">
         {steps.map((s, i) => (
           <li class="howto__step">
-            <span class="howto__n tabular" aria-hidden="true">{i + 1}</span>
+            <span class="howto__n" aria-hidden="true"></span>
             <span><span class="sr-only">Étape {i + 1} : </span>{clean(s.title)}</span>
           </li>
         ))}
@@ -60,8 +60,7 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
   .howto { display: grid; gap: 0; width: 100%; margin: 0; padding: 0; list-style: none; }
   .howto__step { display: flex; align-items: center; gap: var(--space-4); padding-block: var(--space-3); border-top: var(--hairline) solid rgb(58 31 15 / 0.25);
     font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.2; padding-block: var(--space-5); }
-  .howto__n { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: var(--hairline) solid var(--brun-900);
-    font-family: var(--font-text); font-size: 0.875rem; font-weight: 600; }
+  .howto__n { flex: none; width: 22px; height: var(--rule-weight); background: var(--brun-900); }
 
   @media (min-width: 1024px) {
     .cta { padding: clamp(48px, 6vw, 96px); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--space-9); }
