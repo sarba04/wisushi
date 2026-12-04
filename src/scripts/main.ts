@@ -110,18 +110,29 @@ function initHeader() {
   update();
 }
 
-/* — Lien actif (filet) selon la section visible — */
+/* — Lien actif (filet) selon la section visible. Calcul sur la mise en page (offsetTop), pas sur le rendu :
+ *  les pages empilées translatent et collent les sections, ce qui tromperait un IntersectionObserver. — */
 function initActiveNav() {
   const links = $$<HTMLAnchorElement>('[data-nav]');
-  if (!links.length || !('IntersectionObserver' in window)) return;
-  const map = new Map(links.map((l) => [l.dataset.nav!, l]));
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) {
-      links.forEach((l) => l.removeAttribute('aria-current'));
-      map.get(e.target.id)?.setAttribute('aria-current', 'true');
-    }
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  if (!links.length) return;
+  const docTop = (el: HTMLElement) => { let y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop; return y; };
+  const ref = (el: HTMLElement) => (el.parentElement?.classList.contains('stack') && el === el.parentElement.firstElementChild ? el.parentElement : el);
+  const items = links.map((l) => [l, document.getElementById(l.dataset.nav!)] as const).filter((x): x is readonly [HTMLAnchorElement, HTMLElement] => !!x[1]);
+  let current: HTMLAnchorElement | null = null;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const line = scrollY + innerHeight * 0.5;
+    let found: HTMLAnchorElement | null = null;
+    for (const [l, s] of items) { const top = docTop(ref(s)); if (top <= line && line < top + ref(s).offsetHeight) found = l; }
+    if (!found || found === current) return;
+    current?.removeAttribute('aria-current');
+    found?.setAttribute('aria-current', 'true');
+    current = found;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
 }
 
 /* — Menu mobile plein écran : piège de focus, Échap, retour du focus — */

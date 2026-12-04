@@ -49,6 +49,9 @@ function initLenis() {
   return lenis;
 }
 
+/** Position d'un élément dans le document, d'après la mise en page (ignore les transform des pages empilées). */
+const docTop = (el: HTMLElement) => { let y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop; return y; };
+
 /* — Ancres : position calculée sur le conteneur .stack (une section collée mentirait sur sa position) — */
 function anchors(lenis: Lenis) {
   const offset = () => ($('[data-header]')?.offsetHeight ?? 0) + 16;
@@ -61,7 +64,7 @@ function anchors(lenis: Lenis) {
     e.preventDefault();
     const stacked = target.parentElement?.classList.contains('stack') && target === target.parentElement.firstElementChild;
     const ref = stacked ? target.parentElement! : target;
-    const y = id === 'accueil' ? 0 : ref.getBoundingClientRect().top + scrollY - offset();
+    const y = id === 'accueil' ? 0 : docTop(ref) - offset();
     lenis.scrollTo(Math.max(0, y), { duration: 1.3, easing: (x) => 1 - Math.pow(1 - x, 4) });
     history.replaceState(null, '', `#${id}`);
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
@@ -69,7 +72,11 @@ function anchors(lenis: Lenis) {
   });
 }
 
-/* — Pages empilées : la section du dessous recule (scale) et s'assombrit pendant que la suivante la recouvre — */
+/* — Pages empilées. 1) Hero → Carte : le Hero reste collé (sticky, borné par .stack) pendant que la carte le recouvre.
+ *  2) Puis chaque section recouvre la précédente, sans sticky : la section du dessous est translatée vers le bas
+ *     exactement de la distance défilée (elle paraît immobile), recule (scale) et s'assombrit, pendant que la
+ *     suivante glisse par-dessus avec des coins arrondis. Uniquement transform / opacity ; la mise en page
+ *     (ancres, liens actifs, lecteurs d'écran) n'est jamais modifiée. */
 function stack() {
   const pairs = $$('.stack');
   if (!pairs.length) return;
@@ -80,17 +87,40 @@ function stack() {
   set();
   ScrollTrigger.addEventListener('refreshInit', set);
   document.documentElement.classList.add('stacking');
+  const shadeOf = (el: HTMLElement) => {
+    const shade = document.createElement('div');
+    shade.className = 'stack-shade';
+    shade.setAttribute('aria-hidden', 'true');
+    el.append(shade);
+    return shade;
+  };
   pairs.forEach((p) => {
     const under = p.firstElementChild as HTMLElement;
     const over = under.nextElementSibling as HTMLElement | null;
     if (!over) return;
-    const shade = document.createElement('div');
-    shade.className = 'stack-shade';
-    shade.setAttribute('aria-hidden', 'true');
-    under.append(shade);
+    const shade = shadeOf(under);
     gsap.timeline({ scrollTrigger: { trigger: over, start: 'top bottom', end: 'top top', scrub: true } })
       .fromTo(under, { scale: 1 }, { scale: 0.9, ease: 'none' }, 0)
       .fromTo(shade, { opacity: 0 }, { opacity: 0.65, ease: 'none' }, 0);
+  });
+
+  // Chaîne : la dernière section de la pile (la carte), puis les sections suivantes de <main>.
+  const main = pairs[0].parentElement!;
+  const chain = [...main.children].flatMap((el) =>
+    el.classList.contains('stack') ? Array.from(el.querySelectorAll<HTMLElement>(':scope > section')).slice(-1) : el.matches('section.section') ? [el as HTMLElement] : []);
+  if (chain.length < 2) return;
+  document.documentElement.classList.add('stacking-chain');
+  main.classList.add('stack-chain');
+  chain.forEach((el, i) => {
+    el.style.zIndex = String(i + 1);
+    if (i === 0) return;
+    el.classList.add('stack-over');
+    const under = chain[i - 1];
+    const shade = shadeOf(under);
+    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } })
+      .fromTo(under, { y: 0, scale: 1, transformOrigin: () => `50% ${Math.max(0, under.offsetHeight - innerHeight / 2)}px` },
+        { y: () => innerHeight, scale: 0.92, ease: 'none', immediateRender: false }, 0)
+      .fromTo(shade, { opacity: 0 }, { opacity: 0.6, ease: 'none', immediateRender: false }, 0);
   });
 }
 
