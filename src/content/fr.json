@@ -1,9 +1,9 @@
 {
   "_lisezmoi": "Tous les textes du site. Un texte qui commence par « [À VALIDER] » est provisoire : il s'affiche sans ce préfixe, et il est surligné en jaune avec ?draft=1. Une fois validé, supprimez simplement le préfixe. *mot* = mot en italique. Un retour à la ligne (\\n) = nouvelle ligne de titre.",
   "meta": {
-    "title": "[À VALIDER] WITISUSHI — Sushi au manioc & vivriers ivoiriens",
-    "description": "[À VALIDER] Créations sushi au manioc et aux produits vivriers ivoiriens. Le savoir-faire culinaire de Côte d'Ivoire, à l'allure internationale. Commande WhatsApp.",
-    "ogAlt": "WITISUSHI, créations sushi au manioc et aux vivriers ivoiriens"
+    "title": "[À VALIDER] WITISUSHI — Sushi au manioc & produits vivriers",
+    "description": "[À VALIDER] Créations sushi au manioc et aux produits vivriers, à l'allure internationale. Choisissez, puis commandez en un message WhatsApp.",
+    "ogAlt": "WITISUSHI, créations sushi au manioc et aux produits vivriers"
   },
   "a11y": {
     "skip": "Aller au contenu",
@@ -36,15 +36,15 @@
     "messageCartLine": "• {qty} × {name} ({pieces} pièces)"
   },
   "hero": {
-    "eyebrow": "Sushi · Manioc · Vivriers ivoiriens",
-    "title": "[À VALIDER] La terre ivoirienne,\n*roulée* avec précision.",
-    "subtitle": "[À VALIDER] Des sushis qui intègrent le manioc et les produits vivriers de Côte d'Ivoire. Choisissez votre création, commandez en un message WhatsApp.",
+    "eyebrow": "Sushi · Manioc · Vivriers",
+    "title": "[À VALIDER] Le manioc,\n*roulé* avec précision.",
+    "subtitle": "[À VALIDER] Des sushis qui intègrent le manioc et les produits vivriers. Choisissez votre création, commandez en un message WhatsApp.",
     "ctaSecondary": "Découvrir la carte",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
     "videoLabel": "Vidéo de présentation d'une création WITISUSHI",
     "priceFrom": "À partir de",
-    "factWhat": "Sushi au manioc & vivriers ivoiriens",
+    "factWhat": "Sushi au manioc & produits vivriers",
     "factMenu": "{n} créations · {pieces} pièces · dès {price} DH",
     "factOrder": "Commande sur WhatsApp · {city}",
     "factsLabel": "En bref"
@@ -52,12 +52,12 @@
   "concept": {
     "number": "02",
     "eyebrow": "Le concept",
-    "title": "[À VALIDER] Une autre façon de *goûter* l'Afrique.",
-    "manifesto": "[À VALIDER] Le savoir-faire culinaire ivoirien mérite sa place à la grande table. Nous le prenons au sérieux : le manioc et les produits vivriers deviennent la matière d'une création précise, généreuse et ouverte sur le monde.",
+    "title": "[À VALIDER] Une autre façon de *goûter* le sushi.",
+    "manifesto": "[À VALIDER] Le manioc et les produits vivriers méritent leur place à la grande table. Nous les prenons au sérieux : ils deviennent la matière d'une création précise, généreuse et ouverte sur le monde.",
     "pillars": [
       {
-        "title": "L'inspiration ivoirienne",
-        "text": "[À VALIDER] Nos créations partent d'un répertoire : celui de la Côte d'Ivoire, de ses marchés et de ses tables."
+        "title": "L'inspiration",
+        "text": "[À VALIDER] Nos créations partent d'un répertoire : celui des marchés et des tables où le manioc et les vivriers font partie du quotidien."
       },
       {
         "title": "Le manioc et les vivriers",
@@ -77,7 +77,7 @@
     "words": [
       "[À VALIDER] manioc",
       "[À VALIDER] vivriers",
-      "[À VALIDER] savoir-faire ivoirien",
+      "[À VALIDER] savoir-faire",
       "[À VALIDER] création"
     ]
   },
@@ -116,7 +116,7 @@
     "number": "03",
     "eyebrow": "Savoir-faire",
     "title": "[À VALIDER] La main, *le temps*,\nla précision.",
-    "text": "[À VALIDER] Derrière chaque pièce, une cuisine signée par notre chef : le respect du produit ivoirien, la précision du geste japonais. Rien n'est laissé au hasard, du choix de la matière au dressage.",
+    "text": "[À VALIDER] Derrière chaque pièce, une cuisine signée par notre chef : le respect du produit, la précision du geste japonais. Rien n'est laissé au hasard, du choix de la matière au dressage.",
     "markers": [
       {
         "value": "Diplômé",
@@ -143,7 +143,7 @@
     "gestures": [
       {
         "title": "La matière",
-        "text": "[À VALIDER] Le choix du produit ivoirien : le manioc et les vivriers, travaillés comme une matière noble."
+        "text": "[À VALIDER] Le choix du produit : le manioc et les vivriers, travaillés comme une matière noble."
       },
       {
         "title": "Le geste",

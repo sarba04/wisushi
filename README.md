@@ -1,6 +1,6 @@
 # WITISUSHI — site officiel
 
-Site éditorial de la marque WITISUSHI (créations sushi au manioc et aux produits vivriers ivoiriens), conçu pour convertir chaque visite en **commande WhatsApp**.
+Site éditorial de la marque WITISUSHI (créations sushi au manioc et aux produits vivriers), conçu pour convertir chaque visite en **commande WhatsApp**.
 
 - **Brief de référence** : [`CLAUDE.md`](CLAUDE.md)
 - **Modifier le site sans coder** : [`GUIDE_MODIFICATION.md`](GUIDE_MODIFICATION.md)

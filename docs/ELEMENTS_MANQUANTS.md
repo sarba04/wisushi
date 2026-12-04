@@ -65,27 +65,27 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 
 | Clé | Texte provisoire |
 |---|---|
-| `meta.title` | WITISUSHI — Sushi au manioc & vivriers ivoiriens |
-| `meta.description` | Créations sushi au manioc et aux produits vivriers ivoiriens. Le savoir-faire culinaire de Côte d'Ivoire, à l'allure internationale. Commande WhatsApp. |
-| `hero.title` | La terre ivoirienne, / *roulée* avec précision. |
+| `meta.title` | WITISUSHI — Sushi au manioc & produits vivriers |
+| `meta.description` | Créations sushi au manioc et aux produits vivriers, à l'allure internationale. Choisissez, puis commandez en un message WhatsApp. |
+| `hero.title` | Le manioc, / *roulé* avec précision. |
 | `hero.subtitle` | Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale. |
 | `hero.folio` | Carnet n° 01 |
 | `order.ticketNote` | Le total est indicatif : nous le confirmons avec vous sur WhatsApp. |
-| `concept.title` | Une autre façon de *goûter* l'Afrique. |
-| `concept.manifesto` | Le savoir-faire culinaire ivoirien mérite sa place à la grande table. Nous le prenons au sérieux : le manioc et les produits vivriers deviennent la matière d'une création précise, généreuse et ouverte sur le monde. |
-| `concept.pillars[0].text` | Nos créations partent d'un répertoire : celui de la Côte d'Ivoire, de ses marchés et de ses tables. |
+| `concept.title` | Une autre façon de *goûter* le sushi. |
+| `concept.manifesto` | Le manioc et les produits vivriers méritent leur place à la grande table. Nous les prenons au sérieux : ils deviennent la matière d'une création précise, généreuse et ouverte sur le monde. |
+| `concept.pillars[0].text` | Nos créations partent d'un répertoire : celui des marchés et des tables où le manioc et les vivriers font partie du quotidien. |
 | `concept.pillars[1].text` | Le manioc et les produits vivriers ne sont pas un décor : ils entrent dans la construction même de chaque pièce. |
 | `concept.pillars[2].text` | Chaque création est pensée comme une composition : des textures, des contrastes, un équilibre. |
 | `concept.pillars[3].text` | Les codes du sushi offrent un langage commun pour faire voyager une cuisine qui mérite d'être connue. |
 | `marquee.words[0]` | manioc |
 | `marquee.words[1]` | vivriers |
-| `marquee.words[2]` | savoir-faire ivoirien |
+| `marquee.words[2]` | savoir-faire |
 | `marquee.words[3]` | création |
 | `signatures.title` | Nos créations *signatures*. |
 | `signatures.intro` | Quatre pièces pour entrer dans l'univers WITISUSHI. Chacune se commande en un geste. |
 | `signatures.comingSoon` | Gamme complète à venir. |
 | `craft.title` | La main, *le temps*, / la précision. |
-| `craft.text` | Derrière chaque pièce, une cuisine signée par notre chef : le respect du produit ivoirien, la précision du geste japonais. Rien n'est laissé au hasard, du choix de la matière au dressage. |
+| `craft.text` | Derrière chaque pièce, une cuisine signée par notre chef : le respect du produit, la précision du geste japonais. Rien n'est laissé au hasard, du choix de la matière au dressage. |
 | `order.title` | Commander, *simplement*. |
 | `order.steps[0].text` | Parcourez la carte et repérez la pièce qui vous appelle. |
 | `order.steps[1].text` | Votre message est déjà rédigé : il ne reste qu'à l'envoyer. |
