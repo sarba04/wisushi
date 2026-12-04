@@ -85,6 +85,13 @@
       }
     ]
   },
+  "interlude": {
+    "label": "Interlude : la matière",
+    "image": "social-sesame",
+    "alt": "Graines de sésame noir et blanc sur papier ivoire, en gros plan",
+    "eyebrow": "La matière",
+    "quote": "[À VALIDER] La précision du geste,\n*la générosité* de la matière."
+  },
   "marquee": {
     "words": [
       "[À VALIDER] manioc",
@@ -284,11 +291,6 @@
         "pos": "40% 30%"
       },
       {
-        "src": "social-sesame",
-        "alt": "Graines de sésame noir et blanc",
-        "pos": "50% 50%"
-      },
-      {
         "src": "social-avocat",
         "alt": "Demi-avocat et couteau sur une assiette en bois",
         "pos": "45% 50%"
@@ -302,7 +304,10 @@
     "privacy": "Politique de confidentialité",
     "rights": "Tous droits réservés.",
     "credit": "Site by Meem.",
-    "backTop": "Haut de page"
+    "backTop": "Haut de page",
+    "eyebrow": "Fin de lecture",
+    "statement": "[À VALIDER] Votre prochaine création\nest *à un message*.",
+    "contents": "Sommaire"
   },
   "notFound": {
     "title": "[À VALIDER] Cette page s'est *égarée*.",

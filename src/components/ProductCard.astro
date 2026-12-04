@@ -29,7 +29,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
       </picture>
     ) : (
-      <PhotoPlaceholder kicker={t('signatures.signatureKicker')} label={p.imageAlt || p.name} ratio="4 / 3" class="pc__ph" />
+      <PhotoPlaceholder tone="light" numeral={roman} kicker={t('signatures.signatureKicker')} label={p.imageAlt || p.name} ratio="4 / 3" class="pc__ph" />
     )}
     {p.badge && <span class="pc__badge eyebrow">{p.badge}</span>}
   </div>

@@ -1,0 +1,42 @@
+---
+/**
+ * Interlude — une respiration photographique pleine largeur entre le Concept et le Savoir-faire,
+ * comme une double page d'ouverture de chapitre dans un magazine culinaire.
+ * Visuel d'ambiance (ingrédient), jamais présenté comme une création WITISUSHI. Texte : interlude.* (fr.json).
+ */
+import { t, d, lines } from '../content/i18n';
+import { anySrc, anySrcset } from '../lib/image';
+const img = t('interlude.image');
+---
+<section class="itl section" data-theme="light" aria-label={t('interlude.label')}>
+  <figure class="itl__media" data-reveal="img">
+    <div class="rv-frame itl__frame">
+      <picture>
+        <source type="image/webp" srcset={anySrcset(img)} sizes="100vw" />
+        <img src={anySrc(img, 1280)} alt={t('interlude.alt')} width="1280" height="853" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+  </figure>
+  <div class="container itl__inner">
+    <blockquote class="itl__card" data-reveal>
+      <p class="eyebrow itl__eyebrow">{t('interlude.eyebrow')}</p>
+      <p class="itl__quote" {...d('interlude.quote')} set:html={lines('interlude.quote').join('<br />')} />
+      <span class="itl__rule rule-draw" data-reveal-rule aria-hidden="true"></span>
+    </blockquote>
+  </div>
+</section>
+<style>
+  .itl { position: relative; padding-block: 0; min-height: clamp(460px, 86vh, 860px); display: grid; align-items: end; overflow: clip; background: var(--brun-950); }
+  .itl__media { position: absolute; inset: 0; margin: 0; }
+  .itl__frame { height: 100%; overflow: hidden; }
+  .itl__frame picture { display: block; height: 100%; }
+  .itl__frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; filter: saturate(1.02) sepia(0.05); }
+  .itl__inner { position: relative; padding-block: var(--space-8); }
+  .itl__card { margin: 0; max-width: 44rem; display: grid; gap: var(--space-4); padding: clamp(24px, 4vw, 56px); background: var(--ivoire-100);
+    border-radius: var(--radius-card); }
+  .itl__eyebrow { color: var(--fg-muted); }
+  .itl__quote { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; }
+  .itl__quote :global(em) { color: var(--orange-text); }
+  .itl__rule { display: block; width: 72px; height: var(--rule-weight); background: var(--orange-500); }
+  @media (min-width: 1024px) { .itl__inner { padding-block: var(--space-10); } }
+</style>

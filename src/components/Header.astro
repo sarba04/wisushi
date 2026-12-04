@@ -78,8 +78,8 @@ const links = [
   .hd__logo--mono { height: 44px; }
   .hd[data-compact] .hd__logo--wide { height: 34px; }
   .hd__nav { display: none; }
-  .hd__links { display: flex; gap: clamp(16px, 2.2vw, 36px); }
-  .hd__link { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-small); font-weight: 500; }
+  .hd__links { display: flex; gap: clamp(14px, 1.9vw, 36px); }
+  .hd__link { position: relative; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-small); font-weight: 500; }
   .hd__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: var(--rule-weight); background: var(--orange-500);
     transform: scaleX(0); transform-origin: left; transition: transform var(--dur-ui) var(--ease-out); }
   .hd__link:hover::after, .hd__link[aria-current='true']::after { transform: scaleX(1); }
@@ -99,9 +99,10 @@ const links = [
   @keyframes hd-bump { 40% { transform: scale(1.35); } }
   @media (min-width: 1024px) {
     .hd__cart { padding-inline: var(--space-3); }
-    .hd__cart-label { display: inline; }
+    .hd__cart-label { display: inline; white-space: nowrap; }
     .hd__badge { position: static; }
   }
+  @media (min-width: 1024px) and (max-width: 1199px) { .hd__cart-label { display: none; } .hd__badge { position: absolute; } }
   @media (prefers-reduced-motion: reduce) { .hd__badge[data-bump] { animation: none; } }
   .hd__burger { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
   @media (min-width: 1024px) {

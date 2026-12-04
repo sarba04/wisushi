@@ -124,3 +124,15 @@ Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet S
 - `tests/e2e.mjs` : 51 vérifications OK, dont le parcours multi-produits (2 × Crunchy Truite Avocat + 1 × Makis Truite Frite Avocat = 335 DH, message WhatsApp exact), quantités, retrait, tiroir vide, bouton flottant, formulaire d'avis (aucune erreur avant envoi, résumé d'erreurs, compteur, succès), absence de contenu provisoire, menu mobile (focus piégé, Échap), mouvement réduit, lecture sans JS.
 - Débordement et textes coupés : 320 / 375 / 390 / 430 / 768 / 1024 / 1440 px sur `/`, `/avis`, `/mentions-legales`, `/404` : aucun, aucune erreur console.
 - Lighthouse mobile : performance 97, accessibilité 100, bonnes pratiques 100, SEO 69 (uniquement le `noindex` volontaire du staging). LCP 2,5 s, CLS 0,001, TBT 60 ms.
+
+## Refonte visuelle premium
+
+- Hero éditorial clair (titre asymétrique, page photo verticale, légende verticale, sommaire des faits), en-tête sur une ligne dès 1024 px.
+- Carte : emplacements sans photo en « page de titre » claire (passe-partout, monogramme, chiffre romain).
+- Interlude photographique pleine largeur (sésame) entre le Concept et le Savoir-faire.
+- Footer « dernière page » : phrase de fin, sommaire numéroté, contact, marque, colophon.
+- Tests de bout en bout : tous OK. Débordements / textes coupés (320 → 1440 px, accueil, /avis, mentions, 404) : aucun. Console : aucune erreur.
+- Ancres du menu : chaque section arrive à 100 px du haut (sous l'en-tête). Lien actif correct.
+- Lighthouse mobile : performance 97, accessibilité 100, bonnes pratiques 100 ; LCP 2,5 s, CLS 0,001, TBT 20 ms.
+- Captures : `docs/screenshots/refonte/`.
+

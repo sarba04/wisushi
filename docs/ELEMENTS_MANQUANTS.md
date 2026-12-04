@@ -99,3 +99,14 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 | `social.title` | Les coulisses, *au quotidien*. |
 | `notFound.title` | Cette page s'est *égarée*. |
 
+## Refonte visuelle premium : nouveaux textes [À VALIDER]
+
+| Clé (fr.json) | Texte proposé |
+|---|---|
+| `interlude.quote` | La précision du geste, / *la générosité* de la matière. |
+| `footer.statement` | Votre prochaine création / est *à un message*. |
+
+- ℹ️ Le slogan « La terre ivoirienne, roulée avec précision » n'est pas rétabli : le client a demandé de retirer les références à la Côte d'Ivoire. Le titre actuel reste « Le manioc, *roulé* avec précision. ».
+- ℹ️ Pas de jaune doré ajouté : la charte limite la palette aux tons brun, orange, ivoire et sable (§3.1).
+- ⚠️ Les 3 créations sans photo affichent une « page de titre » claire (monogramme, numéro, « Création signature ») : à remplacer par les vraies photos dans `/admin` → Carte.
+

@@ -5,11 +5,18 @@
  * Aucune mention « photo à venir » côté public. Jamais d'image générée ni de banque d'images à la place d'un produit.
  * Pour le remplacer : ajouter la photo de la création (back office /admin → Carte, ou products.json).
  */
-interface Props { title?: string; kicker?: string; ratio?: string; class?: string; framed?: boolean; label?: string }
-const { title, kicker, ratio = '4 / 5', class: cls, framed = false, label } = Astro.props;
+interface Props { title?: string; kicker?: string; ratio?: string; class?: string; framed?: boolean; label?: string; tone?: 'dark' | 'light'; numeral?: string }
+const { title, kicker, ratio = '4 / 5', class: cls, framed = false, label, tone = 'dark', numeral } = Astro.props;
 const aria = label ?? title ?? 'WITISUSHI';
 ---
-<div class:list={['ph', { 'ph--framed': framed }, cls]} style={`aspect-ratio:${ratio}`} role="img" aria-label={aria}>
+<div class:list={['ph', { 'ph--framed': framed, 'ph--light': tone === 'light' }, cls]} style={`aspect-ratio:${ratio}`} role="img" aria-label={aria}>
+  {tone === 'light' ? (
+    <span class="ph__plate" aria-hidden="true">
+      <img class="ph__wt" src="/assets/brand/03_monogramme_WT.svg" alt="" loading="lazy" decoding="async" width="300" height="165" />
+      {numeral && <span class="ph__numeral">{numeral}</span>}
+      {kicker && <span class="ph__plate-kicker eyebrow">{kicker}</span>}
+    </span>
+  ) : (<>
   <img class="ph__mono" src="/assets/icons/app_WITISUSHI.svg" alt="" aria-hidden="true" loading="lazy" decoding="async" width="512" height="512" />
   {(title || kicker) && (
     <span class="ph__label" aria-hidden="true">
@@ -17,6 +24,7 @@ const aria = label ?? title ?? 'WITISUSHI';
       {title && <span class="ph__title">{title}</span>}
     </span>
   )}
+  </>)}
 </div>
 <style>
   .ph { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%;
@@ -30,4 +38,14 @@ const aria = label ?? title ?? 'WITISUSHI';
   .ph__kicker { color: var(--sable-300); display: flex; align-items: center; gap: var(--space-2); }
   .ph__kicker::before { content: ''; width: 18px; height: var(--hairline); background: var(--orange-500); }
   .ph__title { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.05; color: var(--ivoire-100); }
+  /* Version claire : une « page de titre » de menu imprimé (passe-partout, monogramme, numéro de la création),
+     sur fond sable tonal. Elle annonce la création sans jamais simuler une photo. */
+  .ph--light { background: var(--sable-200); color: var(--brun-900); }
+  .ph--light::after { mix-blend-mode: multiply; opacity: calc(var(--grain-opacity) * 1.4); }
+  .ph--light::before { content: ''; position: absolute; inset: clamp(12px, 1.6vw, 20px); border: var(--hairline) solid var(--sable-400); pointer-events: none; }
+  .ph__plate { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+  .ph__wt { width: clamp(64px, 9vw, 110px); height: auto; opacity: 0.85; }
+  .ph__numeral { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(3.5rem, 8vw, 6.5rem); line-height: 0.9; color: var(--orange-text); }
+  .ph__plate-kicker { color: var(--fg-muted); display: flex; align-items: center; gap: var(--space-3); }
+  .ph__plate-kicker::before, .ph__plate-kicker::after { content: ''; width: 18px; height: var(--hairline); background: var(--orange-500); }
 </style>

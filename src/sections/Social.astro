@@ -28,7 +28,7 @@ const links = [
         ))}
       </ul>
     </div>
-    <div class="soc__mosaic">
+    <div class="soc__mosaic" style={`--cols:${tiles.length}`}>
       <figure class="soc__tile soc__tile--video" data-reveal="img"><div class="rv-frame soc__frame">
         <video muted loop playsinline preload="none" poster={productSrc('sushi-02', 800)} aria-label={t('hero.videoLabel')} data-lazy-video
           data-src-webm="/assets/video/hero-loop.webm" data-src-mp4="/assets/video/hero-loop.mp4"></video>
@@ -54,7 +54,7 @@ const links = [
     transition: background-size var(--dur-ui) var(--ease-out); }
   a.soc__link:hover, a.soc__link:focus-visible { background-size: 100% var(--rule-weight); }
   .soc__link--off { color: var(--fg-muted); cursor: default; }
-  .soc__mosaic { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+  .soc__mosaic { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--gutter); }
   .soc__tile { margin: 0; overflow: hidden; aspect-ratio: 1; background: var(--brun-950); border-radius: var(--radius-card); }
   .soc__tile--video { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
   .soc__frame { height: 100%; }
