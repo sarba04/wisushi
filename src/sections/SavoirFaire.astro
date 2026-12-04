@@ -2,22 +2,22 @@
 /**
  * S4 — 03 · Le savoir-faire. Section brune et ANONYME : aucun nom, aucune photo, aucune silhouette du chef.
  * La dimension humaine passe par la main et le geste, jamais par un visage :
- * 1) le propos (titre + texte) face à un gros plan sur la matière (vraie photo, cadrage serré distinct de la carte),
- *    avec le sceau qui tourne au scroll ;
- * 2) les trois gestes : la matière, le geste, le dressage (filet orange tracé l'un après l'autre) ;
+ * 1) le propos (titre + texte) face au poste de travail (visuel d'ambiance), avec le sceau qui tourne au scroll ;
+ * 2) les trois gestes : la matière, le geste, le dressage, chacun avec son visuel d'ambiance
+ *    (ingrédients, mains sans visage, ardoise vide : jamais un plat présenté comme une création) ;
  * 3) la signature du chef : les trois repères autorisés (diplômé, plus de trois ans, fondateur), présentés comme une fiche.
- * Photos de gestes / ingrédients sans visage : à ajouter dans craft.visuals (fr.json) dès réception.
+ * Visuels : public/assets/ambiance/ ; textes et descriptions : craft.visuals et craft.gestures (fr.json).
  */
 import SectionTitle from '../components/SectionTitle.astro';
 import Logo from '../components/Logo.astro';
 import { t, d, list, clean, isDraftText } from '../content/i18n';
-import { productSrc, productSrcset } from '../lib/image';
+import { anySrc, anySrcset } from '../lib/image';
 const markers = list<{ value: string; label: string }[]>('craft.markers');
-const gestures = list<{ title: string; text: string }[]>('craft.gestures');
+const gestures = list<{ title: string; text: string; image?: string; alt?: string; focal?: string }[]>('craft.gestures');
 const visual = list<{ src: string; caption: string; alt: string; focal?: string }[]>('craft.visuals')[0];
 const roman = ['I', 'II', 'III'];
 ---
-<section class="craft section grain" id="savoir-faire" data-theme="dark" aria-labelledby="craft-title">
+<section class="craft section grain kraft" id="savoir-faire" data-theme="dark" aria-labelledby="craft-title">
   <div class="container craft__inner">
     <div class="craft__top">
       <div class="craft__intro">
@@ -28,8 +28,8 @@ const roman = ['I', 'II', 'III'];
         <figure class="craft__v" data-reveal="img">
           <div class="craft__frame rv-frame">
             <picture>
-              <source type="image/webp" srcset={productSrcset(visual.src)} sizes="(min-width: 1024px) 40vw, 100vw" />
-              <img src={productSrc(visual.src, 800)} alt={visual.alt} width="800" height="1000" loading="lazy" decoding="async"
+              <source type="image/webp" srcset={anySrcset(visual.src)} sizes="(min-width: 1024px) 40vw, 100vw" />
+              <img src={anySrc(visual.src, 800)} alt={visual.alt} width="800" height="1000" loading="lazy" decoding="async"
                 style={`object-position:${visual.focal ?? '50% 50%'}`} />
             </picture>
           </div>
@@ -44,6 +44,15 @@ const roman = ['I', 'II', 'III'];
       <ol class="gestures" role="list">
         {gestures.map((g, i) => (
           <li class="gesture" data-reveal style={`--i:${i}`}>
+            {g.image && (
+              <div class="gesture__img">
+                <picture>
+                  <source type="image/webp" srcset={anySrcset(g.image)} sizes="(min-width: 768px) 30vw, 100vw" />
+                  <img src={anySrc(g.image, 800)} alt={g.alt ?? ''} width="800" height="600" loading="lazy" decoding="async"
+                    style={`object-position:${g.focal ?? '50% 50%'}`} />
+                </picture>
+              </div>
+            )}
             <span class="gesture__rule rule-draw" data-reveal-rule aria-hidden="true" style={`transition-delay:${0.1 + i * 0.18}s`}></span>
             <span class="gesture__num" aria-hidden="true">{roman[i] ?? i + 1}</span>
             <h3 class="gesture__title">{clean(g.title)}</h3>
@@ -79,8 +88,7 @@ const roman = ['I', 'II', 'III'];
   .craft__v { position: relative; margin: 0; display: grid; gap: var(--space-3); }
   .craft__frame { overflow: hidden; aspect-ratio: 4 / 5; background: var(--brun-950); border-radius: var(--radius-card); }
   .craft__frame picture { display: block; height: 100%; }
-  .craft__frame img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.35); transform-origin: 38% 62%;
-    filter: saturate(1.05) sepia(0.06); }
+  .craft__frame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.02) sepia(0.04); }
   .craft__cap { display: flex; align-items: center; gap: var(--space-3); color: var(--sable-300); }
   .craft__cap span { width: 18px; height: var(--hairline); background: var(--orange-500); }
   .craft__seal { position: absolute; left: calc(-1 * clamp(24px, 4vw, 64px)); bottom: clamp(48px, 8vw, 96px); width: clamp(96px, 12vw, 160px); z-index: 2; }
@@ -95,6 +103,13 @@ const roman = ['I', 'II', 'III'];
   .craft__gestures { display: grid; gap: var(--space-7); }
   .gestures { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
   .gesture { display: grid; gap: var(--space-3); align-content: start; }
+  .gesture__img { overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: var(--space-4); background: var(--brun-950); border-radius: var(--radius-card); }
+  .gesture__img picture { display: block; height: 100%; }
+  .gesture__img img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.02) sepia(0.04); transition: transform var(--dur-reveal) var(--ease-out); }
+  @media (hover: hover) { .gesture:hover .gesture__img img { transform: scale(1.04); } }
+  html.motion .gesture .gesture__img { transition: clip-path 1s var(--ease-out); transition-delay: calc(var(--i) * 0.12s); clip-path: inset(0 round var(--radius-card)); }
+  html.motion .gesture:not([data-in='true']) .gesture__img { clip-path: inset(0 0 100% 0 round var(--radius-card)); }
+  @media (prefers-reduced-motion: reduce) { html.motion .gesture:not([data-in='true']) .gesture__img { clip-path: none; } }
   .gesture__rule { height: var(--rule-weight); width: 100%; background: var(--orange-500); margin-bottom: var(--space-3); }
   .gesture__num { font-family: var(--font-display); font-style: italic; font-size: 1.5rem; line-height: 1; color: var(--orange-500); }
   .gesture__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.05; color: var(--ivoire-100); }

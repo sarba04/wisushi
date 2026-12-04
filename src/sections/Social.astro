@@ -1,9 +1,11 @@
 ---
-/** S7 — Suivez-nous. Liens en grand corps (désactivés tant que les URLs ne sont pas fournies), mosaïque de vrais visuels (vidéo lancée à l'entrée dans l'écran). Aucun embed tiers. */
+/** S7 — Suivez-nous. Liens en grand corps (désactivés tant que les URLs ne sont pas fournies), mosaïque : vidéo + vraies photos
+ *  produits + visuels d'ambiance (ingrédients, sauce, table). Visuels : social.tiles (fr.json). Aucun embed tiers. */
 import SectionTitle from '../components/SectionTitle.astro';
-import { productSrc, productSrcset } from '../lib/image';
+import { productSrc, anySrc, anySrcset } from '../lib/image';
 import Icon from '../components/Icon.astro';
-import { t } from '../content/i18n';
+import { t, list } from '../content/i18n';
+const tiles = list<{ src: string; alt: string; pos?: string }[]>('social.tiles');
 import { site } from '../config/site';
 const links = [
   { label: t('social.instagram'), href: site.instagramUrl },
@@ -31,11 +33,11 @@ const links = [
         <video muted loop playsinline preload="none" poster={productSrc('sushi-02', 800)} aria-label={t('hero.videoLabel')} data-lazy-video
           data-src-webm="/assets/video/hero-loop.webm" data-src-mp4="/assets/video/hero-loop.mp4"></video>
       </div></figure>
-      {[{ src: 'sushi-01', pos: '40% 30%', alt: t('craft.visuals.0.alt') }, { src: 'sushi-02', pos: '78% 35%', alt: t('hero.imageAlt') }].map((v, i) => (
+      {tiles.map((v, i) => (
         <figure class="soc__tile" data-reveal="img" style={`--i:${i + 1}`}><div class="rv-frame soc__frame">
           <picture>
-            <source type="image/webp" srcset={productSrcset(v.src)} sizes="(min-width: 1024px) 20vw, 45vw" />
-            <img src={productSrc(v.src, 480)} alt={v.alt} width="480" height="480" loading="lazy" decoding="async" style={`object-position:${v.pos}`} />
+            <source type="image/webp" srcset={anySrcset(v.src)} sizes="(min-width: 1024px) 15vw, 45vw" />
+            <img src={anySrc(v.src, 480)} alt={v.alt} width="480" height="480" loading="lazy" decoding="async" style={`object-position:${v.pos ?? '50% 50%'}`} />
           </picture>
         </div></figure>
       ))}
@@ -52,7 +54,7 @@ const links = [
     transition: background-size var(--dur-ui) var(--ease-out); }
   a.soc__link:hover, a.soc__link:focus-visible { background-size: 100% var(--rule-weight); }
   .soc__link--off { color: var(--fg-muted); cursor: default; }
-  .soc__mosaic { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+  .soc__mosaic { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
   .soc__tile { margin: 0; overflow: hidden; aspect-ratio: 1; background: var(--brun-950); border-radius: var(--radius-card); }
   .soc__tile--video { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
   .soc__frame { height: 100%; }
@@ -60,8 +62,8 @@ const links = [
   .soc__tile img, .soc__tile video { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.05) sepia(0.05); transition: transform var(--dur-reveal) var(--ease-out); }
   @media (hover: hover) { .soc__tile:hover img, .soc__tile:hover video { transform: scale(1.04); } }
   @media (min-width: 1024px) {
-    .soc__head { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + var(--space-8)); align-self: start; }
-    .soc__mosaic { grid-column: 7 / -1; grid-template-columns: 3fr 2fr; grid-template-rows: 1fr 1fr; }
-    .soc__tile--video { grid-column: 1; grid-row: 1 / span 2; aspect-ratio: auto; min-height: 520px; }
+    .soc__head { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--space-8)); align-self: start; }
+    .soc__mosaic { grid-column: 6 / -1; }
+    .soc__tile--video { aspect-ratio: 16 / 10; }
   }
 </style>

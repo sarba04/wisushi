@@ -34,8 +34,8 @@ Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À r
 - ⚠️ Photos des 3 autres produits (Crunchy Thon Avocat, Makis Thon Frit Avocat, Makis Truite Frite Avocat). Emplacement brandé (monogramme, « Création signature », sans mention « photo à venir ») en attendant. Ajout direct dans `/admin` → Carte.
 - ⚠️ Descriptions courtes des 4 créations (ingrédients, goût) : **non inventées**, champ vide = masqué. À saisir dans `/admin` → Carte.
 - ⚠️ **Quel produit montre `sushi-01` ?** Elle est associée à Crunchy Truite Avocat (Planche I) et utilisée dans le Hero ; la légende « Planche I — Crunchy Truite Avocat » est à confirmer.
-- ⚠️ Photos sans visage pour Savoir-faire : la matière (manioc, vivriers), le geste (découpe, roulage), le dressage. En attendant, la section montre un seul gros plan de `sushi-01` (cadrage distinct de la carte) ; remplacez `craft.visuals` (fr.json) dès réception.
-- ℹ️ Le Concept n'utilise volontairement aucune photo (motifs graphiques tracés) : les deux seules photos servent déjà au Hero et à la carte. Des photos d'ingrédients pourront y être ajoutées plus tard.
+- ✅ Visuels d'ambiance fournis (images générées, sans plat ni visage) : `public/assets/ambiance/`. Savoir-faire : le poste (`craft-poste`), la matière, le geste (mains), le dressage (ardoise vide). Concept : plantain et manioc, farine de manioc, trait de sauce, baguettes. Suivez-nous : sésame, avocat. Texture kraft en relief sur les fonds bruns (Savoir-faire, pied de page). Ils ne sont jamais présentés comme une création WITISUSHI.
+- ℹ️ De vraies photos de l'atelier (sans visage) pourront remplacer ces visuels : même nom de fichier dans `public/assets/ambiance/` (480, 800 et 1280 px, WebP).
 - ⚠️ Textes [À VALIDER] ajoutés : les trois gestes du Savoir-faire (`craft.gestures`).
 - ℹ️ Motif du packaging (slot `--pattern-url` prévu dans `src/styles/tokens.css`, non inventé).
 - ℹ️ 6 visuels Instagram / TikTok (section « Suivez-nous »).

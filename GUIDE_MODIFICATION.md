@@ -81,6 +81,15 @@ Tant que `image` est vide, la carte affiche le placeholder brandé « Photo à v
 
 > Rappel de la charte : aucune photo de personne, aucun visage, aucune image générée présentée comme un vrai produit.
 
+## Remplacer une image d'ambiance (Concept, Savoir-faire, Suivez-nous)
+
+Les images d'ingrédients, de gestes et de table sont dans `public/assets/ambiance/`, chacune en trois tailles : `nom-480.webp`, `nom-800.webp`, `nom-1280.webp`.
+
+1. Préparez la nouvelle image en WebP aux trois largeurs (480, 800 et 1280 px), sans visage.
+2. Donnez-lui exactement le même nom que l'image à remplacer (par exemple `craft-geste-800.webp`).
+3. Si le sujet change, mettez à jour sa description (`alt`) dans `src/content/fr.json` : `concept.pillars`, `craft.visuals`, `craft.gestures` ou `social.tiles`.
+4. Ces images ne montrent jamais un plat : les photos des créations se gèrent dans `/admin` → Carte.
+
 ## Remplacer un logo ou une icône
 
 Les logos officiels sont en place. Pour livrer une nouvelle version, déposez le fichier dans `public/assets/brand/` ou `public/assets/icons/` **sous exactement le même nom** que l'ancien. Rien d'autre à changer.

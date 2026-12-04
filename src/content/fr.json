@@ -57,19 +57,31 @@
     "pillars": [
       {
         "title": "L'inspiration",
-        "text": "[À VALIDER] Nos créations partent d'un répertoire : celui des marchés et des tables où le manioc et les vivriers font partie du quotidien."
+        "text": "[À VALIDER] Nos créations partent d'un répertoire : celui des marchés et des tables où le manioc et les vivriers font partie du quotidien.",
+        "image": "social-plantain",
+        "alt": "Bananes plantain et racine de manioc posées sur une pierre, en lumière chaude",
+        "focal": "50% 60%"
       },
       {
         "title": "Le manioc et les vivriers",
-        "text": "[À VALIDER] Le manioc et les produits vivriers ne sont pas un décor : ils entrent dans la construction même de chaque pièce."
+        "text": "[À VALIDER] Le manioc et les produits vivriers ne sont pas un décor : ils entrent dans la construction même de chaque pièce.",
+        "image": "social-farine",
+        "alt": "Farine de manioc en monticule, à côté d'une racine de manioc coupée",
+        "focal": "50% 55%"
       },
       {
         "title": "La créativité culinaire",
-        "text": "[À VALIDER] Chaque création est pensée comme une composition : des textures, des contrastes, un équilibre."
+        "text": "[À VALIDER] Chaque création est pensée comme une composition : des textures, des contrastes, un équilibre.",
+        "image": "social-sauce",
+        "alt": "Trait de sauce orange tracé au pinceau sur une assiette ivoire",
+        "focal": "45% 50%"
       },
       {
         "title": "L'ouverture internationale",
-        "text": "[À VALIDER] Les codes du sushi offrent un langage commun pour faire voyager une cuisine qui mérite d'être connue."
+        "text": "[À VALIDER] Les codes du sushi offrent un langage commun pour faire voyager une cuisine qui mérite d'être connue.",
+        "image": "social-baguettes",
+        "alt": "Baguettes laquées sur un repose-baguettes orange et une serviette en lin",
+        "focal": "70% 50%"
       }
     ]
   },
@@ -133,25 +145,34 @@
     ],
     "visuals": [
       {
-        "src": "sushi-01",
-        "caption": "La matière, au plus près",
-        "alt": "Gros plan sur la coupe d'une pièce WITISUSHI : la garniture au cœur du riz",
-        "focal": "38% 62%"
+        "src": "craft-poste",
+        "caption": "Le poste, avant le geste",
+        "alt": "Natte de bambou couverte de riz sur une feuille de nori, couteau japonais et spatule en bois sur un plan de travail sombre",
+        "focal": "50% 55%"
       }
     ],
     "gesturesLabel": "Les gestes",
     "gestures": [
       {
         "title": "La matière",
-        "text": "[À VALIDER] Le choix du produit : le manioc et les vivriers, travaillés comme une matière noble."
+        "text": "[À VALIDER] Le choix du produit : le manioc et les vivriers, travaillés comme une matière noble.",
+        "image": "craft-matiere",
+        "alt": "Racines de manioc coupées en rondelles, banane plantain et bol de farine de manioc sur une planche en bois",
+        "focal": "50% 55%"
       },
       {
         "title": "Le geste",
-        "text": "[À VALIDER] La précision japonaise : la découpe, le roulage, la régularité de chaque pièce."
+        "text": "[À VALIDER] La précision japonaise : la découpe, le roulage, la régularité de chaque pièce.",
+        "image": "craft-geste",
+        "alt": "Deux mains roulent une natte de bambou garnie de riz, sans visage",
+        "focal": "50% 50%"
       },
       {
         "title": "Le dressage",
-        "text": "[À VALIDER] Rien n'est laissé au hasard, jusqu'à la façon dont la création arrive devant vous."
+        "text": "[À VALIDER] Rien n'est laissé au hasard, jusqu'à la façon dont la création arrive devant vous.",
+        "image": "craft-dressage",
+        "alt": "Ardoise noire avec un trait de sauce orange, pince de dressage et baguettes",
+        "focal": "45% 50%"
       }
     ],
     "markersLabel": "La signature de notre chef"
@@ -254,7 +275,25 @@
     "instagram": "Instagram",
     "tiktok": "TikTok",
     "soon": "Lien à venir",
-    "visual": "Visuel à venir"
+    "visual": "Visuel à venir",
+    "tiles": [
+      {
+        "src": "sushi-01",
+        "kind": "product",
+        "alt": "Coupe d'une pièce WITISUSHI : la garniture au cœur du riz",
+        "pos": "40% 30%"
+      },
+      {
+        "src": "social-sesame",
+        "alt": "Graines de sésame noir et blanc",
+        "pos": "50% 50%"
+      },
+      {
+        "src": "social-avocat",
+        "alt": "Demi-avocat et couteau sur une assiette en bois",
+        "pos": "45% 50%"
+      }
+    ]
   },
   "footer": {
     "contact": "Contact",

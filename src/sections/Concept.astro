@@ -2,19 +2,20 @@
 /**
  * S2 — 02 · Le concept. Une narration en quatre chapitres, pas une grille de cartes.
  * 1) Titre + manifeste (les mots s'encrent au scroll, geste de pinceau dans la marge).
- * 2) Quatre chapitres qui alternent gauche / droite, chacun avec sa propre identité visuelle :
- *    un tableau de couleur (tokens) et un motif tracé à la main en SVG, dessiné à l'apparition.
- *      I   L'inspiration              → le trait qui part d'un point : l'origine
- *      II  Le manioc et les vivriers  → la coupe d'une pièce : la matière au cœur
- *      III La créativité culinaire     → une composition de formes en équilibre
- *      IV  L'ouverture internationale  → méridiens et horizon : le voyage
- * Aucune photo : les seules photos réelles servent déjà au Hero et à la carte (pas de répétition),
- * et aucun visuel inventé n'est présenté comme un vrai produit. Textes : concept.pillars (fr.json).
+ * 2) Quatre chapitres qui alternent gauche / droite, chacun avec son visuel d'ambiance et sa couleur (tokens),
+ *    portée par le cartouche du chiffre romain :
+ *      I   L'inspiration              → plantain et manioc, la matière brute
+ *      II  Le manioc et les vivriers  → la farine de manioc
+ *      III La créativité culinaire     → le trait de sauce, un geste
+ *      IV  L'ouverture internationale  → les baguettes, le langage commun du sushi
+ * Visuels d'ambiance uniquement (public/assets/ambiance) : aucun n'est présenté comme une création WITISUSHI.
+ * Textes, images et descriptions : concept.pillars (fr.json).
  */
 import SectionTitle from '../components/SectionTitle.astro';
 import BrushStroke from '../components/BrushStroke.astro';
 import { t, d, list, clean, isDraftText } from '../content/i18n';
-const pillars = list<{ title: string; text: string }[]>('concept.pillars');
+import { anySrc, anySrcset } from '../lib/image';
+const pillars = list<{ title: string; text: string; image?: string; alt?: string; focal?: string }[]>('concept.pillars');
 const tones = ['sand', 'dark', 'light', 'orange'];
 const roman = ['I', 'II', 'III', 'IV'];
 ---
@@ -30,34 +31,15 @@ const roman = ['I', 'II', 'III', 'IV'];
   <ol class="container chapters" role="list">
     {pillars.map((p, i) => (
       <li class:list={['chap', `chap--${tones[i % 4]}`]} data-reveal style={`--i:${i}`}>
-        <div class="chap__art" aria-hidden="true">
-          <span class="chap__roman">{roman[i] ?? i + 1}</span>
-          <svg class="chap__motif" viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            {i === 0 && (<>
-              <circle class="m-dot" cx="92" cy="206" r="9" fill="currentColor" stroke="none" />
-              <path class="m-line" pathLength="1" stroke-width="2.5" d="M92 206 C 150 120, 220 250, 300 140 S 360 70, 372 64" />
-              <path class="m-line m-accent" pathLength="1" stroke-width="2.5" d="M48 244 H 352" />
-            </>)}
-            {i === 1 && (<>
-              <circle class="m-line" pathLength="1" stroke-width="2.5" cx="200" cy="150" r="112" />
-              <circle class="m-line" pathLength="1" stroke-width="1.5" cx="200" cy="150" r="96" />
-              <path class="m-line m-accent" pathLength="1" stroke-width="2.5" d="M150 128 C 176 100, 236 104, 252 136 C 268 170, 230 204, 192 196 C 156 190, 132 156, 150 128 Z" />
-              <path class="m-line" pathLength="1" stroke-width="1.5" d="M176 148 C 190 136, 214 138, 222 154" />
-            </>)}
-            {i === 2 && (<>
-              <circle class="m-line" pathLength="1" stroke-width="2.5" cx="150" cy="160" r="84" />
-              <circle class="m-line m-accent" pathLength="1" stroke-width="2.5" cx="262" cy="128" r="52" />
-              <circle class="m-dot" cx="268" cy="222" r="14" fill="currentColor" stroke="none" />
-              <path class="m-line" pathLength="1" stroke-width="1.5" d="M40 252 H 360" />
-            </>)}
-            {i === 3 && (<>
-              <circle class="m-line" pathLength="1" stroke-width="2.5" cx="200" cy="150" r="110" />
-              <ellipse class="m-line" pathLength="1" stroke-width="1.5" cx="200" cy="150" rx="50" ry="110" />
-              <ellipse class="m-line" pathLength="1" stroke-width="1.5" cx="200" cy="150" rx="88" ry="110" />
-              <path class="m-line m-accent" pathLength="1" stroke-width="2.5" d="M70 150 H 330" />
-              <path class="m-line" pathLength="1" stroke-width="1.5" d="M104 96 H 296 M104 204 H 296" />
-            </>)}
-          </svg>
+        <div class="chap__art">
+          <span class="chap__roman" aria-hidden="true">{roman[i] ?? i + 1}</span>
+          {p.image && (
+            <picture>
+              <source type="image/webp" srcset={anySrcset(p.image)} sizes="(min-width: 768px) 55vw, 100vw" />
+              <img class="chap__img" src={anySrc(p.image, 800)} alt={p.alt ?? ''} width="800" height="600" loading="lazy" decoding="async"
+                style={`object-position:${p.focal ?? '50% 50%'}`} />
+            </picture>
+          )}
         </div>
         <div class="chap__text">
           <p class="eyebrow chap__kicker" aria-hidden="true"><span aria-hidden="true" class="chap__dash"></span><span class="tabular">{String(i + 1).padStart(2, '0')} / {String(pillars.length).padStart(2, '0')}</span></p>
@@ -88,21 +70,19 @@ const roman = ['I', 'II', 'III', 'IV'];
   .chapters { display: grid; gap: clamp(var(--space-8), 9vw, var(--space-10)); margin-top: clamp(var(--space-9), 10vw, var(--space-11));
     padding-inline: var(--page-margin); list-style: none; }
   .chap { display: grid; gap: var(--space-6); align-items: center; }
-  .chap--sand   { --art-bg: var(--sable-200);  --art-fg: var(--brun-900);   --art-accent: var(--orange-500); --art-num: var(--brun-900); }
-  .chap--dark   { --art-bg: var(--brun-900);   --art-fg: var(--sable-300);  --art-accent: var(--orange-500); --art-num: var(--ivoire-100); }
-  .chap--light  { --art-bg: var(--ivoire-50);  --art-fg: var(--brun-900);   --art-accent: var(--orange-500); --art-num: var(--orange-text); }
-  .chap--orange { --art-bg: var(--orange-500); --art-fg: var(--brun-900);   --art-accent: var(--ivoire-50);  --art-num: var(--brun-900); }
+  .chap--sand { --art-bg: var(--sable-200); --art-num: var(--brun-900); }
+  .chap--dark { --art-bg: var(--brun-900); --art-num: var(--ivoire-100); }
+  .chap--light { --art-bg: var(--ivoire-50); --art-num: var(--orange-text); }
+  .chap--orange { --art-bg: var(--orange-500); --art-num: var(--brun-900); }
 
-  .chap__art { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--radius-card); background: var(--art-bg); color: var(--art-fg);
-    display: grid; place-items: center; isolation: isolate; }
-  .chap--light .chap__art { outline: var(--hairline) solid var(--rule); outline-offset: -1px; }
-  .chap__art::after { content: ''; position: absolute; inset: 0; background-image: var(--grain-url); background-size: 180px; opacity: var(--grain-opacity);
-    mix-blend-mode: multiply; pointer-events: none; }
-  .chap__roman { position: absolute; left: clamp(16px, 2.4vw, 32px); top: clamp(10px, 1.6vw, 20px); font-family: var(--font-display); font-style: italic;
-    font-weight: 500; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; color: var(--art-num); }
-  .chap__motif { width: min(78%, 440px); height: auto; overflow: visible; }
-  .chap__motif .m-accent { stroke: var(--art-accent); }
-  .chap--orange .chap__motif .m-dot { fill: var(--ivoire-50); }
+  .chap__art { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-card); background: var(--brun-950); isolation: isolate; margin: 0; }
+  .chap__art picture { display: block; height: 100%; }
+  .chap__img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.02) sepia(0.04); transition: transform 1.4s var(--ease-out); }
+  /* Le cartouche porte la couleur du chapitre : sable, brun, ivoire, orange. */
+  .chap__roman { position: absolute; left: 0; top: 0; z-index: 1; display: grid; place-items: center; min-width: clamp(64px, 7vw, 104px); aspect-ratio: 1;
+    padding: var(--space-3); border-bottom-right-radius: var(--radius-card); background: var(--art-bg); color: var(--art-num);
+    font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.75rem, 3.2vw, 3rem); line-height: 1; }
+  @media (hover: hover) { .chap:hover .chap__img { transform: scale(1.04); } }
 
   .chap__text { display: grid; gap: var(--space-4); max-width: 34rem; }
   .chap__kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--fg-muted); }
@@ -122,15 +102,11 @@ const roman = ['I', 'II', 'III', 'IV'];
     .chap:nth-child(odd) .chap__text { grid-column: 9 / span 4; }
   }
 
-  /* — Entrée : le tableau s'ouvre, le motif se trace, puis le texte — */
-  .chap .m-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  /* — Entrée : le visuel s'ouvre (zoom inverse), le cartouche monte, puis le texte — */
   html.motion .chap[data-reveal] { opacity: 1; transform: none; }
   html.motion .chap .chap__art { transition: clip-path 1s var(--ease-out); clip-path: inset(0 round var(--radius-card)); }
   html.motion .chap:not([data-in='true']) .chap__art { clip-path: inset(12% 8% 12% 8% round var(--radius-card)); }
-  html.motion .chap .m-line { transition: stroke-dashoffset 1.6s var(--ease-in-out) 0.35s; }
-  html.motion .chap:not([data-in='true']) .m-line { stroke-dashoffset: 1; }
-  html.motion .chap .m-dot { transition: transform 0.6s var(--ease-out) 0.3s, opacity 0.6s var(--ease-out) 0.3s; transform-box: fill-box; transform-origin: center; }
-  html.motion .chap:not([data-in='true']) .m-dot { transform: scale(0); opacity: 0; }
+  html.motion .chap:not([data-in='true']) .chap__img { transform: scale(1.12); }
   html.motion .chap .chap__roman { transition: transform 1s var(--ease-out) 0.2s, opacity 0.8s var(--ease-out) 0.2s; }
   html.motion .chap:not([data-in='true']) .chap__roman { transform: translateY(30%); opacity: 0; }
   html.motion .chap .chap__text > * { transition: transform 0.9s var(--ease-out), opacity 0.8s var(--ease-out); }
@@ -139,7 +115,6 @@ const roman = ['I', 'II', 'III', 'IV'];
   html.motion .chap .chap__text > :nth-child(3) { transition-delay: 0.41s; }
   html.motion .chap:not([data-in='true']) .chap__text > * { transform: translateY(24px); opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
-    html.motion .chap:not([data-in='true']) :is(.chap__art, .chap__roman, .chap__text > *, .m-dot) { clip-path: none; transform: none; }
-    html.motion .chap:not([data-in='true']) .m-line { stroke-dashoffset: 0; }
+    html.motion .chap:not([data-in='true']) :is(.chap__art, .chap__roman, .chap__img, .chap__text > *) { clip-path: none; transform: none; }
   }
 </style>

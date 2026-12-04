@@ -66,3 +66,11 @@ async function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
+
+/** Visuels d'ambiance (ingrédients, gestes, textures — jamais présentés comme un produit) : public/assets/ambiance/<nom>-<largeur>.webp. */
+export const ambianceSrc = (name: string, w: number) => `/assets/ambiance/${name}-${w}.webp`;
+export const ambianceSrcset = (name: string) => PRODUCT_WIDTHS.map((w) => `${ambianceSrc(name, w)} ${w}w`).join(', ');
+/** Sélectionne le bon dossier selon le visuel : produit (kit / back office) ou ambiance. */
+export const isAmbiance = (name: string) => /^(craft|social)-/.test(name);
+export const anySrc = (name: string, w: number) => (isAmbiance(name) ? ambianceSrc(name, w) : productSrc(name, w));
+export const anySrcset = (name: string) => (isAmbiance(name) ? ambianceSrcset(name) : productSrcset(name));

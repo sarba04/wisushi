@@ -73,3 +73,11 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
 /* Mode relecture (?draft=1) : textes [À VALIDER] surlignés */
 .draft-mode [data-draft] { background: var(--draft-highlight); box-shadow: 0 0 0 2px var(--draft-highlight); color: var(--brun-900); }
 .draft-mode [data-theme="dark"] [data-draft] { color: var(--brun-900); }
+
+/* Texture kraft (visuel d'ambiance en niveaux de gris) : posée en « overlay » sur les fonds bruns,
+   elle ne crée aucune teinte nouvelle, seulement un relief de papier. */
+.kraft::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/assets/ambiance/texture-kraft.webp') center / cover;
+  mix-blend-mode: overlay; opacity: 0.22;
+}
