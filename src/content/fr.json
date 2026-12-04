@@ -134,7 +134,14 @@
     "signatureKicker": "Création signature",
     "creationOf": "Création {n} / {total}",
     "priceLabel": "Prix",
-    "indexLabel": "Index de la carte"
+    "indexLabel": "Index de la carte",
+    "ingredientsLabel": "[À VALIDER] Au cœur de nos créations",
+    "ingredients": [
+      "Manioc",
+      "Avocat",
+      "Truite",
+      "Thon"
+    ]
   },
   "craft": {
     "number": "03",

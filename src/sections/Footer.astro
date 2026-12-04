@@ -54,7 +54,6 @@ const contents = [
     </div>
 
     <div class="ft__brand">
-      <Logo variant="dark" alt="WITISUSHI" class="ft__logo" />
       <div class="ft__seal" aria-hidden="true" data-seal><Logo variant="seal" alt="" /></div>
     </div>
 
@@ -68,13 +67,21 @@ const contents = [
       <p class="ft__credit">{t('footer.credit')}</p>
     </div>
   </div>
+
+  {/* Dernière de couverture : le logotype officiel (SVG fourni, jamais retapé ni recoloré) sur toute la largeur.
+      Le cadre ne fait que rogner les marges vides du fichier : le tracé n'est ni déformé ni modifié. */}
+  <div class="ft__mast" data-reveal="mask">
+    <div class="ft__mast-crop">
+      <img src="/assets/brand/09_logotype_seul.svg" alt="WITISUSHI" width="415" height="145" loading="lazy" decoding="async" />
+    </div>
+  </div>
 </footer>
 <script>
   // © année dynamique (le HTML statique porte l'année de build)
   document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
 </script>
 <style>
-  .ft { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); padding-block: clamp(var(--space-9), 10vw, var(--space-11)) var(--space-6); overflow: clip; }
+  .ft { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); padding-block: clamp(var(--space-9), 10vw, var(--space-11)) 0; overflow: clip; }
   .ft__grid { display: grid; gap: var(--space-9); }
   .ft__label { color: var(--sable-300); display: flex; align-items: center; gap: var(--space-3); }
   .ft__label::before { content: ''; width: 22px; height: var(--rule-weight); background: var(--orange-500); }
@@ -97,8 +104,7 @@ const contents = [
   .ft__link { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); min-height: var(--tap); font-family: var(--font-display); font-size: 1.5rem; color: var(--ivoire-100); }
   .ft__num { font-family: var(--font-text); font-size: var(--fs-small); color: var(--sable-300); }
   a.ft__link:hover { color: var(--orange-500); }
-  .ft__brand { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); }
-  :global(.ft__logo) { height: clamp(120px, 14vw, 200px); }
+  .ft__brand { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--space-6); }
   .ft__seal { width: clamp(88px, 9vw, 130px); }
 
   /* 3. Colophon */
@@ -107,6 +113,12 @@ const contents = [
   .ft__legal a { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--brun-700); }
   .ft__legal a:hover { text-decoration-color: var(--orange-500); }
   .ft__credit { font-size: 0.75rem; color: var(--sable-300); letter-spacing: 0.04em; }
+
+  /* 4. Le logotype géant, sur une bande ivoire : la marque signe la dernière page.
+        Boîte englobante du tracé mesurée dans le SVG : x 10,3 → 90,6 %, y 13,7 → 42,1 % (rapport 1606 × 198). */
+  .ft__mast { margin-top: var(--space-6); padding: clamp(var(--space-6), 4vw, var(--space-9)) var(--page-margin); background: var(--ivoire-100); }
+  .ft__mast-crop { position: relative; overflow: hidden; max-width: calc(var(--container) - 2 * var(--page-margin)); margin-inline: auto; aspect-ratio: 1606 / 198; }
+  .ft__mast-crop img { position: absolute; left: -12.83%; top: -48.48%; width: 124.53%; max-width: none; height: auto; }
 
   @media (min-width: 768px) {
     .ft__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }

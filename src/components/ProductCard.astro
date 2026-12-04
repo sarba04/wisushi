@@ -21,6 +21,7 @@ const price = p.price.toLocaleString('fr-FR');
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <article class="pc" id={`creation-${p.id}`} data-cursor="order" aria-labelledby={`pc-${p.id}`} data-reveal data-sig-item={p.id} style={`--i:${index}`}>
+  <div class="pc__proof proof proof--frame">
   <div class="pc__media">
     {p.image ? (
       <picture class="pc__pic">
@@ -32,6 +33,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <PhotoPlaceholder tone="light" numeral={roman} kicker={t('signatures.signatureKicker')} label={p.imageAlt || p.name} ratio="4 / 3" class="pc__ph" />
     )}
     {p.badge && <span class="pc__badge eyebrow">{p.badge}</span>}
+  </div>
   </div>
 
   <div class="pc__body">
@@ -75,6 +77,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .pc__media :global(.pc__ph .ph__mono) { width: 46%; }
   .pc__badge { position: absolute; z-index: 2; left: var(--space-5); top: var(--space-5); padding: var(--space-1) var(--space-3);
     background: var(--orange-500); color: var(--brun-900); border-radius: var(--radius-btn); }
+
+  .pc__proof { border-radius: var(--radius-card); }
 
   /* — Texte — */
   .pc__body { display: grid; gap: var(--space-3); }

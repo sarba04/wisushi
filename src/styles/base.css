@@ -81,3 +81,32 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   background: url('/assets/ambiance/texture-kraft.webp') center / cover;
   mix-blend-mode: overlay; opacity: 0.22;
 }
+
+/* — Repères d'imprimeur (inspiration : cadres décalés) : traits de coupe aux quatre angles,
+     et en option un cadre fin décalé derrière la photo, comme une épreuve de magazine avant impression.
+     À poser sur un conteneur SANS overflow hidden qui entoure le cadre photo. — */
+.proof { --mark: var(--sable-400); --mo: 6px; --ml: 9px; --mf: 10px; position: relative; isolation: isolate; }
+[data-theme='dark'] .proof { --mark: var(--sable-300); }
+@media (min-width: 768px) { .proof { --mo: 10px; --ml: 14px; --mf: 16px; } }
+.proof::after {
+  --x: calc(var(--mo) + var(--ml));
+  content: ''; position: absolute; inset: calc(-1 * var(--x)); z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) left 0 top var(--x) / var(--ml) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left var(--x) top 0 / 1px var(--ml) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 top var(--x) / var(--ml) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right var(--x) top 0 / 1px var(--ml) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 0 bottom var(--x) / var(--ml) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left var(--x) bottom 0 / 1px var(--ml) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 bottom var(--x) / var(--ml) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right var(--x) bottom 0 / 1px var(--ml) no-repeat;
+}
+.proof--frame::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: var(--hairline) solid var(--mark);
+  border-radius: inherit; transform: translate(var(--mf), var(--mf));
+}
+/* Les repères apparaissent après la photo : le cadre glisse en place, les traits de coupe s'allument. */
+html.motion [data-reveal] .proof::after, html.motion [data-reveal] .proof--frame::before {
+  transition: opacity var(--dur-ui) var(--ease-out) 0.5s, transform var(--dur-reveal) var(--ease-out) 0.35s; }
+html.motion [data-reveal]:not([data-in='true']) .proof::after { opacity: 0; }
+html.motion [data-reveal]:not([data-in='true']) .proof--frame::before { opacity: 0; transform: none; }
