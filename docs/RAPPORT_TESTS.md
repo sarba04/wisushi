@@ -136,3 +136,10 @@ Les règles RLS (`supabase/schema.sql`) seront à vérifier sur le vrai projet S
 - Lighthouse mobile : performance 97, accessibilité 100, bonnes pratiques 100 ; LCP 2,5 s, CLS 0,001, TBT 20 ms.
 - Captures : `docs/screenshots/refonte/`.
 
+
+## Phase 01 — Hero (direction créative)
+
+- Composition « la terre et le geste » : la photo produit déborde vers la droite. Elle est entourée d'un détail matière annoté « 01 La matière », d'une encoche ivoire qui porte le titre et d'une ligne de pied annotée « 02 Le geste ».
+- Rendu vérifié à 390×844, 430×932, 768×1024, 1024×768, 1440×900 et 1920×1080 (captures dans `docs/screenshots/hero-phase01/`). À partir de 1024 px, le Hero tient dans l'écran avec les deux CTA visibles. Aucun débordement horizontal.
+- e2e : tous les tests passent. Ancres : OK. Aucun texte rogné.
+- Lighthouse mobile : performance 95, accessibilité 100, bonnes pratiques 100, SEO 69 (seulement le `noindex` du staging). LCP 2,6 s, CLS 0,001, TBT 150 ms. Le LCP reste limité par la photo du Hero : il faudra une vraie photo optimisée.

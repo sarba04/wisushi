@@ -47,7 +47,12 @@
     "factWhat": "Sushi au manioc & produits vivriers",
     "factMenu": "{n} créations · {pieces} pièces · dès {price} DH",
     "factOrder": "Commande sur WhatsApp · {city}",
-    "factsLabel": "En bref"
+    "factsLabel": "En bref",
+    "noteMatter": "La matière",
+    "noteMatterText": "le manioc",
+    "noteGesture": "Le geste",
+    "noteGestureText": "la précision du roulé",
+    "matterAlt": "Rondelles de manioc fraîchement coupées, en gros plan sur une planche en bois"
   },
   "concept": {
     "number": "02",
