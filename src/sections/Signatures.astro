@@ -11,7 +11,6 @@
 import SectionTitle from '../components/SectionTitle.astro';
 import ProductCard, { type Product } from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
-import IngredientStrip from '../components/IngredientStrip.astro';
 import { t, d } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
 import { getAvailableProducts } from '../lib/products';
@@ -20,7 +19,6 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') });
 ---
 <section class="sig section grain" id="carte" data-theme="light" aria-labelledby="sig-title" data-signatures>
-  <div class="container"><IngredientStrip /></div>
   <div class="container sig__layout">
     <aside class="sig__aside">
       <div class="sig__sticky">
@@ -30,7 +28,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
         <nav class="sig__index" aria-label={t('signatures.indexLabel')}>
           <ol role="list">
             {items.map((p, i) => (
-              <li class="sig__row">
+              <li>
                 <a href={`#creation-${p.id}`} class="sig__link" data-sig-link={p.id}>
                   <span class="sig__link-num" aria-hidden="true">{roman[i] ?? i + 1}</span>
                   <span class="sig__link-name">{p.name}</span>
@@ -38,12 +36,6 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
                   <span class="sig__link-price tabular">{p.price.toLocaleString('fr-FR')} {p.currency}</span>
                   {hasWhatsApp && <span class="sig__link-qty tabular" data-cart-index-qty={p.id} hidden></span>}
                 </a>
-                {/* Ajout rapide depuis le menu (avec JS et numéro configuré) ; le lien mène à la grande page de la création. */}
-                {hasWhatsApp && (
-                  <span class="sig__quick" data-cart-ui={p.id} hidden>
-                    <button type="button" class="sig__add" data-cart-add={p.id} aria-label={t('signatures.addAria', { name: p.name })}><Icon name="plus" size={18} /></button>
-                  </span>
-                )}
               </li>
             ))}
           </ol>
@@ -94,20 +86,11 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   /* — Liste des créations : de grandes pages qui se suivent — */
   .sig__list { display: grid; gap: clamp(var(--space-9), 12vw, var(--space-11)); }
 
-  /* — Le menu en liste à points (inspiration : cartes de restaurant imprimées) : tout voir d'un coup d'œil,
-       nom · · · prix, puis la grande page de chaque création. Sur mobile, il ouvre la carte ; sur ordinateur, il reste collé. — */
+  /* — Index façon menu imprimé (ordinateur) — */
+  .sig__index { display: none; }
   .sig__index ol { margin: 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
-  .sig__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); border-bottom: var(--hairline) solid var(--rule); }
-  .sig__quick { display: grid; }
-  .sig__quick[hidden] { display: none; }
-  .sig__add { display: grid; place-items: center; width: 44px; height: 44px; border: var(--hairline) solid var(--fg); border-radius: 50%;
-    background: transparent; color: var(--fg); cursor: pointer;
-    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-  .sig__add:active { transform: scale(0.94); }
-  .sig__quick[data-active] .sig__add { background: var(--brun-900); border-color: var(--brun-900); color: var(--ivoire-100); }
-  @media (hover: hover) { .sig__add:hover { background: var(--orange-500); border-color: var(--orange-500); color: var(--brun-900); } }
   .sig__link { position: relative; display: grid; grid-template-columns: 2.25rem auto minmax(16px, 1fr) auto; align-items: baseline; column-gap: var(--space-3);
-    min-height: 56px; padding-block: var(--space-4); color: var(--fg); text-decoration: none;
+    min-height: 56px; padding-block: var(--space-4); border-bottom: var(--hairline) solid var(--rule); color: var(--fg); text-decoration: none;
     transition: color var(--dur-micro) var(--ease-out); }
   .sig__link::before { content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--rule-weight); background: var(--orange-500);
     transform: scaleX(0); transform-origin: left; transition: transform var(--dur-ui) var(--ease-out); }
@@ -115,9 +98,6 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .sig__link-num { font-family: var(--font-display); font-style: italic; font-size: 1.2rem; color: var(--fg-muted); transition: color var(--dur-micro) var(--ease-out); }
   .sig__link[aria-current='true'] .sig__link-num { color: var(--orange-text); }
   .sig__link-name { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; line-height: 1.2; }
-  /* Petit mobile : le nom peut passer sur deux lignes, les points de conduite cèdent la place, le prix reste aligné à droite. */
-  @media (max-width: 479px) { .sig__link { grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: var(--space-3); }
-    .sig__link-dots { display: none; } .sig__link-name { font-size: 1.15rem; } }
   .sig__link-dots { align-self: end; margin-bottom: 0.4em; border-bottom: 2px dotted var(--sable-400); }
   .sig__link-price { font-weight: 600; white-space: nowrap; }
   .sig__link-qty { grid-column: 2 / -1; justify-self: start; margin-top: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-btn);
@@ -143,6 +123,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .sig__aside { grid-column: 1 / span 4; align-self: stretch; }
     .sig__sticky { position: sticky; top: calc(var(--header-h) + var(--space-6)); gap: var(--space-6); }
     .sig__list { grid-column: 6 / -1; }
+    .sig__index { display: block; }
     .sig__sticky :global(.st__title) { font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
     .sig__summary--aside:not([hidden]) { display: flex; }
     .sig__summary--foot { display: none !important; }

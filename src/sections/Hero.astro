@@ -29,7 +29,7 @@ const facts = [
 ---
 <section class="hero" id="accueil" data-theme="light" aria-labelledby="hero-title" data-hero>
   <div class="container hero__grid">
-    <figure class="hero__media proof" data-hero-figure>
+    <figure class="hero__media" data-hero-figure>
       <div class="hero__frame">
         <picture>
           <source type="image/webp" srcset={productSrcset('sushi-02')} sizes="(min-width: 1024px) 70vw, 100vw" />
@@ -42,10 +42,10 @@ const facts = [
     </figure>
 
     <figure class="hero__matter">
-      <div class="proof proof--frame hero__matter-proof"><div class="hero__matter-frame">
+      <div class="hero__matter-frame">
         <img src="/assets/ambiance/hero-matiere-300.webp" srcset="/assets/ambiance/hero-matiere-300.webp 300w, /assets/ambiance/hero-matiere-600.webp 600w"
           sizes="(min-width: 1024px) 15vw, 1px" alt={t('hero.matterAlt')} width="300" height="400" decoding="async" />
-      </div></div>
+      </div>
       <figcaption class="hero__note"><span class="hero__note-n tabular">01</span><span><strong>{t('hero.noteMatter')}</strong> {t('hero.noteMatterText')}</span></figcaption>
     </figure>
 
@@ -89,7 +89,6 @@ const facts = [
 
   /* — 01 · La matière : détail (ordinateur uniquement) — */
   .hero__matter { display: none; margin: 0; }
-  .hero__matter-proof { width: fit-content; }
   .hero__matter-frame { overflow: hidden; aspect-ratio: 3 / 4; background: var(--brun-950); }
   .hero__matter-frame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.02) sepia(0.05); }
 
