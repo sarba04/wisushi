@@ -137,9 +137,36 @@ function heroParallax() {
   const trigger = hero.parentElement?.classList.contains('stack') ? hero.parentElement : hero;
   const st = { trigger, start: 'top top', end: () => `+=${hero.offsetHeight}`, scrub: true };
   // Parallaxe douce DANS le cadre (≤ 10 %) : la page photo reste en place, l'image glisse derrière.
-  const inner = media.querySelectorAll('.hero__frame picture, .hero__video');
-  gsap.fromTo(inner, { yPercent: 0, scale: 1.02 }, { yPercent: 8, scale: 1.1, ease: 'none', scrollTrigger: st });
+  const plate = $('[data-hero-plate]');
+  if (plate) gsap.fromTo(plate, { yPercent: 0, scale: 1.03 }, { yPercent: 8, scale: 1.1, ease: 'none', scrollTrigger: st });
   if (content) gsap.to(content, { yPercent: -12, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: () => `+=${hero.offsetHeight * 0.7}` } });
+  heroDepth(hero, plate);
+}
+
+/* — Hero : profondeur au pointeur (ordinateur, souris uniquement). Trois plans qui glissent à des vitesses différentes :
+     la photo recule, le trait de pinceau flotte devant elle comme un calque, le détail matière avance.
+     Le texte ne bouge jamais (lisibilité). Amplitude ≤ 12 px, dans la marge laissée par l'échelle 1.03 de la photo. — */
+function heroDepth(hero: HTMLElement, plate: HTMLElement | null) {
+  if (!plate || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches) return;
+  const layer = (el: Element | null, amp: number) => el
+    ? { x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3' }), amp }
+    : null;
+  const layers = [layer(plate, -10), layer($('[data-hero-trace]'), 8), layer($('.hero__matter-frame img'), 8)]
+    .filter(Boolean) as { x: (v: number) => void; y: (v: number) => void; amp: number }[];
+  const matter = $('.hero__matter-frame img');
+  if (matter) gsap.set(matter, { scale: 1.08 });
+  let raf = 0;
+  hero.addEventListener('pointermove', (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = hero.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      layers.forEach((l) => { l.x(nx * l.amp); l.y(ny * l.amp * 0.6); });
+    });
+  });
+  hero.addEventListener('pointerleave', () => layers.forEach((l) => { l.x(0); l.y(0); }));
 }
 
 /* — Concept : cartes empilées. La carte posée recule et s'assombrit quand la suivante arrive.
