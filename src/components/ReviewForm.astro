@@ -58,7 +58,7 @@ const configured = Boolean(site.supabase.url && site.supabase.anonKey);
 
   <div class="rf__field" data-field="comment">
     <label class="rf__label" for={`${id}-comment`}>{t('form.comment')} <span aria-hidden="true">*</span></label>
-    <textarea class="rf__input rf__textarea" id={`${id}-comment`} name="comment" required minlength="20" maxlength="500" rows="5"
+    <textarea class="rf__input rf__textarea" id={`${id}-comment`} name="comment" required maxlength="500" rows="5"
       aria-describedby={`${id}-counter ${id}-comment-err`}></textarea>
     <p class="rf__hint small muted tabular" id={`${id}-counter`} data-counter aria-live="off">0 / 500</p>
     <p class="rf__error" id={`${id}-comment-err`} data-error hidden>{t('form.commentError')}</p>

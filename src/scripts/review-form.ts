@@ -7,7 +7,7 @@ import { track } from '../lib/analytics';
 const ENDPOINT = '/.netlify/functions/submit-review';
 const MAX_INPUT = 8 * 1024 * 1024;
 const TYPES = /^(image\/(jpeg|png|webp|heic|heif))$/i;
-const NAME = /^\p{L}[\p{L}'’ -]{0,28}\s+\p{L}\.?$/u;
+const NAME = /^(?=.*\p{L}).{1,40}$/u;
 const inited = new WeakSet<HTMLFormElement>();
 let turnstileLoading: Promise<void> | null = null;
 
@@ -38,7 +38,7 @@ export function initReviewForm(form: HTMLFormElement) {
   const rules: Record<string, () => boolean> = {
     rating: () => !!q('input[name="rating"]:checked'),
     name: () => NAME.test((q<HTMLInputElement>('input[name="display_name"]')!.value || '').trim()),
-    comment: () => { const n = comment.value.trim().length; return n >= 20 && n <= 500; },
+    comment: () => { const n = comment.value.trim().length; return n >= 1 && n <= 500; },
     consent: () => q<HTMLInputElement>('input[name="consent"]')!.checked,
     photo: () => !fileInput.dataset.invalid,
   };

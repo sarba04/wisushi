@@ -7,7 +7,7 @@
 import products from '../../src/data/products.json';
 
 const MAX_PHOTO = 1.5 * 1024 * 1024;
-const NAME = /^\p{L}[\p{L}'’ -]{0,28}\s+\p{L}\.?$/u;
+const NAME = /^(?=.*\p{L}).{1,40}$/u;
 const LOCAL_IDS = new Set(products.map((p) => p.id));
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -32,7 +32,7 @@ export default async (req: Request) => {
   const errors: string[] = [];
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) errors.push('rating');
   if (!NAME.test(name)) errors.push('display_name');
-  if (comment.length < 20 || comment.length > 500) errors.push('comment');
+  if (comment.length < 1 || comment.length > 500) errors.push('comment');
   if (b.consent !== true) errors.push('consent');
   if (errors.length) return json(422, { error: 'validation', fields: errors });
 

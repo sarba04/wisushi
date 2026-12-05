@@ -58,7 +58,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 
 - Envoi valide accepté (201). Le statut est **forcé à `pending`** et l'IP est stockée **hachée** (SHA-256 salé), jamais en clair.
 - Honeypot rempli : réponse 201 simulée, **rien n'est inséré**.
-- Refus 422 : note hors 1–5, nom complet au lieu de « Prénom I. », commentaire de moins de 20 caractères, consentement absent, produit inconnu, photo non WebP.
+- Refus 422 : note hors 1–5, nom vide ou sans lettre, commentaire vide ou de plus de 500 caractères, consentement absent, produit inconnu, photo non WebP.
 - Captcha invalide : 403. Quatrième envoi de la même IP en 24 h : 429. Méthode GET : 405.
 - Une photo WebP valide est téléversée.
 
