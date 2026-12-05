@@ -14,7 +14,7 @@ const items = list<Item[]>('galerie.items');
     <header class="gl__head">
       <p class="eyebrow gl__kicker">{t('galerie.eyebrow')}</p>
       <h2 class="gl__title" id="gl-title" {...d('galerie.title')} set:html={lines('galerie.title').join('<br />')} />
-      <p class="gl__intro" {...d('galerie.intro')}>{t('galerie.intro')}</p>
+      {t('galerie.intro') && <p class="gl__intro" {...d('galerie.intro')}>{t('galerie.intro')}</p>}
     </header>
     <div class="gl__grid">
       {items.map((it) => {
