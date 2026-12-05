@@ -165,3 +165,25 @@ Recommencez ensuite les étapes 1 à 4 avec les fichiers `-16x9` pour la version
 
 Donnez uniquement l'image de **départ** du clip et ajoutez à la fin du prompt :
 `End the clip on: ` suivi de la description de l'image de fin (la ligne « END image » du prompt).
+
+---
+
+## Option rapide : tout le clip en un seul prompt
+
+Joignez les 3 images dans cet ordre : `1-depart-manioc`, `3-attieke`, `4-sushi-final` (même format : 9x16 ou 16x9). Puis collez :
+
+```
+Ultra-realistic premium food commercial, one single continuous 8-second shot, no cuts.
+Reference images attached in order: (1) fresh cassava roots, (2) attiéké (steamed cassava couscous) spread on a nori sheet with salmon and avocado on a bamboo mat, (3) the final sushi plate. The video must START exactly on image 1 and END exactly on image 3 (same framing, same plate, same number of pieces, same toppings).
+
+0–2 s — CASSAVA: fresh cassava roots on a dark rustic wooden board, one root cut open showing its white flesh. An invisible force finely grates the cut root: thin ivory shavings peel off and fall in a gentle cascade, breaking into fine grains in mid-air; the brown peel crumbles away out of frame. The grains pile up into a soft ivory mound of cassava semolina. Fine dust floats in the light beam, then settles.
+2–4.5 s — ATTIÉKÉ: a soft wisp of warm steam rises; the semolina grains swell into soft, slightly glossy ivory-yellow attiéké grains. The mound spreads evenly over a dark green nori sheet that slides in on a bamboo mat (camera moves smoothly to a top-down view). Strips of salmon and avocado land in the center, exactly as in image 2.
+4.5–7.5 s — SUSHI: the bamboo mat rolls the nori by itself into a tight roll; a golden crunchy crumb coating forms on it; an invisible clean cut slices it into even pieces that settle in a row on a light stone plate, revealing the cross-section (attiéké, salmon, avocado), with salmon tartare on top. The camera tilts smoothly to the three-quarter view of image 3.
+7.5–8 s — Perfectly still final frame, sharp and appetizing, held for half a second.
+
+Style: macro food cinematography, 100 mm macro lens, locked-off camera on a tripod with a very slow push-in, shallow depth of field. Single soft warm key light from the left (3800 K), subtle rim light, deep warm-brown background falling off to near black (#3A1F0F). Realistic physics (grains fall with gravity, bounce and settle). Palette: dark brown, ivory, sand; only the final sushi brings salmon orange and avocado green. Natural film grain, high dynamic range, 24 fps, 4K, no sound.
+
+Avoid: people, hands, fingers, faces, text, letters, logo, watermark, subtitles, cartoon or CGI look, plastic food, melting or liquid morphing, warped or extra or missing sushi pieces, rice instead of attiéké, chopsticks, knife visible, blue or green color cast, neon, oversaturation, lens flare, camera shake, fast cuts, zoom jumps, flicker, blurry final frame.
+```
+
+Format : 9:16 (1080×1920) pour mobile, puis refaire en 16:9 (1920×1080) pour ordinateur. Durée : 8 s. Générez 3 ou 4 variantes et envoyez-moi la meilleure.
