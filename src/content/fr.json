@@ -315,7 +315,9 @@
     "eyebrow": "Fin de lecture",
     "statement": "[À VALIDER] Votre prochaine création\nest *à un message*.",
     "contents": "Sommaire",
-    "creditAria": "Meem, agence qui a réalisé ce site (nouvel onglet)"
+    "creditAria": "Meem, agence qui a réalisé ce site (nouvel onglet)",
+    "otherContacts": "Autres contacts",
+    "callAria": "Appeler le {phone} ({country})"
   },
   "notFound": {
     "title": "[À VALIDER] Cette page s'est *égarée*.",
@@ -576,6 +578,8 @@
     "meta": "{n} créations · {pieces} pièces · {min} à {max} DH",
     "howto": "Ajoutez vos créations, puis envoyez votre commande en un seul message WhatsApp.",
     "note": "[À VALIDER] Livraison, retrait et paiement se confirment avec vous au moment de la commande, sur WhatsApp.",
-    "site": "Découvrir le site WITISUSHI"
+    "site": "Découvrir le site WITISUSHI",
+    "contacts": "Contact",
+    "contactsAlso": "Aussi joignable en {country} :"
   }
 }

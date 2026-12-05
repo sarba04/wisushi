@@ -17,6 +17,11 @@ export const site = {
   whatsappNumber: digits(env.PUBLIC_WHATSAPP_NUMBER || '212619484381'),
   /** Numéro affiché (lisible). */
   whatsappDisplay: '+212 6 19 48 43 81',
+  /** Autres numéros de contact (fournis par le client). Les commandes WhatsApp restent sur whatsappNumber. */
+  extraContacts: [
+    { country: 'Belgique', display: '+32 465 83 64 41', tel: '+32465836441' },
+    { country: 'France', display: '+33 6 79 74 60 18', tel: '+33679746018' },
+  ],
   /** Ville de la marque (fournie par le client). Aucune adresse précise ni zone de livraison. */
   city: 'Marrakech',
   country: 'Maroc',

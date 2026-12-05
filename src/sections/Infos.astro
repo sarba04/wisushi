@@ -11,7 +11,8 @@ import Icon from '../components/Icon.astro';
 import { t, d, list, clean, isDraftText } from '../content/i18n';
 import { site } from '../config/site';
 const items = list<{ q: string; a: string }[]>('infos.items');
-const fill = (s: string) => s.replaceAll('{phone}', site.whatsappDisplay).replaceAll('{city}', site.city);
+const others = site.extraContacts.map((c) => `${c.display} (${c.country})`).join(', ');
+const fill = (s: string) => s.replaceAll('{phone}', site.whatsappDisplay + (others ? `, ou au ${others}` : '')).replaceAll('{city}', site.city);
 ---
 <section class="infos section" id="infos" data-theme="light" aria-labelledby="infos-title">
   <div class="container infos__grid">

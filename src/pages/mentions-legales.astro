@@ -12,7 +12,7 @@ import { site } from '../config/site';
     <li>Siège : <mark>[À FOURNIR]</mark>, {site.city}, {site.country}</li>
     <li>Identifiants (RC, ICE, IF) : <mark>[À FOURNIR]</mark></li>
     <li>Directeur ou directrice de la publication : <mark>[À FOURNIR]</mark></li>
-    <li>Contact : WhatsApp {site.whatsappDisplay}</li>
+    <li>Contact : WhatsApp {site.whatsappDisplay}{site.extraContacts.map((c) => `, ${c.display} (${c.country})`).join('')}</li>
   </ul>
   <h2>Hébergement</h2>
   <p>Site hébergé par Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis — netlify.com. <mark>[À VÉRIFIER au moment de la mise en ligne]</mark></p>

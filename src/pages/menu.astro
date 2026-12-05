@@ -72,6 +72,11 @@ const shareTpl = JSON.stringify({ copied: t('carte.copied'), fail: t('carte.copy
       <footer class="mn__foot">
         <p class="mn__note" {...d('menuPage.note')}>{t('menuPage.note')}</p>
         <WhatsAppButton placement="menu" variant="primary" size="lg" class="mn__order" />
+        <ul class="mn__contacts" aria-label={t('menuPage.contacts')}>
+          {site.extraContacts.map((c) => (
+            <li><a href={`tel:${c.tel}`} aria-label={t('footer.callAria', { phone: c.display, country: c.country })}><span>{c.country}</span><span class="tabular">{c.display}</span></a></li>
+          ))}
+        </ul>
         <a class="mn__site" href="/">{t('menuPage.site')} <Icon name="arrow" size={16} /></a>
         <p class="mn__credit" set:html={t('footer.credit', { meem: `<a href="https://agencemeem.com/" target="_blank" rel="noopener" aria-label="${t('footer.creditAria')}">Meem</a>` })} />
       </footer>
@@ -149,6 +154,9 @@ const shareTpl = JSON.stringify({ copied: t('carte.copied'), fail: t('carte.copy
 
   .mn__foot { display: grid; justify-items: center; gap: var(--space-4); max-width: 760px; margin: var(--space-8) auto 0; padding: 0 var(--page-margin); text-align: center; }
   .mn__note { max-width: 46ch; font-size: var(--fs-small); color: var(--fg-muted); }
+  .mn__contacts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); }
+  .mn__contacts a { display: inline-flex; gap: var(--space-2); align-items: center; min-height: var(--tap); color: var(--fg); text-decoration: none; }
+  .mn__contacts a span:first-child { color: var(--fg-muted); }
   .mn__site { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: 500; font-size: var(--fs-small);
     text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: var(--orange-500); }
   .mn__credit { font-size: 0.75rem; color: var(--brun-700); }
