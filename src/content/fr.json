@@ -22,8 +22,7 @@
     "craft": "Savoir-faire",
     "reviews": "Avis",
     "order": "Commander",
-    "infos": "Infos",
-    "gallery": "En images"
+    "infos": "Infos"
   },
   "whatsapp": {
     "cta": "Commander sur WhatsApp",
@@ -37,9 +36,9 @@
     "messageCartLine": "• {qty} × {name} ({pieces} pièces)"
   },
   "hero": {
-    "eyebrow": "Sushi contemporain · Marrakech",
-    "title": "[À VALIDER] Le sushi,\nréinventé par *la matière*.",
-    "subtitle": "[À VALIDER] WITISUSHI crée des sushis contemporains où le manioc rejoint les codes du roulage japonais, pour une expérience précise et ouverte sur le monde.",
+    "eyebrow": "Sushi · Manioc · Vivriers",
+    "title": "[À VALIDER] Le manioc,\n*roulé* avec précision.",
+    "subtitle": "[À VALIDER] Des sushis qui intègrent le manioc et les produits vivriers. Choisissez votre création, commandez en un message WhatsApp.",
     "ctaSecondary": "Découvrir la carte",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
@@ -486,70 +485,23 @@
     "contact": "Nous écrire sur WhatsApp",
     "reviewLink": "Laisser un avis"
   },
-  "carte": {
-    "eyebrow": "La carte",
-    "title": "Quatre *créations*.",
-    "meta": "{pieces} pièces par création\n{min} à {max} DH",
-    "metaMixed": "De {min} à {max} DH",
-    "intro": "Choisissez vos créations, ajoutez-les à votre commande, puis envoyez-la en un seul message WhatsApp.",
-    "note": "[À VALIDER] Livraison, retrait et paiement se confirment avec vous au moment de la commande, sur WhatsApp.",
-    "add": "Ajouter",
-    "order": "Commander",
-    "photoSoon": "Photo de la création bientôt disponible"
-  },
-  "galerie": {
-    "eyebrow": "En images",
-    "title": "[À VALIDER] Telles qu'elles\nsont *servies*.",
-    "intro": "",
-    "items": [
-      {
-        "src": "nori-attieke-avocat",
-        "caption": "Le dressage",
-        "alt": "Création WITISUSHI dressée sur un plat noir, nappée de sauces",
-        "focal": "50% 40%",
-        "shape": "tall"
-      },
-      {
-        "src": "plateau-nigiris-rolls",
-        "caption": "Le plateau",
-        "alt": "Plateau de créations WITISUSHI sur une table en bois",
-        "focal": "50% 55%",
-        "shape": "wide"
-      },
-      {
-        "src": "rolls-gambas",
-        "caption": "Le détail",
-        "alt": "Gros plan sur des rolls WITISUSHI nappés de sauce",
-        "focal": "40% 45%",
-        "shape": "square"
-      }
-    ]
-  },
-  "geste": {
-    "eyebrow": "Savoir-faire",
-    "title": "[À VALIDER] Le geste,\n*à la main*.",
-    "text": "[À VALIDER] Chaque création est préparée à la main, avec soin et précision.",
-    "photos": [
-      {
-        "src": "geste-attieke",
-        "caption": "La préparation",
-        "alt": "Mains préparant une création sur une natte en bambou",
-        "focal": "50% 45%"
-      },
-      {
-        "src": "matiere-nori-attieke",
-        "caption": "Le montage",
-        "alt": "Création en préparation sur une natte en bambou",
-        "focal": "50% 50%"
-      }
+  "essai": {
+    "_note": "Page d'essai /essai : variante visuelle inspirée d'un modèle fourni par le client. Non indexée.",
+    "metaTitle": "WITISUSHI — Essai de mise en page",
+    "note": "[À VALIDER] Commandé\nen un message.",
+    "mockLabel": "Illustration : la carte WITISUSHI sur téléphone et le message WhatsApp préparé automatiquement.",
+    "mockTitle": "La carte",
+    "mockMeta": "{n} créations · {pieces} pièces",
+    "mockCart": "Ma commande · {n} créations",
+    "waTitle": "Message prêt à envoyer",
+    "checks": [
+      "Commande en un message WhatsApp",
+      "Sans compte ni application",
+      "Dès {price} DH les {pieces} pièces"
     ],
-    "markers": [
-      "Une cuisine signée par un chef diplômé",
-      "Plus de trois ans d'expérience professionnelle",
-      "Le chef à l'origine de WITISUSHI"
-    ]
-  },
-  "manifeste": {
-    "text": "[À VALIDER] Une autre lecture du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*."
+    "stepsEyebrow": "Comment commander",
+    "stepsTitle": "[À VALIDER] Commander,\nen trois gestes.",
+    "stepsIntro": "[À VALIDER] Pas de compte, pas d'application : vous choisissez, le message se prépare tout seul, nous confirmons avec vous.",
+    "stepsLink": "Voir la carte"
   }
 }

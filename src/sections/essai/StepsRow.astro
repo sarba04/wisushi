@@ -1,0 +1,74 @@
+---
+/**
+ * ESSAI — « Comment commander » en rangée d'icônes (inspiration : rangée de fonctionnalités du modèle client).
+ * Trois colonnes séparées par des filets, une icône au trait, sans numérotation.
+ * Textes : order.steps (mêmes étapes que la page principale). Aucune info livraison / délais / zones.
+ */
+import Icon from '../../components/Icon.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import { t, d, lines, list, clean, isDraftText } from '../../content/i18n';
+import { hasWhatsApp } from '../../config/site';
+const steps = list<{ title: string; text: string }[]>('order.steps');
+const icons = ['bag', 'whatsapp', 'check'] as const;
+---
+<section class="sr section" id="commander" data-theme="light" aria-labelledby="sr-title">
+  <div class="container">
+    <div class="sr__head">
+      <div class="sr__lead">
+        <p class="eyebrow sr__eyebrow">{t('essai.stepsEyebrow')}</p>
+        <h2 class="sr__title" id="sr-title" {...d('essai.stepsTitle')} set:html={lines('essai.stepsTitle').join('<br />')} />
+        <p class="sr__intro" {...d('essai.stepsIntro')}>{t('essai.stepsIntro')}</p>
+      </div>
+      <a class="sr__link" href="#carte">{t('essai.stepsLink')}<Icon name="arrow" size={18} /></a>
+    </div>
+
+    <ol class="sr__list" role="list">
+      {steps.map((s, i) => (
+        <li class="sr__item" data-reveal style={`--i:${i}`}>
+          <span class="sr__ico" aria-hidden="true">
+            {icons[i] === 'check'
+              ? <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="m8 12.4 2.7 2.6L16 9.6" /></svg>
+              : <Icon name={icons[i] ?? 'arrow'} size={28} />}
+          </span>
+          <h3 class="sr__name">{clean(s.title)}</h3>
+          <p class="sr__text" {...(isDraftText(s.text) ? { 'data-draft': '' } : {})}>{clean(s.text)}</p>
+        </li>
+      ))}
+    </ol>
+
+    {hasWhatsApp && (
+      <div class="sr__cta">
+        <button type="button" class="btn btn--dark btn--lg" data-open-drawer="cart-drawer" data-cart-when-full hidden>
+          <span class="btn__label"><Icon name="bag" size={20} />{t('cart.viewCart')}</span>
+        </button>
+        <WhatsAppButton placement="steps" variant="primary" size="lg" />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .sr { background: var(--ivoire-100); }
+  .sr__head { display: grid; gap: var(--space-5); align-items: end; margin-bottom: clamp(var(--space-8), 6vw, var(--space-9)); }
+  .sr__lead { display: grid; gap: var(--space-4); }
+  .sr__eyebrow { color: var(--fg-muted); }
+  .sr__title { margin: 0; font-family: var(--font-text); font-weight: 600; font-size: clamp(2rem, 4.4vw, 3.6rem); line-height: 1.02; letter-spacing: -0.04em; }
+  .sr__title :global(em) { font-style: normal; color: var(--orange-text); }
+  .sr__intro { max-width: 52ch; color: var(--brun-700); }
+  .sr__link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); justify-self: start; font-weight: 600; font-size: var(--fs-small);
+    color: var(--fg); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: var(--orange-500); }
+  .sr__list { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
+  .sr__item { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6) 0; border-bottom: var(--hairline) solid var(--rule); }
+  .sr__ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--brun-900); color: var(--orange-500); }
+  .sr__name { margin: var(--space-2) 0 0; font-family: var(--font-text); font-weight: 600; font-size: 1.2rem; line-height: 1.3; letter-spacing: -0.015em; }
+  .sr__text { color: var(--brun-700); max-width: 40ch; }
+  .sr__cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
+
+  @media (min-width: 768px) {
+    .sr__head { grid-template-columns: minmax(0, 1fr) auto; }
+    .sr__list { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: var(--hairline) solid var(--rule); }
+    .sr__item { padding: var(--space-7) var(--space-6); border-bottom: 0; justify-items: center; text-align: center; }
+    .sr__item + .sr__item { border-left: var(--hairline) solid var(--rule); }
+    .sr__cta { justify-content: center; }
+  }
+</style>

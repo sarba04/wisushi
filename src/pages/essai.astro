@@ -1,0 +1,45 @@
+---
+/**
+ * PAGE D'ESSAI (non indexée) — variante visuelle inspirée d'un modèle fourni par le client :
+ * Hero sombre « produit » avec téléphone et message WhatsApp, titres en sans-serif graissé, rangée d'icônes.
+ * Les sections existantes (carte, concept, savoir-faire, avis, infos) sont réutilisées telles quelles,
+ * seule leur typographie de titre passe en sans-serif ici. La page principale (/) n'est pas modifiée.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroDirect from '../sections/essai/HeroDirect.astro';
+import StepsRow from '../sections/essai/StepsRow.astro';
+import Signatures from '../sections/Signatures.astro';
+import Concept from '../sections/Concept.astro';
+import SavoirFaire from '../sections/SavoirFaire.astro';
+import Reviews from '../sections/Reviews.astro';
+import Infos from '../sections/Infos.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import { t } from '../content/i18n';
+---
+<BaseLayout home path="/essai" title={t('essai.metaTitle')} noindex>
+  <div class="v-direct">
+    <HeroDirect />
+    <Signatures />
+    <StepsRow />
+    <Concept />
+    <SavoirFaire />
+    <Reviews />
+    <Infos />
+  </div>
+  <CartDrawer />
+</BaseLayout>
+
+<style is:global>
+  /* Titres en sans-serif graissé, approche serrée, mot d'emphase en orange (sans italique). Prix et noms suivent. */
+  body:has(.v-direct) :is(.st__title, .pc__name, .chap__title, .gesture__title, .ft__statement, .sig__link-name, .pc__price) {
+    font-family: var(--font-text); font-weight: 600; letter-spacing: -0.035em; font-style: normal;
+  }
+  body:has(.v-direct) :is(.st__title, .ft__statement) { line-height: 1.02; }
+  body:has(.v-direct) :is(.st__title, .ft__statement, .chap__title) em { font-style: normal; font-weight: 600; color: var(--orange-text); }
+  body:has(.v-direct) [data-theme='dark'] :is(.st__title, .ft__statement) em, body:has(.v-direct) .ft__statement em { color: var(--orange-500); }
+  body:has(.v-direct) .sig__link-name { font-size: 1.05rem; letter-spacing: -0.015em; }
+  body:has(.v-direct) .pc__name { letter-spacing: -0.04em; }
+  /* Cartes : surfaces blanches légèrement bordées, comme le modèle. */
+  body:has(.v-direct) .pc__media { border-radius: 16px; }
+  body:has(.v-direct) .btn { border-radius: 10px; font-weight: 600; }
+</style>
