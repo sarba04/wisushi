@@ -504,7 +504,7 @@
     "items": [
       {
         "src": "nori-attieke-avocat",
-        "caption": "Nori, attiéké, avocat, pak choï",
+        "caption": "Nori, attiéké (manioc), avocat, pak choï",
         "detail": "Sauce spicy mayo",
         "alt": "Rouleaux de nori garnis d'attiéké, d'avocat et de pak choï, nappés de mayonnaise épicée et de coulis rouge, sur un plat noir texturé",
         "focal": "50% 40%",
@@ -521,8 +521,8 @@
       {
         "src": "rolls-gambas",
         "caption": "Rolls de gambas",
-        "detail": "Avocat, teriyaki et mayo",
-        "alt": "Rolls aux gambas recouverts de tranches d'avocat, de sauce teriyaki et de mayonnaise, sur fond noir",
+        "detail": "Nori, attiéké (manioc), gambas, avocat, sauces teriyaki et mayo",
+        "alt": "Rolls de gambas à l'attiéké, recouverts de tranches d'avocat, de sauce teriyaki et de mayonnaise, sur fond noir",
         "focal": "40% 45%",
         "shape": "square"
       }
