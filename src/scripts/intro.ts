@@ -10,13 +10,13 @@
 
 type Pt = { x: number; y: number; c: number }; // c = couleur 0xAABBGGRR (ordre mémoire RGBA, little-endian)
 
-const S = 600; // résolution interne du canvas (mis à l'échelle en CSS)
+export const S = 600; // résolution interne du canvas (mis à l'échelle en CSS)
 const N = 5200; // nombre de grains
 const DOT = 3; // taille d'un grain (px internes)
-const T = { assemble: 850, hold: 240, morph: 760, crisp: 380, mark: 760, leave: 600 } as const;
+export const T = { assemble: 850, hold: 240, morph: 760, crisp: 380, mark: 760, leave: 600 } as const;
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+export const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const rgba = (r: number, g: number, b: number, a = 255) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
 const chan = (c: number, k: number) => (c >>> (k * 8)) & 255;
 
@@ -50,7 +50,7 @@ function fit(pts: Pt[]): Pt[] {
 /* — Formes — */
 
 /** Racine de manioc : corps fuselé, écorce brune striée, face coupée à chair ivoire. Illustration, pas une photo. */
-function drawManioc(ctx: CanvasRenderingContext2D) {
+export function drawManioc(ctx: CanvasRenderingContext2D) {
   const root = (x0: number, y0: number, x1: number, y1: number, r0: number, r1: number) => {
     const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
     ctx.save();
@@ -122,7 +122,7 @@ function powder(): Pt[] {
 }
 
 /** Photo recadrée dans un disque (assiette vue de dessus). fx/fy : centre du recadrage (0–1), zoom ≥ 1. */
-function photoDisc(img: HTMLImageElement, fx = 0.5, fy = 0.5, zoom = 1) {
+export function photoDisc(img: HTMLImageElement, fx = 0.5, fy = 0.5, zoom = 1) {
   return (ctx: CanvasRenderingContext2D) => {
     const r = S * 0.43;
     ctx.save();
@@ -134,7 +134,7 @@ function photoDisc(img: HTMLImageElement, fx = 0.5, fy = 0.5, zoom = 1) {
   };
 }
 
-const load = (src: string) =>
+export const load = (src: string) =>
   new Promise<HTMLImageElement | null>((res) => {
     if (!src) return res(null);
     const img = new Image();

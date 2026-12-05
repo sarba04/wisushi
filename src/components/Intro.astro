@@ -1,7 +1,7 @@
 ---
 /**
  * Ouverture (une fois par session) : « le manioc devient semoule, puis attiéké, et se roule en sushi ».
- * Un nuage de grains (canvas 2D) prend tour à tour la forme d'une racine de manioc, d'un monticule de
+ * Un nuage de grains (WebGL, repli canvas 2D) prend tour à tour la forme d'une racine de manioc, d'un monticule de
  * semoule, de l'attiéké (vraie photo) puis d'une création (vraie photo), qui apparaît nette à la fin.
  * Puis le rideau brun remonte et dévoile le hero.
  *
@@ -25,6 +25,7 @@ const sources = {
 };
 ---
 <div class="intro" data-intro aria-hidden="true">
+  <canvas class="intro__gl" data-intro-gl></canvas>
   <div class="intro__stage">
     <canvas class="intro__canvas" data-intro-canvas width="720" height="720"
       data-manioc={sources.manioc} data-attieke={sources.attieke} data-sushi={sources.sushi}></canvas>
@@ -39,7 +40,9 @@ const sources = {
 
 <script>
   import { runIntro } from '../scripts/intro';
-  runIntro();
+  import { runIntroGL } from '../scripts/intro-gl';
+  // WebGL d'abord (40 000 grains en relief) ; repli canvas 2D si la carte graphique n'est pas disponible.
+  if (!runIntroGL()) runIntro();
 </script>
 
 <style is:global>
@@ -52,8 +55,12 @@ const sources = {
     right: var(--space-5); bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
     min-height: var(--tap); padding-inline: var(--space-4); color: var(--sable-300); background: none; border: 0; cursor: pointer; }
   html.has-intro .intro__skip:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
-  .intro__stage { display: grid; justify-items: center; gap: var(--space-4); }
-  .intro__canvas { width: min(78vw, 46vh, 400px); height: auto; aspect-ratio: 1; }
+  .intro__stage { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--space-4); }
+  .intro__gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Mode WebGL : les grains sont dessinés plein écran ; le canvas du cadre ne sert qu'à la photo nette finale. */
+  .intro[data-mode='gl'] .intro__canvas { opacity: 0; transition: opacity 0.55s var(--ease-out); }
+  .intro[data-mode='gl'][data-crisp] .intro__canvas { opacity: 1; }
+  .intro__canvas { width: min(80vw, 50vh, 460px); height: auto; aspect-ratio: 1; }
   .intro__caption { position: relative; height: 1.4em; margin: 0; min-width: 16ch; text-align: center;
     font-family: var(--font-display); font-style: italic; font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.2; color: var(--ivoire-100); }
   .intro__caption span { position: absolute; inset: 0; opacity: 0; transform: translateY(40%); white-space: nowrap;
