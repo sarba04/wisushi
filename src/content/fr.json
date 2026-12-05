@@ -571,7 +571,11 @@
   "menuPage": {
     "title": "La carte — WITISUSHI",
     "description": "La carte WITISUSHI : {n} créations de {pieces} pièces, de {min} à {max} DH. Commande sur WhatsApp.",
-    "redirect": "Ouverture de la carte…",
-    "link": "Voir la carte"
+    "eyebrow": "Menu digital · {city}",
+    "heading": "La *carte*.",
+    "meta": "{n} créations · {pieces} pièces · {min} à {max} DH",
+    "howto": "Ajoutez vos créations, puis envoyez votre commande en un seul message WhatsApp.",
+    "note": "[À VALIDER] Livraison, retrait et paiement se confirment avec vous au moment de la commande, sur WhatsApp.",
+    "site": "Découvrir le site WITISUSHI"
   }
 }

@@ -213,17 +213,20 @@ for (const w of [375, 393, 412, 768]) {
   await p.close();
 }
 
-// 10. Lien de partage de la carte et signature Meem
+// 10. Menu digital /menu et signature Meem
 {
-  const p = await b.newPage();
-  await p.goto(base + '/menu?c=crunchy-thon-avocat');
-  await p.waitForURL(/#creation-crunchy-thon-avocat$/);
-  await p.waitForTimeout(1200);
-  ok(await p.evaluate(() => document.querySelector('#pd-crunchy-thon-avocat').open), 'Lien partagé /menu?c=… : la fiche de la création s\'ouvre');
-  await p.goto(base + '/menu');
-  await p.waitForURL(/#carte$/);
-  ok(true, 'Lien partagé /menu : arrivée sur la carte');
-  ok((await p.getAttribute('.ft__credit a', 'href')) === 'https://agencemeem.com/', 'Signature « Meem » → agencemeem.com');
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await p.goto(base + '/menu', { waitUntil: 'networkidle' });
+  ok((await p.$$('.mn__item')).length === 4, 'Menu digital : 4 créations');
+  const wa = await p.$$eval('.mn__item a[href^="https://wa.me"]', (as) => as.length);
+  ok(wa === 4, 'Menu digital : un lien WhatsApp par création');
+  await p.click('#m-crunchy-thon-avocat [data-cart-add]');
+  ok(await p.isVisible('.mn__cart'), 'Menu digital : barre « Ma commande » après ajout');
+  ok((await p.getAttribute('.mn__credit a', 'href')) === 'https://agencemeem.com/', 'Menu digital : signature Meem');
+  await p.goto(base + '/menu?c=makis-truite-frite-avocat', { waitUntil: 'networkidle' });
+  ok(await p.evaluate(() => document.getElementById('m-makis-truite-frite-avocat').hasAttribute('data-focus')), 'Menu digital : ?c= met la création en avant');
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  ok((await p.getAttribute('.ft__credit a', 'href')) === 'https://agencemeem.com/', 'Site : signature Meem vers agencemeem.com');
   await p.close();
 }
 
