@@ -119,8 +119,8 @@ Rien n'est payé en ligne : la commande se confirme sur WhatsApp. La formulation
 Fichier : `src/config/site.ts`
 
 ```ts
-whatsappNumber: digits(env.PUBLIC_WHATSAPP_NUMBER || '212619484381'),
-whatsappDisplay: '+212 6 19 48 43 81',
+whatsappNumber: digits(env.PUBLIC_WHATSAPP_NUMBER || '33679746018'),
+whatsappDisplay: '+33 6 79 74 60 18',
 ```
 
 - Le premier numéro sert aux liens : format international, **sans « + », sans espaces**.

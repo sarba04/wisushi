@@ -5,7 +5,7 @@ Dernière mise à jour : 2026-12-03 (étapes 1 à 8, kit de marque intégré). C
 Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant validation finale · ℹ️ souhaitable
 
 ## ✅ Reçu
-- Numéro WhatsApp de commande : **+212 6 19 48 43 81** (`212619484381`, dans `src/config/site.ts`).
+- Numéro WhatsApp de commande : **+33 6 79 74 60 18** (`33679746018`, dans `src/config/site.ts`).
 - Ville : **Marrakech** (footer, mentions légales, JSON-LD `addressLocality`). Aucune adresse précise ni zone de livraison n'est affichée.
 
 ## 1. Kit de marque : ✅ reçu (Google Drive, dossier `WITISUSHI_SITE_ASSETS`)

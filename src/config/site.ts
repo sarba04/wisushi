@@ -14,13 +14,13 @@ export const site = {
   domain: (env.PUBLIC_SITE_URL || 'https://witisushi.netlify.app').replace(/\/$/, ''),
   /** Numéro de commande WhatsApp (fourni par le client), format international sans « + ».
    *  Une variable Netlify PUBLIC_WHATSAPP_NUMBER le remplace si elle est définie. Vide = boutons désactivés. */
-  whatsappNumber: digits(env.PUBLIC_WHATSAPP_NUMBER || '212619484381'),
+  whatsappNumber: digits(env.PUBLIC_WHATSAPP_NUMBER || '33679746018'),
   /** Numéro affiché (lisible). */
-  whatsappDisplay: '+212 6 19 48 43 81',
+  whatsappDisplay: '+33 6 79 74 60 18',
   /** Autres numéros de contact (fournis par le client). Les commandes WhatsApp restent sur whatsappNumber. */
   extraContacts: [
     { country: 'Belgique', display: '+32 465 83 64 41', tel: '+32465836441' },
-    { country: 'France', display: '+33 6 79 74 60 18', tel: '+33679746018' },
+    { country: 'Maroc', display: '+212 6 19 48 43 81', tel: '+212619484381' },
   ],
   /** Ville de la marque (fournie par le client). Aucune adresse précise ni zone de livraison. */
   city: 'Marrakech',

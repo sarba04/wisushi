@@ -19,7 +19,7 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
     'makis-truite-frite-avocat': 'Bonjour WITISUSHI, je souhaite commander 6 pièces de Makis Truite Frite Avocat.',
     general: 'Bonjour WITISUSHI, je souhaite passer une commande.',
   };
-  for (const l of links) ok(l.href.startsWith('https://wa.me/212619484381?text=') && decode(l.href) === expected[l.product], `WhatsApp ${l.placement}/${l.product}`, `→ « ${decode(l.href)} »`);
+  for (const l of links) ok(l.href.startsWith('https://wa.me/33679746018?text=') && decode(l.href) === expected[l.product], `WhatsApp ${l.placement}/${l.product}`, `→ « ${decode(l.href)} »`);
   ok(links.filter((l) => l.placement === 'card').length === 4, 'WhatsApp : 4 cartes produit');
   ok(links.filter((l) => l.placement === 'sheet').length === 4, 'WhatsApp : 4 fiches produit');
   for (const pl of ['hero', 'steps', 'floating', 'footer', 'header']) ok(links.some((l) => l.placement === pl), `WhatsApp placement ${pl}`);
@@ -50,7 +50,7 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   const href = await p.getAttribute('[data-cart-send]', 'href');
   const msg = decodeURIComponent(new URL(href).searchParams.get('text'));
   const expected = 'Bonjour WITISUSHI, je souhaite commander :\n• 2 × Crunchy Truite Avocat (6 pièces)\n• 1 × Makis Truite Frite Avocat (6 pièces)\nTotal : 335 DH.';
-  ok(href.startsWith('https://wa.me/212619484381?text=') && msg === expected, 'Tiroir : message WhatsApp inchangé', `→ « ${msg} »`);
+  ok(href.startsWith('https://wa.me/33679746018?text=') && msg === expected, 'Tiroir : message WhatsApp inchangé', `→ « ${msg} »`);
   // Retirer une création, puis vider
   await p.click('[data-qty-remove="makis-truite-frite-avocat"]');
   ok(await p.isHidden('[data-row="makis-truite-frite-avocat"]') && (await p.textContent('[data-cart-total]')) === '240', 'Tiroir : « Retirer » enlève la ligne et met à jour le total');

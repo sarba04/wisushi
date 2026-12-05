@@ -32,7 +32,7 @@ Mesures refaites avec le **kit de marque officiel** et la vraie photo `sushi-01`
 
 ## Tests automatisés (`npm test`, Chromium) : 36 tests, tous réussis
 
-- **WhatsApp** : 11 liens vérifiés. Ils pointent vers `wa.me/212619484381` avec le bon message : les 4 produits (« …commander 6 pièces de <produit>. ») et le message général pour hero, steps, floating, footer, header et menu.
+- **WhatsApp** : 11 liens vérifiés. Ils pointent vers `wa.me/33679746018` avec le bon message : les 4 produits (« …commander 6 pièces de <produit>. ») et le message général pour hero, steps, floating, footer, header et menu.
 - **Formulaire d'avis** :
   - un formulaire vide affiche 4 erreurs et le résumé reçoit le focus ;
   - le compteur de caractères est juste ;
