@@ -187,3 +187,31 @@ Avoid: people, hands, fingers, faces, text, letters, logo, watermark, subtitles,
 ```
 
 Format : 9:16 (1080×1920) pour mobile, puis refaire en 16:9 (1920×1080) pour ordinateur. Durée : 8 s. Générez 3 ou 4 variantes et envoyez-moi la meilleure.
+
+---
+
+## Test : prompt texte seul (sans image, Arena choisit tout)
+
+```
+Create an ultra-realistic, cinematic 8-second food film for the opening of a premium sushi brand website. One single continuous shot, no cuts, no text, no people.
+
+STORY — from cassava to sushi:
+0–2 s — THE CASSAVA. Extreme macro close-up on fresh, whole cassava roots resting on a dark, rustic, slightly oiled wooden board. Thick rough brown bark with natural cracks and earth texture. One root is cleanly cut open in the foreground, revealing dense, bright ivory-white flesh with a thin pinkish ring under the bark and tiny droplets of moisture on the cut face. Slowly, an invisible force grates the cut face: thin ivory shavings curl off and fall in a soft cascade, breaking into fine grains in mid-air. The brown bark crumbles away and disappears out of frame. The falling grains pile up into a small soft mound of cassava semolina in the center of the board. A light dust of fine particles floats in the light beam, then settles.
+2–4.5 s — THE ATTIÉKÉ. A delicate wisp of warm steam rises from the mound. The dry white grains swell slightly and turn into attiéké: steamed cassava couscous, small round grains, soft, slightly glossy, pale ivory-yellow, each grain distinct. The camera glides smoothly up to a top-down view while the mound spreads into an even, rectangular layer over a sheet of dark green, slightly shiny nori seaweed, lying on a natural bamboo sushi mat. Long strips of fresh salmon (bright orange with fine white fat lines) and slices of ripe avocado (vivid green fading to yellow) are laid down the middle in one smooth, satisfying motion.
+4.5–7.5 s — THE SUSHI. The bamboo mat lifts and rolls the nori by itself into a tight, perfect roll. A light golden panko crumb coating forms on the outside, fine crumbs falling and sticking. An invisible, perfectly clean cut slices the roll into six even pieces, which rotate gently and settle in a slightly curved row on a matte light-grey stone plate, each one revealing its cross-section: ivory attiéké, orange salmon, green avocado, dark nori ring, golden crunchy edge. A small spoon of salmon tartare with a tiny sprig of dill lands on top of each piece. A few golden crumbs and a thin drizzle of glossy dark sauce on the plate. The camera tilts smoothly from top view to an elegant three-quarter view (about 30°).
+7.5–8 s — Everything becomes perfectly still: the final hero shot, sharp, appetizing, held for half a second.
+
+CAMERA & LENS: high-end food commercial shot on a cinema camera, 100 mm macro lens, tripod-locked with a very slow, steady push-in; shallow depth of field (f/2.8–f/4), focus always on the material being transformed; smooth motion only, no shake, no zoom jumps.
+
+LIGHT: single large soft window light from the left, warm (3800 K), gentle rim light behind the food, long soft shadows, deep warm chocolate-brown background (#3A1F0F) falling off to near black. Moody, intimate, premium.
+
+COLOR GRADE: warm and natural; dominant tones dark brown, ivory, sand beige; the only saturated colors are the salmon orange and the avocado green at the end. Rich textures, high dynamic range, subtle natural film grain.
+
+PHYSICS & REALISM: real food behavior — grains fall with gravity, bounce slightly and settle; steam is soft and natural; no melting, no liquid morphing, no glowing particles, no magic effects. Food must look real, fresh and edible, never plastic or CGI.
+
+FORMAT: 8 seconds, 24 fps, 4K, vertical 9:16 (1080×1920), no sound. Leave some calm dark space at the top and bottom of the frame.
+
+AVOID: people, hands, fingers, faces, chef, text, letters, logo, watermark, subtitles, cartoon, 3D render look, plastic food, melting or warping food, rice instead of attiéké, chopsticks, visible knife, extra or missing sushi pieces, blue or green color cast, neon, oversaturation, lens flare, camera shake, fast cuts, flicker, blurry final frame.
+```
+
+Puis la même chose en 16:9 (1920×1080) : remplacez la ligne FORMAT par « horizontal 16:9 (1920×1080) ».
