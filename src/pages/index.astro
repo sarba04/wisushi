@@ -1,10 +1,14 @@
 ---
+/**
+ * Accueil — base simple (menu numérique du zip) : hero · la carte · en images · savoir-faire · manifeste,
+ * puis commander, avis, infos pratiques. Vraies photos uniquement.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../sections/Hero.astro';
-import Concept from '../sections/Concept.astro';
-import Signatures from '../sections/Signatures.astro';
-import SavoirFaire from '../sections/SavoirFaire.astro';
-import Interlude from '../sections/Interlude.astro';
+import HeroSimple from '../sections/HeroSimple.astro';
+import Carte from '../sections/Carte.astro';
+import Galerie from '../sections/Galerie.astro';
+import Geste from '../sections/Geste.astro';
+import Manifeste from '../sections/Manifeste.astro';
 import HowToOrder from '../sections/HowToOrder.astro';
 import Reviews from '../sections/Reviews.astro';
 import Social from '../sections/Social.astro';
@@ -15,12 +19,11 @@ import { site } from '../config/site';
 const hasSocial = Boolean(site.instagramUrl || site.tiktokUrl);
 ---
 <BaseLayout home path="/">
-  <!-- Pages empilées : dans chaque .stack, la 1re section reste posée pendant que la 2e la recouvre (motion uniquement). -->
-  <!-- La carte arrive juste après l'accueil : le visiteur voit tout de suite quoi, combien et comment commander. -->
-  <div class="stack"><Hero /><Signatures /></div>
-  <Concept />
-  <Interlude />
-  <SavoirFaire />
+  <!-- Seule transition conservée : la carte recouvre l'accueil (motion uniquement). -->
+  <div class="stack"><HeroSimple /><Carte /></div>
+  <Galerie />
+  <Geste />
+  <Manifeste />
   <HowToOrder />
   <Reviews />
   <Infos />

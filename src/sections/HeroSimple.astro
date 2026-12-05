@@ -1,0 +1,83 @@
+---
+/**
+ * S1 — Hero, sur la base simple du menu numérique (zip « Menu Studio ») :
+ * bloc brun à gauche (eyebrow, titre, accroche, repère carte, deux actions), vraie photo à droite.
+ * Mobile : la photo d'abord, puis le texte. La photo est l'élément LCP (seule image non lazy).
+ */
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import { t, lines, d } from '../content/i18n';
+import { photoSrc, photoSrcset, photoSize } from '../lib/image';
+import { getAvailableProducts } from '../lib/products';
+const live = await getAvailableProducts();
+const from = Math.min(...live.map((p) => p.price));
+const pieces = live.every((p) => p.pieces === live[0]?.pieces) ? live[0]?.pieces : null;
+const pill = pieces
+  ? t('hero.factMenu', { n: live.length, pieces, price: from })
+  : t('hero.factMenu', { n: live.length, pieces: '', price: from }).replace(' ·  pièces', '');
+const img = 'rolls-coulis-rouge';
+const size = photoSize(img, 1280);
+---
+<section class="hs" id="accueil" data-theme="dark" aria-labelledby="hero-title" data-hero>
+  <div class="hs__inner">
+    <figure class="hs__media" data-hero-figure>
+      <picture>
+        <source type="image/webp" srcset={photoSrcset(img)} sizes="(min-width: 1024px) 55vw, 100vw" />
+        <img src={photoSrc(img, 800)} alt={t('hero.imageAlt')} width={size.width} height={size.height} fetchpriority="high" decoding="async" />
+      </picture>
+    </figure>
+
+    <div class="hs__copy" data-hero-content>
+      <p class="eyebrow hs__eyebrow">{t('hero.eyebrow')}</p>
+      <h1 class="hs__title" id="hero-title" {...d('hero.title')}>
+        {lines('hero.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}
+      </h1>
+      <p class="hs__sub" {...d('hero.subtitle')}>{t('hero.subtitle')}</p>
+      <p class="hs__pill">{pill}</p>
+      <div class="hs__ctas">
+        <Button href="#carte" variant="primary" size="lg">{t('hero.ctaSecondary')}<Icon name="arrow-down" size={18} /></Button>
+        <WhatsAppButton placement="hero" variant="secondary" size="lg" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hs { position: relative; isolation: isolate; overflow: clip; background: var(--brun-900); color: var(--ivoire-100); }
+  .hs__inner { display: grid; max-width: var(--container); margin-inline: auto; }
+  .hs__media { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--brun-950); }
+  .hs__media picture { position: absolute; inset: 0; display: block; }
+  .hs__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .hs__copy { display: grid; align-content: center; justify-items: start; gap: var(--space-5);
+    padding: var(--space-7) var(--page-margin) var(--space-8); }
+  .hs__eyebrow { color: var(--sable-300); }
+  .hs__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.75rem, 7vw, 5.5rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; }
+  .hs__title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .hs__title .line > span { display: block; }
+  .hs__title :global(em) { color: var(--orange-500); }
+  .hs__sub { max-width: 44ch; color: var(--sable-200); font-size: var(--fs-body); line-height: 1.6; }
+  .hs__pill { display: inline-flex; padding: var(--space-2) var(--space-4); border: var(--hairline) solid var(--brun-700); border-radius: 999px;
+    font-size: var(--fs-small); color: var(--sable-200); }
+  .hs__ctas { justify-self: stretch; display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+  .hs__ctas :global(.btn--secondary) { --btn-fg: var(--ivoire-100); }
+
+  @media (min-width: 1024px) {
+    .hs__inner { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); min-height: min(calc(100svh - var(--header-h)), 820px); }
+    .hs__media { order: 2; aspect-ratio: auto; }
+    .hs__copy { order: 1; padding: var(--space-9) var(--space-8) var(--space-9) var(--page-margin); }
+    /* Fondu brun vers la photo, comme la base : le texte et l'image se lisent comme un seul bloc. */
+    .hs__media::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, var(--brun-900), rgb(58 31 15 / 0) 38%); }
+  }
+
+  :global(html.motion) .hs__media img { animation: hs-zoom 1.8s var(--ease-out) both; }
+  :global(html.motion) .hs__title .line > span { animation: hs-line 1s var(--ease-out) both; animation-delay: calc(0.2s + var(--l) * 0.1s); }
+  :global(html.motion) :is(.hs__eyebrow, .hs__sub, .hs__pill, .hs__ctas) { animation: hs-fade 0.8s var(--ease-out) 0.55s both; }
+  @keyframes hs-zoom { from { transform: scale(1.12); } }
+  @keyframes hs-line { from { transform: translateY(105%); } }
+  @keyframes hs-fade { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.motion) :is(.hs__media img, .hs__title .line > span, .hs__eyebrow, .hs__sub, .hs__pill, .hs__ctas) { animation: none; }
+  }
+</style>
