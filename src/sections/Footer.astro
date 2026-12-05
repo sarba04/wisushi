@@ -65,7 +65,7 @@ const contents = [
         <li><a href="/confidentialite">{t('footer.privacy')}</a></li>
         <li><a href="#top" class="ft__top">{t('footer.backTop')} ↑</a></li>
       </ul>
-      <p class="ft__credit">{t('footer.credit')}</p>
+      <p class="ft__credit" set:html={t('footer.credit', { meem: `<a href="https://agencemeem.com/" target="_blank" rel="noopener" aria-label="${t('footer.creditAria')}">Meem</a>` })} />
     </div>
   </div>
 </footer>
@@ -106,6 +106,9 @@ const contents = [
   .ft__legal a { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--brun-700); }
   .ft__legal a:hover { text-decoration-color: var(--orange-500); }
   .ft__credit { font-size: 0.75rem; color: var(--sable-300); letter-spacing: 0.04em; }
+  .ft__credit :global(a) { display: inline-block; padding-block: 6px; color: inherit; text-decoration: underline; text-decoration-color: transparent;
+    text-underline-offset: 0.25em; transition: text-decoration-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+  .ft__credit :global(a:hover), .ft__credit :global(a:focus-visible) { color: var(--ivoire-100); text-decoration-color: currentColor; }
 
   @media (min-width: 768px) {
     .ft__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }

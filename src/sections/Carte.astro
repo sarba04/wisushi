@@ -10,7 +10,7 @@ import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Icon from '../components/Icon.astro';
 import CartControl from '../components/CartControl.astro';
 import { t, d, lines } from '../content/i18n';
-import { hasWhatsApp } from '../config/site';
+import { hasWhatsApp, site } from '../config/site';
 import { productSrc, productSrcset } from '../lib/image';
 import { getAvailableProducts } from '../lib/products';
 const items = await getAvailableProducts();
@@ -20,9 +20,11 @@ const samePieces = items.every((p) => p.pieces === items[0]?.pieces);
 const meta = samePieces
   ? t('carte.meta', { pieces: items[0]?.pieces ?? 6, min, max }).split('\n')
   : [t('carte.metaMixed', { min, max })];
+const menuUrl = new URL('/menu', site.domain).href;
+const shareTpl = JSON.stringify({ copied: t('carte.copied'), fail: t('carte.copyFail') });
 const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') });
 ---
-<section class="ct section" id="carte" data-theme="light" aria-labelledby="ct-title" data-signatures>
+<section class="ct section" id="carte" data-theme="light" aria-labelledby="ct-title" data-signatures data-share-tpl={shareTpl}>
   <div class="container ct__wrap">
     <header class="ct__head">
       <div>
@@ -31,7 +33,13 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
       </div>
       <p class="ct__meta">{meta.map((m) => <span>{m}</span>)}</p>
     </header>
-    <p class="ct__intro">{t('carte.intro')}</p>
+    <div class="ct__lead">
+      <p class="ct__intro">{t('carte.intro')}</p>
+      <button type="button" class="ct__share" data-share hidden data-share-url={menuUrl} data-share-title={t('carte.shareTitle')}
+        data-share-text={t('carte.shareText', { n: items.length, price: min })}>
+        <Icon name="share" size={18} /><span>{t('carte.share')}</span>
+      </button>
+    </div>
 
     <ol class="ct__list" role="list">
       {items.map((p) => (
@@ -102,6 +110,10 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
                 <Icon name="bag" size={18} /><span data-cart-summary-text></span><Icon name="arrow" size={16} />
               </a>
             )}
+            <button type="button" class="pd__share" data-share hidden data-share-url={`${menuUrl}?c=${p.id}`} data-share-title={`${p.name} — WITISUSHI`}
+              data-share-text={t('carte.shareOneText', { name: p.name, pieces: p.pieces, price: p.price })} aria-label={t('carte.shareOneAria', { name: p.name })}>
+              <Icon name="share" size={18} /><span>{t('carte.shareOne')}</span>
+            </button>
             {items.length > 1 && (
               <nav class="pd__nav" aria-label={t('signatures.galleryLabel')}>
                 <button type="button" class="pd__go" data-pd-go={prev.id} aria-label={`${t('signatures.prev')} : ${prev.name}`}>
@@ -128,7 +140,13 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .ct__title :global(em) { color: var(--orange-text); }
   .ct__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--fs-small); color: var(--fg-muted); }
   .ct__meta span + span::before { content: '· '; }
-  .ct__intro { max-width: 56ch; margin-top: var(--space-5); color: var(--fg-muted); }
+  .ct__lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-top: var(--space-5); }
+  .ct__intro { max-width: 56ch; color: var(--fg-muted); }
+  .ct__share, .pd__share { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4);
+    border: var(--hairline) solid var(--rule); border-radius: 999px; background: transparent; color: var(--fg); font: 500 var(--fs-small) / 1 var(--font-text);
+    cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+  .pd__share { justify-self: start; }
+  @media (hover: hover) { .ct__share:hover, .pd__share:hover { border-color: var(--orange-500); background: var(--ivoire-100); } }
 
   .ct__list { margin: var(--space-7) 0 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
   /* Une grille commune à toutes les lignes : vignette | nom | prix, puis les actions sous le nom (mobile) ou à droite (desktop). */
@@ -300,6 +318,33 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     opener = t.closest('.ct__row')?.querySelector<HTMLElement>('.ct__name-btn') ?? t;
     open(t.dataset.pdOpen!);
   });
+
+  /* Partage : feuille de partage native (mobile), sinon copie du lien. */
+  const shareTpl = JSON.parse(document.querySelector<HTMLElement>('[data-share-tpl]')?.dataset.shareTpl || '{}');
+  const toast = (msg: string) => dispatchEvent(new CustomEvent('toast', { detail: msg }));
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((b) => {
+    b.hidden = false;
+    b.addEventListener('click', async () => {
+      const { shareUrl: url = location.href, shareTitle: title, shareText: text } = b.dataset;
+      if (navigator.share) {
+        try { await navigator.share({ title, text, url }); return; } catch (e) { if ((e as DOMException).name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(url); toast(shareTpl.copied); }
+      catch { toast(String(shareTpl.fail).replace('{url}', url)); }
+    });
+  });
+
+  /* Lien partagé vers une création (/#creation-<id>) : la fiche s'ouvre à l'arrivée. */
+  const fromHash = () => {
+    const m = /^#creation-(.+)$/.exec(location.hash);
+    if (!m || !dialogs.has(m[1])) return;
+    const row = document.getElementById(`creation-${m[1]}`);
+    row?.scrollIntoView({ block: 'center' });
+    opener = row?.querySelector<HTMLElement>('.ct__name-btn') ?? null;
+    setTimeout(() => open(m[1]), 350);
+  };
+  fromHash();
+  addEventListener('hashchange', fromHash);
 
   dialogs.forEach((dlg) => {
     dlg.querySelector('[data-pd-close]')?.addEventListener('click', () => close(dlg));

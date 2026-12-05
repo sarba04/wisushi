@@ -310,11 +310,12 @@
     "legal": "Mentions légales",
     "privacy": "Politique de confidentialité",
     "rights": "Tous droits réservés.",
-    "credit": "Site by Meem.",
+    "credit": "Site by {meem}.",
     "backTop": "Haut de page",
     "eyebrow": "Fin de lecture",
     "statement": "[À VALIDER] Votre prochaine création\nest *à un message*.",
-    "contents": "Sommaire"
+    "contents": "Sommaire",
+    "creditAria": "Meem, agence qui a réalisé ce site (nouvel onglet)"
   },
   "notFound": {
     "title": "[À VALIDER] Cette page s'est *égarée*.",
@@ -499,7 +500,15 @@
     "photoSoon": "Photo de la création bientôt disponible",
     "view": "Voir {name} en grand",
     "close": "Fermer la fiche",
-    "orderDirect": "Commander sur WhatsApp"
+    "orderDirect": "Commander sur WhatsApp",
+    "share": "Partager la carte",
+    "shareOne": "Partager",
+    "shareOneAria": "Partager {name}",
+    "shareTitle": "La carte WITISUSHI",
+    "shareText": "Découvrez la carte WITISUSHI : {n} créations, dès {price} DH.",
+    "shareOneText": "{name} chez WITISUSHI : {pieces} pièces, {price} DH.",
+    "copied": "Lien copié : vous pouvez le coller où vous voulez.",
+    "copyFail": "Copiez ce lien : {url}"
   },
   "galerie": {
     "eyebrow": "En images",
@@ -558,5 +567,11 @@
   },
   "manifeste": {
     "text": "[À VALIDER] Une autre lecture du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*."
+  },
+  "menuPage": {
+    "title": "La carte — WITISUSHI",
+    "description": "La carte WITISUSHI : {n} créations de {pieces} pièces, de {min} à {max} DH. Commande sur WhatsApp.",
+    "redirect": "Ouverture de la carte…",
+    "link": "Voir la carte"
   }
 }

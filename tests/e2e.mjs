@@ -213,6 +213,20 @@ for (const w of [375, 393, 412, 768]) {
   await p.close();
 }
 
+// 10. Lien de partage de la carte et signature Meem
+{
+  const p = await b.newPage();
+  await p.goto(base + '/menu?c=crunchy-thon-avocat');
+  await p.waitForURL(/#creation-crunchy-thon-avocat$/);
+  await p.waitForTimeout(1200);
+  ok(await p.evaluate(() => document.querySelector('#pd-crunchy-thon-avocat').open), 'Lien partagé /menu?c=… : la fiche de la création s\'ouvre');
+  await p.goto(base + '/menu');
+  await p.waitForURL(/#carte$/);
+  ok(true, 'Lien partagé /menu : arrivée sur la carte');
+  ok((await p.getAttribute('.ft__credit a', 'href')) === 'https://agencemeem.com/', 'Signature « Meem » → agencemeem.com');
+  await p.close();
+}
+
 await b.close();
 console.log(fails ? `\n${fails} échec(s)` : '\nTous les tests passent.');
 process.exit(fails ? 1 : 0);
