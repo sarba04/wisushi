@@ -149,13 +149,32 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await ctx.close();
 }
 
-// 5. Accès direct au contenu : aucune intro plein écran ne retarde la page d'accueil
+// 5. Ouverture « manioc → attiéké → sushi » : une fois par session, « Passer » la termine ; hero en diapositives
 {
-  const p = await b.newPage();
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await p.goto(base + '/');
-  ok(!(await p.evaluate(() => document.documentElement.classList.contains('has-intro'))) && !(await p.$('[data-intro]')), 'Accueil : pas d\'intro, contenu immédiat');
+  ok(await p.evaluate(() => document.documentElement.classList.contains('has-intro')), 'Ouverture : jouée à la première visite');
+  await p.click('[data-skip-intro]');
+  ok(await p.evaluate(() => document.documentElement.classList.contains('intro-done')), 'Ouverture : « Passer » la termine');
+  await p.reload();
+  ok(!(await p.evaluate(() => document.documentElement.classList.contains('has-intro'))), 'Ouverture : une seule fois par session');
+  const n = await p.$$eval('[data-slide]', (s) => s.length);
+  ok(n === 5, `Hero : 5 diapositives (manioc + 4 créations) — ${n}`);
+  await p.waitForTimeout(5600);
+  const idx = await p.$$eval('[data-slide]', (s) => s.findIndex((x) => x.hasAttribute('data-active')));
+  ok(idx === 1, 'Hero : passage automatique à la diapositive suivante');
+  await p.click('[data-slide-toggle]');
+  await p.mouse.move(10, 600);
+  await p.waitForTimeout(5600);
+  const idx2 = await p.$$eval('[data-slide]', (s) => s.findIndex((x) => x.hasAttribute('data-active')));
+  ok(idx2 === 1, 'Hero : le bouton pause arrête le défilement');
+  await p.click('[data-slide-go="3"]');
+  const name = await p.$eval('[data-slide][data-active] .hs__cap-name', (e) => e.textContent.trim());
+  const price = await p.$eval('[data-slide][data-active] .hs__cap-price', (e) => e.textContent.trim());
+  ok(name === 'Makis Thon Frit Avocat' && price === '110 DH', `Hero : repère cliquable → ${name} · ${price}`);
   await p.close();
 }
+
 
 // 6. Production : ni avis fictifs, ni mode relecture, ni erreurs de formulaire affichées d'office
 {

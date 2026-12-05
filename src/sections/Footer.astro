@@ -7,6 +7,7 @@
  */
 import Logo from '../components/Logo.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import Icon from '../components/Icon.astro';
 import { t, d, lines } from '../content/i18n';
 import { site } from '../config/site';
@@ -48,12 +49,9 @@ const contents = [
         <a class="ft__link" href={`tel:${c.tel}`} aria-label={t('footer.callAria', { phone: c.display, country: c.country })}>{c.country}<span class="tabular ft__num">{c.display}</span></a>
       ))}
       <p class="ft__muted">{site.city}, {site.country}</p>
-      {/* Réseaux : affichés seulement quand leur lien est renseigné (rien d'« à venir » en public). */}
-      {(site.instagramUrl || site.tiktokUrl) && (<>
-        <p class="eyebrow ft__label ft__label--gap">{t('footer.follow')}</p>
-        {site.instagramUrl && <a class="ft__link" href={site.instagramUrl} target="_blank" rel="noopener me">Instagram <Icon name="arrow-up-right" size={16} /></a>}
-        {site.tiktokUrl && <a class="ft__link" href={site.tiktokUrl} target="_blank" rel="noopener me">TikTok <Icon name="arrow-up-right" size={16} /></a>}
-      </>)}
+      {/* Réseaux : icônes toujours présentes ; inactives tant que le lien n'est pas fourni (aucun faux lien). */}
+      <p class="eyebrow ft__label ft__label--gap">{t('footer.follow')}</p>
+      <SocialLinks tone="dark" />
     </div>
 
     <div class="ft__brand">

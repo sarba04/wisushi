@@ -50,7 +50,7 @@ Copiez `.env.example` en `.env` en local, et saisissez les mêmes clés dans **N
 |---|---|---|
 | `PUBLIC_SITE_URL` | oui | Domaine final (canonical, sitemap, Open Graph) |
 | `PUBLIC_WHATSAPP_NUMBER` | oui | Remplace le numéro de `src/config/site.ts` si défini |
-| `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL` | oui | Réseaux sociaux |
+| `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL`, `PUBLIC_FACEBOOK_URL` | oui | Réseaux sociaux (icônes du pied de page et du menu digital) |
 | `PUBLIC_STAGING` | oui | `true` = `noindex` + bannières ; **`false` en production** |
 | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` | oui | Lecture des avis approuvés (protégée par RLS) |
 | `PUBLIC_TURNSTILE_SITE_KEY` | oui | Widget anti-spam |

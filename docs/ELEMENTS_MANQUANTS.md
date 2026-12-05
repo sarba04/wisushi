@@ -1,8 +1,14 @@
 # Éléments manquants — WITISUSHI
 
-Dernière mise à jour : 2026-12-03 (étapes 1 à 8, kit de marque intégré). Ce fichier est tenu à jour à chaque étape.
+Dernière mise à jour : 2026-12-05 (refonte « manioc » : hero en diapositives, ouverture animée). Ce fichier est tenu à jour à chaque étape.
 
 Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant validation finale · ℹ️ souhaitable
+
+## Refonte « manioc » (5 déc. 2026) : ce qui reste à fournir
+- ⚠️ **Photo réelle de manioc pour le hero.** Le téléchargement depuis les banques d'images est bloqué dans l'environnement de développement. En attendant, la 1re diapositive montre l'attiéké (vraie photo, `attieke-hero`) et l'ouverture dessine une racine en grains (illustration, pas une photo). Dès que `public/assets/photos/manioc-hero-*.webp` existe (`python3 scripts/etalonner-photo.py <photo> manioc-hero`), le hero et l'ouverture l'utilisent automatiquement. Pas de manioc généré. Voir `docs/PROMPTS_IA.md`.
+- ⚠️ **Liens Instagram, TikTok, Facebook** : `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL`, `PUBLIC_FACEBOOK_URL`. Les icônes sont déjà affichées (pied de page, menu digital), inactives tant que le lien manque.
+- ⚠️ Accroche du hero et ses trois repères (quoi / comment / pourquoi) : [À VALIDER], voir § 5.
+- ℹ️ Les vraies photos de `public/assets/photos/` ont été étalonnées (lumière studio chaude, fonds neutralisés) sans modifier le contenu des assiettes. Originaux dans l'historique git (commit précédant « Hero manioc »).
 
 ## ✅ Reçu
 - Numéro WhatsApp de commande : **+33 6 79 74 60 18** (`33679746018`, dans `src/config/site.ts`).
@@ -65,10 +71,13 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 
 | Clé | Texte provisoire |
 |---|---|
-| `meta.title` | WITISUSHI — Sushi au manioc & produits vivriers |
-| `meta.description` | Créations sushi au manioc et aux produits vivriers, à l'allure internationale. Choisissez, puis commandez en un message WhatsApp. |
-| `hero.title` | Le manioc, / *roulé* avec précision. |
-| `hero.subtitle` | Des créations sushi qui font entrer le manioc et les produits vivriers de Côte d'Ivoire dans le langage de la gastronomie internationale. |
+| `meta.title` | WITISUSHI — Sushi au manioc, à Marrakech |
+| `meta.description` | Des sushis où l'attiéké, semoule de manioc, remplace le riz. Découvrez la carte, puis commandez en un message WhatsApp. |
+| `hero.title` | Le sushi, / roulé *au manioc*. |
+| `hero.points` (Quoi) | Des sushis au manioc, commandés en un message. |
+| `hero.points` (Comment) | L'attiéké remplace le riz, étalé puis roulé à la main. |
+| `hero.points` (Pourquoi nous) | Une recette originale, signée par un chef diplômé. |
+| `hero.maniocAlt` | Racines de manioc fraîches, dont une coupée qui laisse voir sa chair blanche (à ajuster selon la vraie photo) |
 | `hero.folio` | Carnet n° 01 |
 | `order.ticketNote` | Le total est indicatif : nous le confirmons avec vous sur WhatsApp. |
 | `concept.title` | Une autre façon de *goûter* le sushi. |
@@ -106,7 +115,7 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 | `interlude.quote` | La précision du geste, / *la générosité* de la matière. |
 | `footer.statement` | Votre prochaine création / est *à un message*. |
 
-- ℹ️ Le slogan « La terre ivoirienne, roulée avec précision » n'est pas rétabli : le client a demandé de retirer les références à la Côte d'Ivoire. Le titre actuel reste « Le manioc, *roulé* avec précision. ».
+- ℹ️ Le slogan « La terre ivoirienne, roulée avec précision » n'est pas rétabli : le client a demandé de retirer les références à la Côte d'Ivoire. Le titre actuel est « Le sushi, roulé *au manioc*. ».
 - ℹ️ Pas de jaune doré ajouté : la charte limite la palette aux tons brun, orange, ivoire et sable (§3.1).
 - ⚠️ Les 3 créations sans photo affichent une « page de titre » claire (monogramme, numéro, « Création signature ») : à remplacer par les vraies photos dans `/admin` → Carte.
 

@@ -1,33 +1,73 @@
 ---
 /**
- * Intro (≤ 1,2 s, une fois par session) : marque révélée par masque, filet tracé, rideau brun qui remonte.
- * Uniquement CSS : affichée seulement si le script inline de <head> pose html.has-intro
- * (JS actif, pas de mouvement réduit, première visite de la session). Bouton « Passer » accessible.
+ * Ouverture (une fois par session) : « le manioc devient semoule, puis attiéké, et se roule en sushi ».
+ * Un nuage de grains (canvas 2D) prend tour à tour la forme d'une racine de manioc, d'un monticule de
+ * semoule, de l'attiéké (vraie photo) puis d'une création (vraie photo), qui apparaît nette à la fin.
+ * Puis le rideau brun remonte et dévoile le hero.
+ *
+ * Affichée seulement si le script d'amorçage pose html.has-intro (JS actif, pas de mouvement réduit,
+ * première visite de la session). « Passer » (ou Échap) la termine à tout moment.
+ * La racine est une illustration en grains, jamais une photo générée ; si la vraie photo
+ * `manioc-hero` est déposée, c'est elle qui est utilisée.
  */
-import { t } from '../content/i18n';
+import { existsSync } from 'node:fs';
+import { t, list } from '../content/i18n';
+import { photoSrc, productSrc } from '../lib/image';
+import { getAvailableProducts } from '../lib/products';
+
+const labels = list<string[]>('intro.steps');
+const hasManioc = existsSync(new URL('../../public/assets/photos/manioc-hero-800.webp', import.meta.url));
+const first = (await getAvailableProducts()).sort((a, b) => a.order - b.order).find((p) => p.image);
+const sources = {
+  manioc: hasManioc ? photoSrc('manioc-hero', 800) : '',
+  attieke: photoSrc('attieke-hero', 800), // même fichier que la 1re diapositive du hero : un seul téléchargement
+  sushi: first?.image ? productSrc(first.image, 480) : '',
+};
 ---
-<div class="intro" data-intro>
-  <div class="intro__inner">
-    <img class="intro__mark" src="/assets/brand/05_ivoire_sur_brun-transparent.svg" alt="" aria-hidden="true" width="200" height="240" decoding="async" />
-    <span class="intro__rule" aria-hidden="true"></span>
+<div class="intro" data-intro aria-hidden="true">
+  <div class="intro__stage">
+    <canvas class="intro__canvas" data-intro-canvas width="720" height="720"
+      data-manioc={sources.manioc} data-attieke={sources.attieke} data-sushi={sources.sushi}></canvas>
+    <p class="intro__caption" data-intro-caption>
+      {labels.map((l, i) => <span data-step={i}>{l}</span>)}
+    </p>
+    <span class="intro__rule"></span>
   </div>
-  <button type="button" class="intro__skip eyebrow" data-skip-intro>{t('a11y.skipIntro')}</button>
+  <img class="intro__mark" src="/assets/brand/05_ivoire_sur_brun-transparent.svg" alt="" width="200" height="240" decoding="async" />
 </div>
+<button type="button" class="intro__skip eyebrow" data-skip-intro>{t('a11y.skipIntro')}</button>
+
+<script>
+  import { runIntro } from '../scripts/intro';
+  runIntro();
+</script>
+
 <style is:global>
-  .intro { display: none; }
+  .intro, .intro__skip { display: none; }
   html.has-intro .intro {
     display: grid; place-items: center; position: fixed; inset: 0; z-index: var(--z-intro);
-    background: var(--brun-900); color: var(--ivoire-100);
-    animation: intro-up 0.5s var(--ease-in-out) 0.75s forwards;
+    background: var(--brun-900); color: var(--ivoire-100); overflow: hidden;
   }
-  .intro__inner { display: grid; justify-items: center; gap: var(--space-5); }
-  .intro__mark { height: clamp(96px, 16vw, 150px); width: auto; clip-path: inset(100% 0 0 0); animation: intro-mask 0.55s var(--ease-out) 0.05s forwards; }
-  .intro__rule { width: clamp(80px, 12vw, 140px); height: var(--rule-weight); background: var(--orange-500); transform: scaleX(0);
-    transform-origin: left; animation: intro-rule 0.45s var(--ease-out) 0.35s forwards; }
-  .intro__skip { position: absolute; right: var(--space-5); bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
-    min-height: var(--tap); padding-inline: var(--space-4); color: var(--sable-300); }
-  html.intro-done .intro { display: none; }
-  @keyframes intro-mask { to { clip-path: inset(0 0 0 0); } }
-  @keyframes intro-rule { to { transform: scaleX(1); } }
-  @keyframes intro-up { to { transform: translateY(-100%); } }
+  html.has-intro .intro__skip { display: inline-flex; align-items: center; position: fixed; z-index: calc(var(--z-intro) + 1);
+    right: var(--space-5); bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    min-height: var(--tap); padding-inline: var(--space-4); color: var(--sable-300); background: none; border: 0; cursor: pointer; }
+  html.has-intro .intro__skip:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+  .intro__stage { display: grid; justify-items: center; gap: var(--space-4); }
+  .intro__canvas { width: min(78vw, 46vh, 400px); height: auto; aspect-ratio: 1; }
+  .intro__caption { position: relative; height: 1.4em; margin: 0; min-width: 16ch; text-align: center;
+    font-family: var(--font-display); font-style: italic; font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.2; color: var(--ivoire-100); }
+  .intro__caption span { position: absolute; inset: 0; opacity: 0; transform: translateY(40%); white-space: nowrap;
+    transition: opacity 0.45s var(--ease-out), transform 0.6s var(--ease-out); }
+  .intro__caption span[data-on] { opacity: 1; transform: none; }
+  .intro__caption span[data-off] { opacity: 0; transform: translateY(-40%); }
+  .intro__rule { width: clamp(64px, 10vw, 120px); height: var(--rule-weight); background: var(--orange-500);
+    transform: scaleX(var(--p, 0)); transform-origin: left; }
+  .intro__mark { position: absolute; left: 50%; top: 50%; height: clamp(88px, 14vw, 140px); width: auto;
+    transform: translate(-50%, -50%); opacity: 0; clip-path: inset(100% 0 0 0); pointer-events: none; }
+  html.has-intro .intro[data-phase='mark'] .intro__stage { opacity: 0; transform: scale(0.96); transition: opacity 0.35s var(--ease-in-out), transform 0.5s var(--ease-in-out); }
+  html.has-intro .intro[data-phase='mark'] .intro__mark { opacity: 1; clip-path: inset(0 0 0 0); transition: clip-path 0.55s var(--ease-out) 0.3s, opacity 0.2s 0.3s; }
+  html.has-intro .intro[data-phase='leave'] { transform: translateY(-100%); transition: transform 0.6s var(--ease-in-out); }
+  html.has-intro .intro[data-phase='leave'] .intro__mark { opacity: 1; clip-path: inset(0 0 0 0); }
+  html.has-intro .intro[data-phase='leave'] .intro__stage { opacity: 0; }
+  html.intro-done .intro, html.intro-done .intro__skip { display: none; }
 </style>

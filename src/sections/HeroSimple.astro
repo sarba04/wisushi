@@ -1,39 +1,97 @@
 ---
 /**
- * S1 — Hero, sur la base simple du menu numérique (zip « Menu Studio ») :
- * bloc brun à gauche (eyebrow, titre, accroche, repère carte, deux actions), vraie photo à droite.
- * Mobile : la photo d'abord, puis le texte. La photo est l'élément LCP (seule image non lazy).
+ * S1 — Hero : bloc brun (accroche quoi / comment / pourquoi, deux actions) + panorama en diapositives.
+ *
+ * Diapositives : 1. le manioc (vraie photo `manioc-hero` dès qu'elle est déposée dans public/assets/photos,
+ * sinon l'attiéké, le manioc en semoule) → 2 à 5. les créations de la carte, présentées en perspective
+ * sur leur propre fond flouté, avec nom, pièces et prix (source unique : products.json / Supabase).
+ *
+ * Défilement : une diapositive toutes les ~4,5 s, révélée en volet panoramique, avec un lent travelling.
+ * Pause : bouton dédié, survol, focus clavier, onglet masqué ou hero hors écran.
+ * Sans JS : seule la première diapositive est visible. Mouvement réduit : pas de défilement automatique,
+ * pas de travelling ; les repères restent cliquables. La première image est l'élément LCP (seule non lazy).
  */
+import { existsSync } from 'node:fs';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
-import { t, lines, d } from '../content/i18n';
-import { photoSrc, photoSrcset, photoSize } from '../lib/image';
+import { t, lines, d, list, isDraftText, clean } from '../content/i18n';
+import { photoSrc, photoSrcset, photoSize, productSrc, productSrcset } from '../lib/image';
 import { getAvailableProducts } from '../lib/products';
-const live = await getAvailableProducts();
+
+const live = (await getAvailableProducts()).sort((a, b) => a.order - b.order);
+const shown = live.filter((p) => p.image);
 const from = Math.min(...live.map((p) => p.price));
 const pieces = live.every((p) => p.pieces === live[0]?.pieces) ? live[0]?.pieces : null;
 const pill = pieces
   ? t('hero.factMenu', { n: live.length, pieces, price: from })
   : t('hero.factMenu', { n: live.length, pieces: '', price: from }).replace(' ·  pièces', '');
-const img = 'rolls-coulis-rouge';
-const size = photoSize(img, 1280);
+
+/* Première diapositive : la vraie photo de manioc si elle existe, sinon l'attiéké (manioc en semoule). */
+const hasManioc = existsSync(new URL('../../public/assets/photos/manioc-hero-800.webp', import.meta.url));
+const lead = hasManioc
+  ? { img: 'manioc-hero', alt: t('hero.maniocAlt'), title: t('hero.maniocCaption'), text: t('hero.maniocText'), focal: '50% 55%' }
+  : { img: 'attieke-hero', alt: t('hero.attiekeAlt'), title: t('hero.attiekeCaption'), text: t('hero.attiekeText'), focal: '62% 50%' };
+const leadSize = photoSize(lead.img, 800);
+const total = shown.length + 1;
+const points = list<{ k: string; v: string }[]>('hero.points');
 ---
 <section class="hs" id="accueil" data-theme="dark" aria-labelledby="hero-title" data-hero>
   <div class="hs__inner">
-    <figure class="hs__media" data-hero-figure>
-      <picture>
-        <source type="image/webp" srcset={photoSrcset(img)} sizes="(min-width: 1024px) 55vw, 100vw" />
-        <img src={photoSrc(img, 800)} alt={t('hero.imageAlt')} width={size.width} height={size.height} fetchpriority="high" decoding="async" />
-      </picture>
-    </figure>
+    <div class="hs__media" data-hero-figure data-slides aria-roledescription="carrousel" aria-label={t('hero.slidesLabel')} role="region">
+      <div class="hs__track" data-slide-live aria-live="off">
+        {/* 1 — le manioc */}
+        <div class="hs__slide hs__slide--photo" data-slide data-active role="group" aria-roledescription="diapositive" aria-label={t('hero.slideLabel', { n: 1, total })}>
+          <picture class="hs__photo">
+            <source type="image/webp" srcset={photoSrcset(lead.img)} sizes="(min-width: 1024px) 55vw, 100vw" />
+            <img src={photoSrc(lead.img, 800)} alt={lead.alt} width={leadSize.width} height={leadSize.height} fetchpriority="high" decoding="async" style={`object-position:${lead.focal}`} />
+          </picture>
+          <p class="hs__cap"><span class="hs__cap-name">{lead.title}</span><span class="hs__cap-text">{lead.text}</span></p>
+        </div>
+        {/* 2 à 5 — les créations, en perspective */}
+        {shown.map((p, i) => (
+          <div class="hs__slide hs__slide--product" data-slide inert role="group" aria-roledescription="diapositive" aria-label={t('hero.slideLabel', { n: i + 2, total })}>
+            <img class="hs__backdrop" src={productSrc(p.image, 480)} alt="" width="480" height="600" loading="lazy" decoding="async" aria-hidden="true" />
+            <div class="hs__stage">
+              <figure class="hs__card">
+                <img src={productSrc(p.image, 800)} srcset={productSrcset(p.image)} sizes="(min-width: 1024px) 26vw, 46vw" alt={p.imageAlt || p.name}
+                  width="800" height="1000" loading="lazy" decoding="async" style={`object-position:${p.focalPoint}`} />
+              </figure>
+            </div>
+            <a class="hs__cap hs__cap--product" href={`#creation-${p.id}`}>
+              <span class="hs__cap-text">{p.pieces} pièces</span>
+              <span class="hs__cap-name">{p.name}</span>
+              <span class="hs__cap-price tabular">{p.price} {p.currency}</span>
+              <span class="hs__cap-go">{t('hero.productView')}<Icon name="arrow" size={16} /></span>
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <div class="hs__controls" data-slide-controls hidden>
+        <div class="hs__dots">
+          <button type="button" class="hs__dot" data-slide-go="0" aria-label={t('hero.slideGo', { name: lead.title })} aria-current="true"><span class="hs__dot-fill"></span></button>
+          {shown.map((p, i) => (
+            <button type="button" class="hs__dot" data-slide-go={i + 1} aria-label={t('hero.slideGo', { name: p.name })}><span class="hs__dot-fill"></span></button>
+          ))}
+        </div>
+        <button type="button" class="hs__toggle" data-slide-toggle aria-label={t('hero.pause')} data-label-pause={t('hero.pause')} data-label-play={t('hero.play')}>
+          <svg class="hs__ico-pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          <svg class="hs__ico-play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+        </button>
+      </div>
+    </div>
 
     <div class="hs__copy" data-hero-content>
       <p class="eyebrow hs__eyebrow">{t('hero.eyebrow')}</p>
       <h1 class="hs__title" id="hero-title" {...d('hero.title')}>
         {lines('hero.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}
       </h1>
-      <p class="hs__sub" {...d('hero.subtitle')}>{t('hero.subtitle')}</p>
+      <dl class="hs__points" aria-label={t('hero.pointsLabel')}>
+        {points.map((pt) => (
+          <div class="hs__point" {...(isDraftText(pt.v) ? { 'data-draft': '' } : {})}><dt>{pt.k}</dt><dd>{clean(pt.v)}</dd></div>
+        ))}
+      </dl>
       <p class="hs__pill">{pill}</p>
       <div class="hs__ctas">
         <Button href="#carte" variant="primary" size="lg">{t('hero.ctaSecondary')}<Icon name="arrow-down" size={18} /></Button>
@@ -43,41 +101,232 @@ const size = photoSize(img, 1280);
   </div>
 </section>
 
+<script>
+  /* Panorama du hero : défilement automatique, accessible et économe (pause hors écran / onglet masqué). */
+  const root = document.querySelector<HTMLElement>('[data-slides]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-slide-go]')];
+    const toggle = root.querySelector<HTMLButtonElement>('[data-slide-toggle]')!;
+    const liveRegion = root.querySelector<HTMLElement>('[data-slide-live]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let userPaused = reduce; // mouvement réduit : rien ne défile tout seul
+    let hover = false, focus = false, visible = true;
+
+    const preload = (s?: HTMLElement) => s?.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+
+    const state = () => {
+      const paused = userPaused || hover || focus || !visible || document.hidden;
+      root.toggleAttribute('data-paused', paused);
+      toggle.setAttribute('aria-label', userPaused ? toggle.dataset.labelPlay! : toggle.dataset.labelPause!);
+      toggle.toggleAttribute('data-playing', !userPaused);
+      liveRegion.setAttribute('aria-live', userPaused ? 'polite' : 'off');
+    };
+
+    const go = (n: number) => {
+      const prev = index;
+      index = (n + slides.length) % slides.length;
+      if (index === prev) return;
+      slides.forEach((s, k) => {
+        const on = k === index;
+        s.toggleAttribute('data-active', on);
+        s.toggleAttribute('data-prev', k === prev);
+        if (on) s.setAttribute('data-entered', '');
+        s.inert = !on;
+      });
+      dots.forEach((dot, k) => {
+        if (k === index) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
+        dot.toggleAttribute('data-done', k < index);
+      });
+      // Relance la jauge du repère actif (nouvelle animation CSS).
+      const fill = dots[index]?.firstElementChild as HTMLElement | null;
+      if (fill) { fill.style.animation = 'none'; void fill.offsetWidth; fill.style.animation = ''; }
+      preload(slides[(index + 1) % slides.length]);
+    };
+
+    // Fin de la jauge du repère actif → diapositive suivante.
+    dots.forEach((dot, k) => dot.firstElementChild?.addEventListener('animationend', () => { if (k === index) go(index + 1); }));
+    dots.forEach((dot, k) => dot.addEventListener('click', () => { preload(slides[k]); go(k); }));
+    toggle.addEventListener('click', () => { userPaused = !userPaused; state(); });
+    // La diapositive précédente disparaît une fois le volet refermé.
+    slides.forEach((s) => s.addEventListener('animationend', (e) => {
+      if ((e as AnimationEvent).animationName.includes('hs-wipe')) slides.forEach((o) => { if (o !== s) o.removeAttribute('data-prev'); });
+    }));
+
+    root.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') { hover = true; state(); } });
+    root.addEventListener('pointerleave', () => { hover = false; state(); });
+    root.addEventListener('focusin', () => { focus = true; state(); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { focus = false; state(); } });
+    document.addEventListener('visibilitychange', state);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; state(); }, { threshold: 0.2 }).observe(root);
+
+    // Clavier : flèches gauche/droite sur les repères.
+    root.querySelector('.hs__dots')?.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+      e.preventDefault();
+      go(index + (k === 'ArrowRight' ? 1 : -1));
+      dots[index].focus();
+    });
+
+    root.querySelector<HTMLElement>('[data-slide-controls]')!.hidden = false;
+    root.setAttribute('data-ready', '');
+    // L'intro (si elle joue) recouvre le hero : le défilement attend sa fin.
+    const h = document.documentElement;
+    if (h.classList.contains('has-intro') && !h.classList.contains('intro-done')) {
+      root.setAttribute('data-wait', '');
+      new MutationObserver((_, o) => { if (h.classList.contains('intro-done')) { root.removeAttribute('data-wait'); o.disconnect(); } })
+        .observe(h, { attributes: true, attributeFilter: ['class'] });
+    }
+    state();
+    const later = () => setTimeout(() => preload(slides[1]), 1200);
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+  }
+</script>
+
 <style>
-  .hs { position: relative; isolation: isolate; overflow: clip; background: var(--brun-900); color: var(--ivoire-100); }
+  .hs { position: relative; isolation: isolate; overflow: clip; background: var(--brun-900); color: var(--ivoire-100); --hs-dur: 4.6s; }
   .hs__inner { display: grid; max-width: var(--container); margin-inline: auto; }
-  .hs__media { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--brun-950); }
-  .hs__media picture { position: absolute; inset: 0; display: block; }
-  .hs__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+
+  /* — Le panorama — */
+  .hs__media { position: relative; margin: 0; aspect-ratio: 1; overflow: hidden; background: var(--brun-950); }
+  .hs__track { position: absolute; inset: 0; }
+  .hs__slide { position: absolute; inset: 0; overflow: hidden; background: var(--brun-950); }
+  .hs__slide:not([data-active]):not([data-prev]) { visibility: hidden; }
+  .hs__slide[data-active] { z-index: 2; }
+  .hs__slide[data-prev] { z-index: 1; }
+
+  .hs__photo { position: absolute; inset: 0; display: block; }
+  .hs__photo img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+
+  /* Créations : fond flouté de la même photo, carte nette en perspective. */
+  .hs__backdrop { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(26px) saturate(1.15) brightness(0.42); transform: scale(1.1); }
+  .hs__slide--product::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 60% 45%, rgb(38 20 10 / 0) 30%, rgb(38 20 10 / 0.55)); }
+  .hs__stage { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; perspective: 1400px; padding-bottom: 22%; }
+  .hs__card { position: relative; margin: 0; height: 74%; aspect-ratio: 4 / 5; border-radius: var(--radius-card, 8px); overflow: hidden;
+    transform: rotateY(-14deg) rotateX(4deg) rotateZ(-1deg); transform-style: preserve-3d;
+    box-shadow: 0 2px 0 rgb(247 233 216 / 0.06) inset, 30px 40px 60px -20px rgb(0 0 0 / 0.65), 6px 8px 18px rgb(0 0 0 / 0.35); }
+  .hs__card img { width: 100%; height: 100%; object-fit: cover; }
+  /* Reflet de vitrine : un voile clair très léger, comme une photo posée sous verre. */
+  .hs__card::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgb(247 233 216 / 0.16), rgb(247 233 216 / 0) 38%); }
+
+  /* Légende */
+  .hs__cap { position: absolute; z-index: 3; left: var(--page-margin); right: var(--page-margin); bottom: calc(var(--space-6) + 20px);
+    display: grid; gap: 2px; margin: 0; color: var(--ivoire-100); text-decoration: none; text-shadow: 0 1px 12px rgb(0 0 0 / 0.5); }
+  .hs__slide--photo::after { content: ''; position: absolute; inset: 45% 0 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgb(38 20 10 / 0), rgb(38 20 10 / 0.78)); }
+  .hs__cap-name { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.05; }
+  .hs__cap-text { font-size: var(--fs-small); color: var(--sable-200); letter-spacing: 0.02em; }
+  .hs__cap-price { font-size: var(--fs-body); font-weight: 600; color: var(--ivoire-100); }
+  .hs__cap--product { justify-items: start; grid-template-columns: auto; }
+  .hs__cap-go { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-size: var(--fs-small); font-weight: 500; color: var(--ivoire-100);
+    text-shadow: none; }
+  .hs__cap-go :global(svg) { transition: transform var(--dur-micro, 0.2s) var(--ease-out); }
+  .hs__cap--product:hover .hs__cap-go :global(svg) { transform: translateX(4px); }
+  .hs__cap--product:hover .hs__cap-name { text-decoration: underline; text-decoration-color: var(--orange-500); text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
+
+  /* Repères + pause */
+  .hs__controls { position: absolute; z-index: 4; left: var(--page-margin); right: var(--page-margin); bottom: var(--space-3);
+    display: flex; align-items: center; gap: var(--space-3); }
+  .hs__controls[hidden] { display: none; }
+  .hs__dots { flex: 1; display: flex; gap: 6px; }
+  .hs__dot { flex: 1; position: relative; height: var(--tap); min-width: 24px; padding: 0; background: none; border: 0; cursor: pointer; }
+  .hs__dot::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgb(247 233 216 / 0.28); }
+  .hs__dot-fill { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--orange-500); transform: scaleX(0); transform-origin: left; }
+  .hs__dot[data-done] .hs__dot-fill { transform: scaleX(1); }
+  .hs__dot[aria-current] .hs__dot-fill { transform: scaleX(1); }
+  .hs__media[data-ready]:not([data-paused]):not([data-wait]) .hs__dot[aria-current] .hs__dot-fill { animation: hs-fill var(--hs-dur) linear both; }
+  .hs__media[data-ready][data-paused] .hs__dot[aria-current] .hs__dot-fill,
+  .hs__media[data-ready][data-wait] .hs__dot[aria-current] .hs__dot-fill { animation: hs-fill var(--hs-dur) linear both; animation-play-state: paused; }
+  .hs__dot:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+  .hs__toggle { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%;
+    border: var(--hairline) solid rgb(247 233 216 / 0.4); background: rgb(38 20 10 / 0.45); color: var(--ivoire-100); cursor: pointer;
+    transition: background var(--dur-micro, 0.2s) var(--ease-out); }
+  .hs__toggle:hover { background: rgb(38 20 10 / 0.75); }
+  .hs__toggle:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+  .hs__ico-play, .hs__toggle[data-playing] .hs__ico-pause { display: block; }
+  .hs__ico-pause, .hs__toggle[data-playing] .hs__ico-play { display: none; }
+
+  /* — Le texte — */
   .hs__copy { display: grid; align-content: center; justify-items: start; gap: var(--space-5);
     padding: var(--space-7) var(--page-margin) var(--space-8); }
   .hs__eyebrow { color: var(--sable-300); }
-  .hs__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.75rem, 7vw, 5.5rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; }
+  .hs__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.75rem, 6.4vw, 5.25rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; }
   .hs__title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
   .hs__title .line > span { display: block; }
   .hs__title :global(em) { color: var(--orange-500); }
-  .hs__sub { max-width: 44ch; color: var(--sable-200); font-size: var(--fs-body); line-height: 1.6; }
-  .hs__pill { display: inline-flex; padding: var(--space-2) var(--space-4); border: var(--hairline) solid var(--brun-700); border-radius: 999px;
+  .hs__points { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-5) 0 0; border-top: var(--hairline) solid var(--brun-700); max-width: 46ch; }
+  .hs__point { display: grid; grid-template-columns: 7.5em 1fr; gap: var(--space-3); align-items: baseline; }
+  .hs__point dt { font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange-500); }
+  .hs__point dd { margin: 0; color: var(--ivoire-100); font-size: var(--fs-small); line-height: 1.5; }
+  .hs__pill { display: inline-flex; margin: 0; padding: var(--space-2) var(--space-4); border: var(--hairline) solid var(--brun-700); border-radius: 999px;
     font-size: var(--fs-small); color: var(--sable-200); }
   .hs__ctas { justify-self: stretch; display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
   .hs__ctas :global(.btn--secondary) { --btn-fg: var(--ivoire-100); }
 
-  @media (min-width: 1024px) {
-    .hs__inner { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); min-height: min(calc(100svh - var(--header-h)), 820px); }
-    .hs__media { order: 2; aspect-ratio: auto; }
-    .hs__copy { order: 1; padding: var(--space-9) var(--space-8) var(--space-9) var(--page-margin); }
-    /* Fondu brun vers la photo, comme la base : le texte et l'image se lisent comme un seul bloc. */
-    .hs__media::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background: linear-gradient(90deg, var(--brun-900), rgb(58 31 15 / 0) 38%); }
+  /* Mobile et tablette : la carte se pose à droite, la légende à gauche. */
+  @media (max-width: 1023px) {
+    .hs__stage { padding: 4% 4% 20% 44%; }
+    .hs__card { height: 70%; }
+    .hs__cap--product { right: 58%; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) { .hs__media { aspect-ratio: 16 / 10; } }
+  @media (max-width: 479px) {
+    .hs__point { grid-template-columns: 1fr; gap: 2px; }
+    .hs__cap { bottom: calc(var(--space-5) + 20px); }
+    .hs__cap-name { font-size: 1.375rem; }
   }
 
-  :global(html.motion) .hs__media img { animation: hs-zoom 1.8s var(--ease-out) both; }
+  @media (min-width: 1024px) {
+    .hs__inner { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); min-height: min(calc(100svh - var(--header-h)), 860px); }
+    .hs__media { order: 2; aspect-ratio: auto; }
+    .hs__copy { order: 1; padding: var(--space-8) var(--space-8) var(--space-8) var(--page-margin); }
+    /* Fondu brun vers la photo : le texte et l'image se lisent comme un seul bloc. */
+    .hs__media::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      background: linear-gradient(90deg, var(--brun-900), rgb(58 31 15 / 0) 30%); }
+    .hs__stage { padding: 0 0 16% 18%; }
+    .hs__card { height: 62%; }
+    .hs__cap, .hs__controls { left: 22%; right: var(--space-6); }
+  }
+
+  /* — Mouvement — */
+  /* Entrée du hero */
+  :global(html.motion) .hs__slide[data-active]:first-child .hs__photo img { animation: hs-zoom 1.8s var(--ease-out) both; }
   :global(html.motion) .hs__title .line > span { animation: hs-line 1s var(--ease-out) both; animation-delay: calc(0.2s + var(--l) * 0.1s); }
-  :global(html.motion) :is(.hs__eyebrow, .hs__sub, .hs__pill, .hs__ctas) { animation: hs-fade 0.8s var(--ease-out) 0.55s both; }
+  :global(html.motion) :is(.hs__eyebrow, .hs__points, .hs__pill, .hs__ctas) { animation: hs-fade 0.8s var(--ease-out) 0.55s both; }
+
+  /* Panorama : volet de droite à gauche, travelling lent, carte qui pivote en place. */
+  .hs__media[data-ready] .hs__slide[data-active][data-entered] { animation: hs-wipe 1.1s var(--ease-in-out) both; }
+  .hs__media[data-ready] .hs__slide[data-active] .hs__photo img { animation: hs-pan calc(var(--hs-dur) + 1.6s) linear both; }
+  .hs__media[data-ready] .hs__slide[data-active] .hs__backdrop { animation: hs-drift calc(var(--hs-dur) + 1.6s) linear both; }
+  .hs__media[data-ready] .hs__slide[data-active] .hs__card { animation: hs-card 1.3s var(--ease-out) 0.15s both, hs-float calc(var(--hs-dur) + 1.6s) var(--ease-in-out) 1.2s both; }
+  .hs__media[data-ready] .hs__slide[data-active] .hs__cap { animation: hs-fade 0.7s var(--ease-out) 0.45s both; }
+  .hs__media[data-paused] .hs__slide[data-active] :is(.hs__photo img, .hs__backdrop),
+  .hs__media[data-wait] .hs__slide[data-active] :is(.hs__photo img, .hs__backdrop) { animation-play-state: paused; }
+
   @keyframes hs-zoom { from { transform: scale(1.12); } }
   @keyframes hs-line { from { transform: translateY(105%); } }
   @keyframes hs-fade { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes hs-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes hs-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes hs-pan { from { transform: scale(1.12) translateX(2.5%); } to { transform: scale(1.03) translateX(-2.5%); } }
+  @keyframes hs-drift { from { transform: scale(1.18) translateX(3%); } to { transform: scale(1.1) translateX(-3%); } }
+  @keyframes hs-card {
+    from { opacity: 0; transform: translateX(45%) rotateY(-38deg) rotateX(6deg) rotateZ(-1deg); }
+    to { opacity: 1; transform: rotateY(-14deg) rotateX(4deg) rotateZ(-1deg); }
+  }
+  @keyframes hs-float {
+    0%, 100% { transform: rotateY(-14deg) rotateX(4deg) rotateZ(-1deg); }
+    50% { transform: rotateY(-9deg) rotateX(3deg) rotateZ(-0.5deg) translateY(-1.5%); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    :global(html.motion) :is(.hs__media img, .hs__title .line > span, .hs__eyebrow, .hs__sub, .hs__pill, .hs__ctas) { animation: none; }
+    :global(html.motion) :is(.hs__photo img, .hs__title .line > span, .hs__eyebrow, .hs__points, .hs__pill, .hs__ctas) { animation: none; }
+    .hs__media[data-ready] .hs__slide[data-active] :is(.hs__photo img, .hs__backdrop, .hs__card, .hs__cap) { animation: none; }
+    .hs__media[data-ready] .hs__slide[data-active] { animation: hs-crossfade 0.2s linear both; }
+    @keyframes hs-crossfade { from { opacity: 0; } }
   }
 </style>

@@ -30,6 +30,8 @@ export const site = {
   instagramUrl: env.PUBLIC_INSTAGRAM_URL || '',
   /** [À FOURNIR] */
   tiktokUrl: env.PUBLIC_TIKTOK_URL || '',
+  /** [À FOURNIR] */
+  facebookUrl: env.PUBLIC_FACEBOOK_URL || '',
   /** Staging : bannières de configuration visibles + noindex. */
   isStaging: (env.PUBLIC_STAGING ?? 'true') !== 'false',
   locale: 'fr',

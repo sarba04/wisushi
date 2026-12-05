@@ -1,0 +1,37 @@
+---
+/**
+ * Icônes des réseaux sociaux (Instagram, TikTok, Facebook). Les adresses viennent de src/config/site.ts
+ * (variables PUBLIC_*_URL). Tant qu'un lien n'est pas fourni, l'icône reste visible mais inactive
+ * (pas de faux lien), avec « lien bientôt disponible » pour les lecteurs d'écran.
+ */
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { t } from '../content/i18n';
+interface Props { class?: string; tone?: 'dark' | 'light' }
+const { class: cls, tone = 'dark' } = Astro.props;
+const networks = [
+  { id: 'instagram', label: t('social.instagram'), href: site.instagramUrl },
+  { id: 'tiktok', label: t('social.tiktok'), href: site.tiktokUrl },
+  { id: 'facebook', label: t('social.facebook'), href: site.facebookUrl },
+] as const;
+---
+<ul class:list={['sl', `sl--${tone}`, cls]} role="list">
+  {networks.map((n) => (
+    <li>
+      {n.href
+        ? <a class="sl__item" href={n.href} target="_blank" rel="noopener me" aria-label={t('social.followAria', { network: n.label })}><Icon name={n.id} size={20} /></a>
+        : <span class="sl__item" data-soon role="img" aria-label={t('social.soonAria', { network: n.label })} title={t('social.soonAria', { network: n.label })}><Icon name={n.id} size={20} /></span>}
+    </li>
+  ))}
+</ul>
+<style>
+  .sl { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .sl__item { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%;
+    border: var(--hairline) solid currentColor; color: var(--sl-fg); text-decoration: none;
+    transition: background var(--dur-micro, 0.2s) var(--ease-out), color var(--dur-micro, 0.2s) var(--ease-out), border-color var(--dur-micro, 0.2s) var(--ease-out); }
+  .sl--dark { --sl-fg: var(--ivoire-100); --sl-hover-bg: var(--orange-500); --sl-hover-fg: var(--brun-900); }
+  .sl--light { --sl-fg: var(--brun-900); --sl-hover-bg: var(--brun-900); --sl-hover-fg: var(--ivoire-100); }
+  a.sl__item:hover { background: var(--sl-hover-bg); border-color: var(--sl-hover-bg); color: var(--sl-hover-fg); }
+  a.sl__item:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+  .sl__item[data-soon] { opacity: 0.55; cursor: default; }
+</style>

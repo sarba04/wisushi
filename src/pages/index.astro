@@ -18,7 +18,7 @@ import { site } from '../config/site';
 // « Suivez-nous » n'apparaît qu'une fois au moins un lien Instagram / TikTok renseigné.
 const hasSocial = Boolean(site.instagramUrl || site.tiktokUrl);
 ---
-<BaseLayout home path="/">
+<BaseLayout home intro path="/">
   <!-- Seule transition conservée : la carte recouvre l'accueil (motion uniquement). -->
   <div class="stack"><HeroSimple /><Carte /></div>
   <Galerie />

@@ -1,9 +1,9 @@
 {
   "_lisezmoi": "Tous les textes du site. Un texte qui commence par « [À VALIDER] » est provisoire : il s'affiche sans ce préfixe, et il est surligné en jaune avec ?draft=1. Une fois validé, supprimez simplement le préfixe. *mot* = mot en italique. Un retour à la ligne (\\n) = nouvelle ligne de titre.",
   "meta": {
-    "title": "[À VALIDER] WITISUSHI — Sushi au manioc & produits vivriers",
-    "description": "[À VALIDER] Créations sushi au manioc et aux produits vivriers, à l'allure internationale. Choisissez, puis commandez en un message WhatsApp.",
-    "ogAlt": "WITISUSHI, créations sushi au manioc et aux produits vivriers"
+    "title": "[À VALIDER] WITISUSHI — Sushi au manioc, à Marrakech",
+    "description": "[À VALIDER] Des sushis où l'attiéké, semoule de manioc, remplace le riz. Découvrez la carte, puis commandez en un message WhatsApp.",
+    "ogAlt": "WITISUSHI, sushis au manioc"
   },
   "a11y": {
     "skip": "Aller au contenu",
@@ -37,15 +37,15 @@
     "messageCartLine": "• {qty} × {name} ({pieces} pièces)"
   },
   "hero": {
-    "eyebrow": "Sushi contemporain · Marrakech",
-    "title": "[À VALIDER] Le sushi,\nréinventé par *la matière*.",
-    "subtitle": "[À VALIDER] WITISUSHI crée des sushis contemporains où le manioc rejoint les codes du roulage japonais, pour une expérience précise et ouverte sur le monde.",
+    "eyebrow": "Sushi au manioc · Marrakech",
+    "title": "[À VALIDER] Le sushi,\nroulé *au manioc*.",
+    "subtitle": "[À VALIDER] Chez WITISUSHI, l'attiéké, une semoule de manioc, remplace le riz : étalé à la main sur la nori, puis roulé avec la précision du geste japonais.",
     "ctaSecondary": "Découvrir la carte",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
     "videoLabel": "Vidéo de présentation d'une création WITISUSHI",
     "priceFrom": "À partir de",
-    "factWhat": "Sushi au manioc & produits vivriers",
+    "factWhat": "Sushi au manioc",
     "factMenu": "{n} créations · {pieces} pièces · dès {price} DH",
     "factOrder": "Commande sur WhatsApp · {city}",
     "factsLabel": "En bref",
@@ -53,7 +53,34 @@
     "noteMatterText": "le manioc",
     "noteGesture": "Le geste",
     "noteGestureText": "la précision du roulé",
-    "matterAlt": "Rondelles de manioc fraîchement coupées, en gros plan sur une planche en bois"
+    "matterAlt": "Rondelles de manioc fraîchement coupées, en gros plan sur une planche en bois",
+    "pointsLabel": "WITISUSHI en trois mots",
+    "points": [
+      {
+        "k": "Quoi",
+        "v": "[À VALIDER] Des sushis au manioc, commandés en un message."
+      },
+      {
+        "k": "Comment",
+        "v": "[À VALIDER] L'attiéké remplace le riz, étalé puis roulé à la main."
+      },
+      {
+        "k": "Pourquoi nous",
+        "v": "[À VALIDER] Une recette originale, signée par un chef diplômé."
+      }
+    ],
+    "slidesLabel": "Le manioc et nos créations en images",
+    "slideLabel": "{n} sur {total}",
+    "slideGo": "Afficher : {name}",
+    "pause": "Mettre le défilement en pause",
+    "play": "Reprendre le défilement",
+    "maniocCaption": "Le manioc",
+    "maniocText": "La matière de chaque pièce",
+    "maniocAlt": "[À VALIDER] Racines de manioc fraîches, dont une coupée qui laisse voir sa chair blanche",
+    "attiekeCaption": "L'attiéké",
+    "attiekeText": "Le manioc en semoule, étalé sur la nori",
+    "attiekeAlt": "Feuille de nori couverte d'attiéké, semoule de manioc, garnie de poisson et d'avocat, sur une natte en bambou",
+    "productView": "Voir la création"
   },
   "concept": {
     "number": "02",
@@ -302,7 +329,10 @@
         "alt": "Demi-avocat et couteau sur une assiette en bois",
         "pos": "45% 50%"
       }
-    ]
+    ],
+    "facebook": "Facebook",
+    "followAria": "WITISUSHI sur {network} (nouvel onglet)",
+    "soonAria": "{network} : lien bientôt disponible"
   },
   "footer": {
     "contact": "Contact",
@@ -581,5 +611,14 @@
     "site": "Découvrir le site WITISUSHI",
     "contacts": "Contact",
     "contactsAlso": "Aussi joignable en {country} :"
+  },
+  "intro": {
+    "label": "Ouverture : le manioc devient attiéké, puis sushi",
+    "steps": [
+      "Le manioc",
+      "devient semoule",
+      "puis attiéké",
+      "et se roule en sushi."
+    ]
   }
 }

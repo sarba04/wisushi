@@ -74,7 +74,8 @@ const jsonLd = {
       if (allowDraft && /[?&]draft=1/.test(location.search)) h.classList.add('draft-mode'); // relecture : développement local uniquement
       // Filet de sécurité : si le JS principal ne démarre pas, tout redevient visible.
       setTimeout(function () { if (!window.__wtReady) h.classList.remove('motion', 'has-intro'); }, 3500);
-      if (h.classList.contains('has-intro')) setTimeout(function () { h.classList.add('intro-done'); }, 1300);
+      // Filet de sécurité de l'ouverture : quoi qu'il arrive, le site est visible au bout de 8 s.
+      if (h.classList.contains('has-intro')) setTimeout(function () { h.classList.add('intro-done'); }, 8000);
     })();
   </script>
   {site.plausibleDomain && <script defer data-domain={site.plausibleDomain} src="https://plausible.io/js/script.js"></script>}

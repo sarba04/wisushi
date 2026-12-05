@@ -87,6 +87,10 @@ export const PHOTOS: Record<string, { widths: number[]; ratio: [number, number] 
   'rolls-gambas': { widths: [480, 800, 1280], ratio: [1290, 968] },
   'geste-attieke': { widths: [480, 800], ratio: [931, 1600] },
   'matiere-nori-attieke': { widths: [480, 800], ratio: [1024, 1536] },
+  /* Recadrage carré de matiere-nori-attieke pour le hero (plus léger) */
+  'attieke-hero': { widths: [480, 800], ratio: [1, 1] },
+  /* Vraie photo de manioc du hero : à déposer (480, 800, 1280, 1600) avec scripts/etalonner-photo.py */
+  'manioc-hero': { widths: [480, 800, 1280, 1600], ratio: [3, 2] },
 };
 const photoInfo = (name: string) => PHOTOS[name] ?? { widths: [480, 800], ratio: [4, 3] as [number, number] };
 export const photoSrc = (name: string, w?: number) => {

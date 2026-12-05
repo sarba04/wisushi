@@ -129,7 +129,7 @@ whatsappDisplay: '+33 6 79 74 60 18',
 
 ## Renseigner Instagram et TikTok
 
-Dans Netlify → *Environment variables* : `PUBLIC_INSTAGRAM_URL` et `PUBLIC_TIKTOK_URL`, avec l'adresse complète (`https://…`). Relancez ensuite un déploiement (*Deploys → Trigger deploy*).
+Dans Netlify → *Environment variables* : `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL` et `PUBLIC_FACEBOOK_URL`, avec l'adresse complète (`https://…`). Relancez ensuite un déploiement (*Deploys → Trigger deploy*).
 
 ---
 
