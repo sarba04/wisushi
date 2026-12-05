@@ -17,7 +17,7 @@ const configured = Boolean(site.supabase.url && site.supabase.anonKey);
 ---
 <form class="rf" id={id} data-review-form novalidate data-turnstile-key={site.turnstileSiteKey}
   data-i18n={JSON.stringify({ sending: t('form.sending'), retry: t('form.retry'), network: t('form.networkError'), rate: t('form.rateLimited'),
-    captcha: t('form.captchaError'), notConfigured: t('form.notConfigured'), processing: t('form.photoProcessing') })}>
+    captcha: t('form.captchaError'), notConfigured: t('form.notConfigured'), unavailable: t('form.sendUnavailable'), processing: t('form.photoProcessing') })}>
   <p class="rf__intro muted">{t('form.intro')}</p>
   {!configured && <p class="rf__notice small" role="note">{t('form.notConfigured')}</p>}
 

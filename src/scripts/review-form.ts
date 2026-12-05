@@ -127,7 +127,7 @@ export function initReviewForm(form: HTMLFormElement) {
       const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (res.ok) { track('review_submit', { rating: String(body.rating) }); return success(); }
       const msg = res.status === 429 ? i18n.rate : res.status === 403 ? i18n.captcha
-        : res.status === 404 || res.status === 503 ? i18n.notConfigured : i18n.network;
+        : res.status === 404 || res.status === 503 ? i18n.unavailable : i18n.network;
       fail(msg);
     } catch {
       fail(i18n.network);

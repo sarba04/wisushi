@@ -271,6 +271,7 @@
     "rateLimited": "Vous avez déjà envoyé plusieurs avis aujourd'hui. Merci, réessayez demain.",
     "captchaError": "La vérification anti-spam a échoué. Réessayez.",
     "notConfigured": "Le dépôt d'avis sera ouvert très prochainement.",
+    "sendUnavailable": "Votre avis n'a pas pu être envoyé : le service est momentanément indisponible. Réessayez un peu plus tard, ou écrivez-nous sur WhatsApp.",
     "errorSummary": "Merci de corriger les champs suivants :",
     "close": "Fermer"
   },
