@@ -1,0 +1,148 @@
+---
+/**
+ * S2 — La carte, présentée comme un menu imprimé (base : menu numérique du zip) :
+ * une liste claire, une ligne par création : vignette · nom + pièces · prix · actions.
+ * Chaque création a sa place fixe, alignée sur la même grille : le prix tombe toujours au même endroit.
+ * Actions : « Ajouter » (devient − n +) pour composer une commande, et « Commander » (WhatsApp direct).
+ * Sans JS : seul le lien WhatsApp direct est présent. Données : products.json (ou back office).
+ */
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Icon from '../components/Icon.astro';
+import { t, d, lines } from '../content/i18n';
+import { hasWhatsApp } from '../config/site';
+import { productSrc, productSrcset } from '../lib/image';
+import { getAvailableProducts } from '../lib/products';
+const items = await getAvailableProducts();
+const prices = items.map((p) => p.price);
+const min = Math.min(...prices), max = Math.max(...prices);
+const samePieces = items.every((p) => p.pieces === items[0]?.pieces);
+const meta = samePieces
+  ? t('carte.meta', { pieces: items[0]?.pieces ?? 6, min, max }).split('\n')
+  : [t('carte.metaMixed', { min, max })];
+const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signatures.summaryOne'), many: t('signatures.summaryMany') });
+---
+<section class="ct section" id="carte" data-theme="light" aria-labelledby="ct-title" data-signatures>
+  <div class="container ct__wrap">
+    <header class="ct__head">
+      <div>
+        <p class="eyebrow ct__kicker">{t('carte.eyebrow')}</p>
+        <h2 class="ct__title" id="ct-title" set:html={lines('carte.title').join('<br />')} />
+      </div>
+      <p class="ct__meta">{meta.map((m) => <span>{m}</span>)}</p>
+    </header>
+    <p class="ct__intro">{t('carte.intro')}</p>
+
+    <ol class="ct__list" role="list">
+      {items.map((p) => (
+        <li class="ct__row" id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
+          <div class="ct__thumb">
+            {p.image ? (
+              <img src={productSrc(p.image, 480)} srcset={productSrcset(p.image)} sizes="(min-width: 768px) 112px, 84px"
+                alt={p.imageAlt || p.name} width="480" height="360" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+            ) : (
+              <span class="ct__mono" role="img" aria-label={t('carte.photoSoon')}>
+                <img src="/assets/brand/03_monogramme_WT.svg" alt="" width="300" height="165" loading="lazy" decoding="async" />
+              </span>
+            )}
+          </div>
+          <div class="ct__info">
+            <h3 class="ct__name" id={`ct-${p.id}`}>{p.name}</h3>
+            <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
+            {p.description && <p class="ct__desc">{p.description}</p>}
+          </div>
+          <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
+          <div class="ct__actions">
+            {hasWhatsApp && (
+              <div class="ct__cart" data-cart-ui={p.id} hidden>
+                <button type="button" class="ct__add" data-cart-add={p.id} aria-label={t('signatures.addAria', { name: p.name })}>
+                  <Icon name="plus" size={18} /><span>{t('carte.add')}</span>
+                </button>
+                <div class="ct__step" role="group" aria-label={t('signatures.qtyGroup', { name: p.name })}>
+                  <button type="button" class="ct__step-btn" data-cart-dec={p.id} aria-label={t('signatures.decAria', { name: p.name })}><Icon name="minus" size={18} /></button>
+                  <output class="ct__qty tabular" data-cart-count={p.id} aria-live="polite">0</output>
+                  <button type="button" class="ct__step-btn" data-cart-inc={p.id} aria-label={t('signatures.addAria', { name: p.name })}><Icon name="plus" size={18} /></button>
+                </div>
+              </div>
+            )}
+            <WhatsAppButton product={p} placement="card" variant="secondary" label={t('carte.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="ct__wa" />
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="ct__foot">
+      <p class="ct__note" {...d('carte.note')}>{t('carte.note')}</p>
+      {hasWhatsApp && (
+        <a class="ct__summary" href="#ma-commande" data-open-drawer="cart-drawer" data-cart-summary hidden data-tpl={summaryTpl}>
+          <Icon name="bag" size={20} /><span data-cart-summary-text></span><Icon name="arrow" size={18} />
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ct { background: var(--ivoire-50); }
+  .ct__wrap { max-width: 1080px; }
+  .ct__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
+  .ct__kicker { color: var(--orange-text); }
+  .ct__title { margin: var(--space-3) 0 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h2); line-height: 1; letter-spacing: -0.02em; }
+  .ct__title :global(em) { color: var(--orange-text); }
+  .ct__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--fs-small); color: var(--fg-muted); }
+  .ct__meta span + span::before { content: '· '; }
+  .ct__intro { max-width: 56ch; margin-top: var(--space-5); color: var(--fg-muted); }
+
+  .ct__list { margin: var(--space-7) 0 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
+  /* Une grille commune à toutes les lignes : vignette | nom | prix, puis les actions sous le nom (mobile) ou à droite (desktop). */
+  .ct__row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; grid-template-areas: 'thumb info price' 'actions actions actions';
+    column-gap: var(--space-4); row-gap: var(--space-3); align-items: center; padding: var(--space-5) 0; border-bottom: var(--hairline) solid var(--rule);
+    scroll-margin-top: calc(var(--header-h) + var(--space-5)); }
+  .ct__thumb { grid-area: thumb; align-self: start; width: 84px; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-card); background: var(--sable-200); }
+  .ct__thumb > img { width: 100%; height: 100%; object-fit: cover; }
+  .ct__mono { display: grid; place-items: center; width: 100%; height: 100%; }
+  .ct__mono img { width: 58%; height: auto; opacity: 0.55; }
+  .ct__info { grid-area: info; min-width: 0; }
+  .ct__name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.3rem, 2.4vw, 1.75rem); line-height: 1.1; letter-spacing: -0.01em; }
+  .ct__pieces { margin-top: var(--space-1); font-size: var(--fs-small); color: var(--fg-muted); }
+  .ct__desc { margin-top: var(--space-2); max-width: 48ch; font-size: var(--fs-small); color: var(--fg-muted); }
+  .ct__price { grid-area: price; align-self: start; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.1; white-space: nowrap; }
+  .ct__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: 0.08em; color: var(--orange-text); }
+
+  .ct__actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .ct__actions:not(:has(.ct__cart:not([hidden]))) { grid-template-columns: 1fr; }
+  .ct__cart { display: grid; }
+  .ct__add, .ct__step { width: 100%; justify-content: center; }
+  .ct__step { grid-template-columns: 44px 1fr 44px; }
+  .ct__actions :global(.ct__wa) { width: 100%; }
+  .ct__actions :global(.ct__wa) { min-height: 44px; padding-inline: var(--space-4); }
+  .ct__cart[data-active] .ct__add, .ct__cart:not([data-active]) .ct__step { display: none; }
+  .ct__add { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-4);
+    border: var(--hairline) solid var(--orange-500); border-radius: var(--radius-btn); background: var(--orange-500); color: var(--brun-900);
+    font: 600 var(--fs-small) / 1 var(--font-text); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .ct__step { display: inline-grid; align-items: center; min-height: 44px; border-radius: var(--radius-btn);
+    background: var(--brun-900); color: var(--ivoire-100); }
+  .ct__step-btn { display: grid; place-items: center; height: 44px; border: 0; border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
+  .ct__qty { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1; }
+  .ct__qty[data-bump] { animation: ct-bump 0.4s var(--ease-out); }
+  @keyframes ct-bump { 40% { transform: scale(1.3); color: var(--orange-500); } }
+  .ct__add:active, .ct__step-btn:active { transform: scale(0.96); }
+  @media (hover: hover) {
+    .ct__add:hover { background: var(--orange-400); border-color: var(--orange-400); }
+    .ct__step-btn:hover { background: var(--brun-800); }
+  }
+
+  .ct__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
+  .ct__note { max-width: 60ch; font-size: var(--fs-small); color: var(--fg-muted); }
+  .ct__summary { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100); font-weight: 600; font-size: var(--fs-small); text-decoration: none; }
+
+  @media (min-width: 768px) {
+    .ct__row { grid-template-columns: 112px minmax(0, 1fr) 7.5rem auto; grid-template-areas: 'thumb info price actions'; column-gap: var(--space-6); padding: var(--space-6) 0; }
+    .ct__thumb { width: 112px; align-self: center; }
+    .ct__price { align-self: center; text-align: right; }
+    .ct__meta { display: grid; justify-items: end; text-align: right; }
+    .ct__meta span + span::before { content: none; }
+    .ct__actions { grid-template-columns: 8.5rem 9.5rem; }
+    .ct__actions:not(:has(.ct__cart:not([hidden]))) { grid-template-columns: 9.5rem; }
+  }
+</style>

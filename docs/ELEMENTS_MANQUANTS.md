@@ -111,6 +111,8 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 - ⚠️ Les 3 créations sans photo affichent une « page de titre » claire (monogramme, numéro, « Création signature ») : à remplacer par les vraies photos dans `/admin` → Carte.
 
 
-## Page d'essai /essai (variante inspirée d'un modèle fourni)
-- [ ] Choisir : garder la page principale actuelle, ou basculer l'accueil sur la variante /essai.
-- [ ] Valider la note « Commandé en un message. », le titre « Commander, en trois gestes. » et son intro (`src/content/fr.json` → `essai`).
+## Nouvelle base de l'accueil (menu simple + vraies photos)
+- [ ] ⚠️ Confirmer quelle création montre chaque photo (aujourd'hui seule « Crunchy Truite Avocat » a une vignette, toujours [À CONFIRMER]).
+- [ ] ⚠️ Rolls de gambas et nori-attiéké-avocat apparaissent dans « En images » mais pas à la carte : nom + prix pour les ajouter, ou les retirer.
+- [ ] Valider le titre du hero (« Le sushi, réinventé par la matière »), les légendes de « En images », le texte du savoir-faire et le manifeste (`fr.json` → `hero`, `galerie`, `geste`, `manifeste`).
+- [ ] Les visuels « Creative Studio » du zip sont générés : non utilisés comme photos produit (règle du brief).

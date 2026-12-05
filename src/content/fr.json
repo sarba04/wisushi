@@ -22,7 +22,8 @@
     "craft": "Savoir-faire",
     "reviews": "Avis",
     "order": "Commander",
-    "infos": "Infos"
+    "infos": "Infos",
+    "gallery": "En images"
   },
   "whatsapp": {
     "cta": "Commander sur WhatsApp",
@@ -36,9 +37,9 @@
     "messageCartLine": "• {qty} × {name} ({pieces} pièces)"
   },
   "hero": {
-    "eyebrow": "Sushi · Manioc · Vivriers",
-    "title": "[À VALIDER] Le manioc,\n*roulé* avec précision.",
-    "subtitle": "[À VALIDER] Des sushis qui intègrent le manioc et les produits vivriers. Choisissez votre création, commandez en un message WhatsApp.",
+    "eyebrow": "Sushi contemporain · Marrakech",
+    "title": "[À VALIDER] Le sushi,\nréinventé par *la matière*.",
+    "subtitle": "[À VALIDER] WITISUSHI crée des sushis contemporains où le manioc rejoint les codes du roulage japonais, pour une expérience précise et ouverte sur le monde.",
     "ctaSecondary": "Découvrir la carte",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
@@ -485,23 +486,73 @@
     "contact": "Nous écrire sur WhatsApp",
     "reviewLink": "Laisser un avis"
   },
-  "essai": {
-    "_note": "Page d'essai /essai : variante visuelle inspirée d'un modèle fourni par le client. Non indexée.",
-    "metaTitle": "WITISUSHI — Essai de mise en page",
-    "note": "[À VALIDER] Commandé\nen un message.",
-    "mockLabel": "Illustration : la carte WITISUSHI sur téléphone et le message WhatsApp préparé automatiquement.",
-    "mockTitle": "La carte",
-    "mockMeta": "{n} créations · {pieces} pièces",
-    "mockCart": "Ma commande · {n} créations",
-    "waTitle": "Message prêt à envoyer",
-    "checks": [
-      "Commande en un message WhatsApp",
-      "Sans compte ni application",
-      "Dès {price} DH les {pieces} pièces"
+  "carte": {
+    "eyebrow": "La carte",
+    "title": "Quatre *créations*.",
+    "meta": "{pieces} pièces par création\n{min} à {max} DH",
+    "metaMixed": "De {min} à {max} DH",
+    "intro": "Choisissez vos créations, ajoutez-les à votre commande, puis envoyez-la en un seul message WhatsApp.",
+    "note": "[À VALIDER] Livraison, retrait et paiement se confirment avec vous au moment de la commande, sur WhatsApp.",
+    "add": "Ajouter",
+    "order": "Commander",
+    "photoSoon": "Photo de la création bientôt disponible"
+  },
+  "galerie": {
+    "eyebrow": "En images",
+    "title": "[À VALIDER] Telles qu'elles\nsont *servies*.",
+    "intro": "[À VALIDER] De vraies photos de nos créations, sans retouche du contenu de l'assiette. La carte du moment est présentée plus haut.",
+    "items": [
+      {
+        "src": "nori-attieke-avocat",
+        "caption": "Nori, attiéké, avocat, pak choï",
+        "detail": "Sauce spicy mayo",
+        "alt": "Rouleaux de nori garnis d'attiéké, d'avocat et de pak choï, nappés de mayonnaise épicée et de coulis rouge, sur un plat noir texturé",
+        "focal": "50% 40%",
+        "shape": "tall"
+      },
+      {
+        "src": "plateau-nigiris-rolls",
+        "caption": "Nigiris et rolls",
+        "detail": "Poisson et avocat",
+        "alt": "Plateau noir de nigiris et de rolls au poisson et à l'avocat, posé sur une table en bois",
+        "focal": "50% 55%",
+        "shape": "wide"
+      },
+      {
+        "src": "rolls-gambas",
+        "caption": "Rolls de gambas",
+        "detail": "Avocat, teriyaki et mayo",
+        "alt": "Rolls aux gambas recouverts de tranches d'avocat, de sauce teriyaki et de mayonnaise, sur fond noir",
+        "focal": "40% 45%",
+        "shape": "square"
+      }
+    ]
+  },
+  "geste": {
+    "eyebrow": "Savoir-faire",
+    "title": "[À VALIDER] Le manioc prend\nla place *du riz*.",
+    "text": "[À VALIDER] Sur la feuille de nori, l'attiéké, une semoule de manioc, remplace le riz. Il est étalé à la main, garni, puis roulé avec la précision du geste japonais.",
+    "photos": [
+      {
+        "src": "geste-attieke",
+        "caption": "L'attiéké étalé à la main sur la nori",
+        "alt": "Deux mains étalent de l'attiéké sur une feuille de nori posée sur une natte en bambou",
+        "focal": "50% 45%"
+      },
+      {
+        "src": "matiere-nori-attieke",
+        "caption": "Poisson et avocat posés sur l'attiéké",
+        "alt": "Feuille de nori couverte d'attiéké, garnie de lamelles de poisson et d'avocat, sur une natte en bambou",
+        "focal": "50% 50%"
+      }
     ],
-    "stepsEyebrow": "Comment commander",
-    "stepsTitle": "[À VALIDER] Commander,\nen trois gestes.",
-    "stepsIntro": "[À VALIDER] Pas de compte, pas d'application : vous choisissez, le message se prépare tout seul, nous confirmons avec vous.",
-    "stepsLink": "Voir la carte"
+    "markers": [
+      "Une cuisine signée par un chef diplômé",
+      "Plus de trois ans d'expérience professionnelle",
+      "Le chef à l'origine de WITISUSHI"
+    ]
+  },
+  "manifeste": {
+    "text": "[À VALIDER] Une autre lecture du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*."
   }
 }

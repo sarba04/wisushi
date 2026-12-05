@@ -74,3 +74,26 @@ export const ambianceSrcset = (name: string) => PRODUCT_WIDTHS.map((w) => `${amb
 export const isAmbiance = (name: string) => /^(craft|social)-/.test(name);
 export const anySrc = (name: string, w: number) => (isAmbiance(name) ? ambianceSrc(name, w) : productSrc(name, w));
 export const anySrcset = (name: string) => (isAmbiance(name) ? ambianceSrcset(name) : productSrcset(name));
+
+/**
+ * Vraies photos (public/assets/photos/<nom>-<largeur>.webp), tirées des prises de vue retouchées fournies.
+ * Les largeurs dépendent de la taille de l'original : on n'agrandit jamais une photo.
+ */
+export const PHOTOS: Record<string, { widths: number[]; ratio: [number, number] }> = {
+  'rolls-coulis-rouge': { widths: [480, 800, 1280, 1600], ratio: [4, 3] },
+  'rolls-sauce-assiette': { widths: [480, 800, 1280, 1600], ratio: [4, 3] },
+  'nori-attieke-avocat': { widths: [480, 800, 1280, 1600], ratio: [3, 4] },
+  'plateau-nigiris-rolls': { widths: [480, 800, 1280], ratio: [1448, 1086] },
+  'rolls-gambas': { widths: [480, 800, 1280], ratio: [1290, 968] },
+  'geste-attieke': { widths: [480, 800], ratio: [931, 1600] },
+  'matiere-nori-attieke': { widths: [480, 800], ratio: [1024, 1536] },
+};
+const photoInfo = (name: string) => PHOTOS[name] ?? { widths: [480, 800], ratio: [4, 3] as [number, number] };
+export const photoSrc = (name: string, w?: number) => {
+  const ws = photoInfo(name).widths;
+  const width = w && ws.includes(w) ? w : ws[Math.min(1, ws.length - 1)];
+  return `/assets/photos/${name}-${width}.webp`;
+};
+export const photoSrcset = (name: string) => photoInfo(name).widths.map((w) => `/assets/photos/${name}-${w}.webp ${w}w`).join(', ');
+/** Dimensions intrinsèques (pour width/height : pas de décalage de mise en page). */
+export const photoSize = (name: string, w = 800) => { const [a, b] = photoInfo(name).ratio; return { width: w, height: Math.round((w * b) / a) }; };
