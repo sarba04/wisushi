@@ -112,7 +112,7 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 
 
 ## Nouvelle base de l'accueil (menu simple + vraies photos)
-- [ ] ⚠️ Confirmer quelle création montre chaque photo (aujourd'hui seule « Crunchy Truite Avocat » a une vignette, toujours [À CONFIRMER]).
+- [ ] ⚠️ Confirmer les vignettes de la carte, attribuées par supposition : sushi-01 → Crunchy Truite Avocat ; sushi-03 (vidéo du 05/11 18h51) → Crunchy Thon Avocat ; sushi-04 (vidéo du 08/11) → Makis Thon Frit Avocat ; sushi-05 (vidéo du 19/11) → Makis Truite Frite Avocat. Les trois dernières sont extraites de vidéos (qualité limitée) : de vraies photos seraient meilleures.
 - [ ] ⚠️ Rolls de gambas et nori-attiéké-avocat apparaissent dans « En images » mais pas à la carte : nom + prix pour les ajouter, ou les retirer.
 - [ ] Valider le titre du hero (« Le sushi, réinventé par la matière »), les légendes de « En images », le texte du savoir-faire et le manifeste (`fr.json` → `hero`, `galerie`, `geste`, `manifeste`).
 - [ ] Les visuels « Creative Studio » du zip sont générés : non utilisés comme photos produit (règle du brief).

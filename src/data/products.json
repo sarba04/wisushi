@@ -21,12 +21,13 @@
     "price": 160,
     "currency": "DH",
     "description": "",
-    "image": "",
-    "imageAlt": "",
+    "image": "sushi-03",
+    "imageAlt": "Pièces de sushi crunchy panées, garnies de thon et d'avocat, sur un plateau noir",
     "focalPoint": "50% 50%",
     "badge": "",
     "available": true,
-    "order": 2
+    "order": 2,
+    "imageNote": "[À CONFIRMER] Attribution supposée : la photo sushi-03 (extraite d'une vidéo du client) montre-t-elle bien ce produit ?"
   },
   {
     "id": "makis-thon-frit-avocat",
@@ -35,12 +36,13 @@
     "price": 110,
     "currency": "DH",
     "description": "",
-    "image": "",
-    "imageAlt": "",
+    "image": "sushi-04",
+    "imageAlt": "Makis frits garnis d'avocat, posés au-dessus d'un trait de sauce rose sur fond noir",
     "focalPoint": "50% 50%",
     "badge": "",
     "available": true,
-    "order": 3
+    "order": 3,
+    "imageNote": "[À CONFIRMER] Attribution supposée : la photo sushi-04 (extraite d'une vidéo du client) montre-t-elle bien ce produit ?"
   },
   {
     "id": "makis-truite-frite-avocat",
@@ -49,11 +51,12 @@
     "price": 95,
     "currency": "DH",
     "description": "",
-    "image": "",
-    "imageAlt": "",
+    "image": "sushi-05",
+    "imageAlt": "Makis frits à la truite et à l'avocat, nappés de sauce, sur un plat bleu",
     "focalPoint": "50% 50%",
     "badge": "",
     "available": true,
-    "order": 4
+    "order": 4,
+    "imageNote": "[À CONFIRMER] Attribution supposée : la photo sushi-05 (extraite d'une vidéo du client) montre-t-elle bien ce produit ?"
   }
 ]
