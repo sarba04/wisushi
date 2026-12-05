@@ -484,5 +484,24 @@
     ],
     "contact": "Nous écrire sur WhatsApp",
     "reviewLink": "Laisser un avis"
+  },
+  "essai": {
+    "_note": "Page d'essai /essai : variante visuelle inspirée d'un modèle fourni par le client. Non indexée.",
+    "metaTitle": "WITISUSHI — Essai de mise en page",
+    "note": "[À VALIDER] Commandé\nen un message.",
+    "mockLabel": "Illustration : la carte WITISUSHI sur téléphone et le message WhatsApp préparé automatiquement.",
+    "mockTitle": "La carte",
+    "mockMeta": "{n} créations · {pieces} pièces",
+    "mockCart": "Ma commande · {n} créations",
+    "waTitle": "Message prêt à envoyer",
+    "checks": [
+      "Commande en un message WhatsApp",
+      "Sans compte ni application",
+      "Dès {price} DH les {pieces} pièces"
+    ],
+    "stepsEyebrow": "Comment commander",
+    "stepsTitle": "[À VALIDER] Commander,\nen trois gestes.",
+    "stepsIntro": "[À VALIDER] Pas de compte, pas d'application : vous choisissez, le message se prépare tout seul, nous confirmons avec vous.",
+    "stepsLink": "Voir la carte"
   }
 }

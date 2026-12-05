@@ -110,3 +110,7 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 - ℹ️ Pas de jaune doré ajouté : la charte limite la palette aux tons brun, orange, ivoire et sable (§3.1).
 - ⚠️ Les 3 créations sans photo affichent une « page de titre » claire (monogramme, numéro, « Création signature ») : à remplacer par les vraies photos dans `/admin` → Carte.
 
+
+## Page d'essai /essai (variante inspirée d'un modèle fourni)
+- [ ] Choisir : garder la page principale actuelle, ou basculer l'accueil sur la variante /essai.
+- [ ] Valider la note « Commandé en un message. », le titre « Commander, en trois gestes. » et son intro (`src/content/fr.json` → `essai`).
