@@ -114,5 +114,5 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 ## Nouvelle base de l'accueil (menu simple + vraies photos)
 - [ ] ⚠️ Confirmer quelle création montre chaque photo (aujourd'hui seule « Crunchy Truite Avocat » a une vignette, toujours [À CONFIRMER]).
 - [ ] ⚠️ Rolls de gambas et nori-attiéké-avocat apparaissent dans « En images » mais pas à la carte : nom + prix pour les ajouter, ou les retirer.
-- [ ] Valider le titre du hero (« Le sushi, réinventé par la matière »), les légendes de « En images », le texte du savoir-faire et le manifeste (`fr.json` → `hero`, `galerie`, `geste`, `manifeste`).
+- [ ] Valider le titre du hero (« Le sushi, réinventé par la matière »), les légendes volontairement générales de « En images » et du savoir-faire (aucun ingrédient cité tant que rien n'est confirmé), le texte du savoir-faire et le manifeste (`fr.json` → `hero`, `galerie`, `geste`, `manifeste`).
 - [ ] Les visuels « Creative Studio » du zip sont générés : non utilisés comme photos produit (règle du brief).

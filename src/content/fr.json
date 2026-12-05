@@ -500,29 +500,26 @@
   "galerie": {
     "eyebrow": "En images",
     "title": "[À VALIDER] Telles qu'elles\nsont *servies*.",
-    "intro": "[À VALIDER] De vraies photos de nos créations, sans retouche du contenu de l'assiette. La carte du moment est présentée plus haut.",
+    "intro": "",
     "items": [
       {
         "src": "nori-attieke-avocat",
-        "caption": "Nori, attiéké, avocat, pak choï",
-        "detail": "Sauce spicy mayo",
-        "alt": "Rouleaux de nori garnis d'attiéké, d'avocat et de pak choï, nappés de mayonnaise épicée et de coulis rouge, sur un plat noir texturé",
+        "caption": "Le dressage",
+        "alt": "Création WITISUSHI dressée sur un plat noir, nappée de sauces",
         "focal": "50% 40%",
         "shape": "tall"
       },
       {
         "src": "plateau-nigiris-rolls",
-        "caption": "Nigiris et rolls",
-        "detail": "Poisson et avocat",
-        "alt": "Plateau noir de nigiris et de rolls au poisson et à l'avocat, posé sur une table en bois",
+        "caption": "Le plateau",
+        "alt": "Plateau de créations WITISUSHI sur une table en bois",
         "focal": "50% 55%",
         "shape": "wide"
       },
       {
         "src": "rolls-gambas",
-        "caption": "Rolls de gambas",
-        "detail": "Avocat, teriyaki et mayo",
-        "alt": "Rolls aux gambas recouverts de tranches d'avocat, de sauce teriyaki et de mayonnaise, sur fond noir",
+        "caption": "Le détail",
+        "alt": "Gros plan sur des rolls WITISUSHI nappés de sauce",
         "focal": "40% 45%",
         "shape": "square"
       }
@@ -530,19 +527,19 @@
   },
   "geste": {
     "eyebrow": "Savoir-faire",
-    "title": "[À VALIDER] Le manioc prend\nla place *du riz*.",
-    "text": "[À VALIDER] Sur la feuille de nori, l'attiéké, une semoule de manioc, remplace le riz. Il est étalé à la main, garni, puis roulé avec la précision du geste japonais.",
+    "title": "[À VALIDER] Le geste,\n*à la main*.",
+    "text": "[À VALIDER] Chaque création est préparée à la main, avec soin et précision.",
     "photos": [
       {
         "src": "geste-attieke",
-        "caption": "L'attiéké étalé à la main sur la nori",
-        "alt": "Deux mains étalent de l'attiéké sur une feuille de nori posée sur une natte en bambou",
+        "caption": "La préparation",
+        "alt": "Mains préparant une création sur une natte en bambou",
         "focal": "50% 45%"
       },
       {
         "src": "matiere-nori-attieke",
-        "caption": "Poisson et avocat posés sur l'attiéké",
-        "alt": "Feuille de nori couverte d'attiéké, garnie de lamelles de poisson et d'avocat, sur une natte en bambou",
+        "caption": "Le montage",
+        "alt": "Création en préparation sur une natte en bambou",
         "focal": "50% 50%"
       }
     ],
