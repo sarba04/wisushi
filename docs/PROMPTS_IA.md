@@ -184,3 +184,150 @@ aucun aliment généré : seules les images fournies sont utilisées.
 - Inventer des prix, des promotions, des horaires, une livraison ou des avis.
 - Redessiner, recolorer ou réécrire le logo WITISUSHI.
 - Mentionner la Côte d'Ivoire : l'accent porte sur le manioc et l'attiéké.
+
+---
+
+## 8. Vidéo d'ouverture « du manioc au sushi » — dossier complet pour Arena
+
+**Objectif.** Une vidéo de 7 à 8 secondes, sans texte ni logo : le site ajoute lui-même les légendes, le filet orange et le monogramme par-dessus. Elle remplacera l'animation en grains, qui reste en secours.
+
+**Méthode recommandée : 3 clips « image de départ → image d'arrivée ».** Les images clés sont de vraies photos (ou l'image d'ambiance pour la semoule). L'IA ne fabrique que le **mouvement** entre deux images. C'est la méthode qui donne le rendu le plus réaliste et le plus fidèle à vos plats.
+
+### 8.1 Images à fournir à Arena
+
+| Clé | Fichier | Où le trouver |
+|---|---|---|
+| A — manioc | Votre vraie photo de manioc. En attendant : `craft-matiere` (racines + farine, image d'ambiance) | `public/assets/ambiance/craft-matiere-1280.webp` ou `https://witisushi.netlify.app/assets/ambiance/craft-matiere-1280.webp` |
+| B — semoule | Image générée à l'étape 8.2 (ou votre vraie photo de semoule) | — |
+| C — attiéké | `matiere-nori-attieke` (vraie photo) | `public/assets/photos/matiere-nori-attieke-800.webp` |
+| D — sushi | `carte-crunchy-truite-avocat` (photo de la carte) | `public/assets/products/carte-crunchy-truite-avocat-1280.webp` |
+
+Avant de lancer : recadrez les 4 images au **même format** (16:9 pour ordinateur, puis 9:16 pour mobile), sujet au centre, avec la même marge autour.
+
+### 8.2 Prompt — image clé B (semoule de manioc), si vous n'avez pas de photo
+
+```
+Ultra-realistic professional food photography, editorial still life.
+A small soft mound of freshly grated cassava semolina (fine, slightly moist, ivory-white grains,
+irregular texture, a few loose grains scattered around), placed in the exact center of a dark
+rustic wooden board. Same scene, same board, same light and same framing as the reference image
+(provided): camera at 35° above the table, 50 mm lens, f/4, shallow depth of field.
+Lighting: single soft window light from the left, warm (3800 K), long gentle shadows,
+deep warm-brown background falling off to near black (#3A1F0F).
+Color palette strictly limited to dark brown, ivory, sand beige; no green, no blue.
+Texture of each grain visible, crisp focus on the top of the mound.
+No people, no hands, no text, no logo, no props, no bowl, no cutlery.
+Photorealistic, high detail, 8K, natural imperfections, no CGI look.
+Aspect ratio 16:9 (then 9:16 version, same composition centered).
+```
+
+### 8.3 Style commun (à coller au début de chaque prompt vidéo)
+
+```
+STYLE (applies to the whole clip):
+Premium gastronomy commercial, macro food cinematography, shot on a cinema camera with a 100 mm
+macro lens. Locked-off camera on a tripod with a very slow push-in (2–3 % over the clip),
+no shake, no cuts, no zoom jumps. Single soft key light from the left, warm 3800 K, subtle rim
+light, deep warm-brown background that falls off to near black (#3A1F0F). Shallow depth of field.
+Realistic physics: grains fall with gravity, bounce slightly, settle naturally; no liquid
+morphing, no melting, no glowing, no magic sparkles.
+Colors: dark brown, ivory, sand; the only saturated colors appear at the end (salmon orange,
+avocado green). Natural film grain, high dynamic range, 24 fps, ultra-realistic, 4K.
+The first frame must match the START image exactly and the last frame must match the END image
+exactly (same framing, same light, same objects).
+```
+
+### 8.4 Clip 1 — le manioc devient semoule (A → B, 2,5 s)
+
+```
+[STYLE above]
+START image: fresh cassava roots on a dark wooden board, one root cut open showing white flesh.
+END image: a soft mound of ivory cassava semolina on the same board.
+ACTION: the cut cassava root is finely grated by an invisible force: thin ivory shavings peel
+off from the cut face and fall in a gentle cascade, breaking into fine grains in mid-air.
+The brown peel crumbles and disappears out of frame to the right. The falling grains pile up
+in the center and form the semolina mound of the END image. A light dust of fine particles
+hangs in the light beam for a moment, then settles.
+Camera: slow push-in, focus follows the falling grains, then rests on the mound.
+Duration 2.5 seconds. No people, no hands, no tools visible, no text.
+```
+
+### 8.5 Clip 2 — la semoule devient attiéké (B → C, 2,5 s)
+
+```
+[STYLE above]
+START image: a soft mound of ivory cassava semolina on a dark wooden board.
+END image: a sheet of nori seaweed on a bamboo sushi mat, covered with an even layer of
+attiéké (steamed cassava couscous, slightly yellowish ivory grains), with strips of salmon and
+avocado laid in the middle.
+ACTION: a soft wisp of warm steam rises from the semolina; the grains swell slightly and turn
+from dry white to soft, slightly glossy ivory-yellow (steamed attiéké texture). The mound
+gently spreads flat, as if smoothed by an invisible palm, while the wooden board transitions
+into a bamboo mat and a dark green nori sheet slides under the grains. Salmon and avocado
+strips are placed from above in one smooth motion and land exactly as in the END image.
+Camera: transition from 35° view to an overhead top-down view during the clip, smooth and slow.
+Duration 2.5 seconds. No hands visible, no people, no text.
+```
+
+### 8.6 Clip 3 — l'attiéké se roule en sushi (C → D, 3 s)
+
+```
+[STYLE above]
+START image: nori sheet on a bamboo mat covered with attiéké, salmon and avocado (top view).
+END image: the WITISUSHI "Crunchy Truite Avocat" plate: six crunchy rolled maki pieces with a
+golden crumb coating, topped with salmon tartare, on a light stone plate (match END image
+exactly: same number of pieces, same toppings, same plate, same framing).
+ACTION: the bamboo mat lifts and rolls the nori tightly by itself (no hands), forming a firm
+roll; the roll gets a light golden crunchy coating that appears as fine crumbs falling onto it;
+an invisible clean cut slices it into six even pieces that rotate and settle in a row on the
+plate, revealing the cross-section (attiéké, salmon, avocado); the toppings drop gently on each
+piece. Final second: the camera stops, everything is still, appetizing, perfectly sharp,
+hold the last frame for 0.5 second.
+Camera: from top view, smoothly tilt to a 30° three-quarter view matching the END image.
+Duration 3 seconds. No people, no hands, no knife visible, no text, no logo.
+```
+
+### 8.7 Prompt négatif (à mettre dans le champ « negative prompt » de chaque clip)
+
+```
+people, hands, fingers, face, chef, text, letters, watermark, logo, subtitles, frame borders,
+cartoon, CGI, 3D render look, plastic food, melting food, liquid morphing, warped sushi,
+extra pieces, missing pieces, changing number of maki, rice instead of attiéké, chopsticks,
+blue tint, green tint, neon, oversaturated colors, lens flare, camera shake, fast cuts,
+zoom jumps, low resolution, blur on the final frame, flickering, glitch.
+```
+
+### 8.8 Version en un seul prompt (si l'outil n'accepte pas le mode départ/arrivée)
+
+```
+[STYLE above]
+Single continuous 8-second shot, no cuts. Reference images provided in this order:
+1) cassava roots, 2) cassava semolina, 3) attiéké on nori, 4) final sushi plate.
+0–2 s: fresh cassava roots on a dark wooden board, one cut open (white flesh); the cut root is
+grated by an invisible force into a fine ivory cascade that piles into a soft mound.
+2–4.5 s: warm steam rises; the semolina swells into soft glossy attiéké grains and spreads
+evenly on a nori sheet over a bamboo mat (top view); salmon and avocado strips land in the
+center.
+4.5–7.5 s: the bamboo mat rolls the nori by itself into a tight roll, a golden crunchy coating
+forms, the roll is cut into six even pieces that settle in a row on a light stone plate
+with salmon tartare on top, exactly like reference image 4.
+7.5–8 s: still final frame, perfectly sharp, hold.
+No people, no hands, no text, no logo.
+```
+
+### 8.9 Export
+
+- **Deux versions** : 1920×1080 (16:9, ordinateur) et 1080×1920 (9:16, mobile), même montage.
+- MP4 (H.264), 24 ou 30 i/s, **sans son**, 6 à 8 s au total. Si l'outil le permet, débit modéré : **moins de 3 Mo par version**.
+- Bords de l'image : fond brun très sombre, pour se fondre dans le fond du site (#3A1F0F).
+- Nommez les fichiers `ouverture-16x9.mp4` et `ouverture-9x16.mp4`, puis envoyez-les-moi. Je les convertis en WebM et MP4 légers et je les intègre : chargement différé, « Passer » toujours disponible, l'animation en grains en secours.
+
+### 8.10 Avant de m'envoyer la vidéo, vérifiez
+
+- [ ] Le sushi final a **le même nombre de pièces et les mêmes garnitures** que la vraie photo.
+- [ ] Aucune main, aucun visage, aucun texte, aucun logo.
+- [ ] Pas de matière qui « fond » ou se déforme bizarrement.
+- [ ] La dernière image est nette et reste immobile une demi-seconde.
+- [ ] Les couleurs restent chaudes (brun, ivoire), sans dominante bleue ou verte.
+
+Astuce : générez 3 ou 4 variantes de chaque clip et gardez la meilleure. Recommencez seulement le clip raté, pas toute la vidéo.
