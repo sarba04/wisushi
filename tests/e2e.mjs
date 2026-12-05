@@ -21,6 +21,7 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   };
   for (const l of links) ok(l.href.startsWith('https://wa.me/212619484381?text=') && decode(l.href) === expected[l.product], `WhatsApp ${l.placement}/${l.product}`, `→ « ${decode(l.href)} »`);
   ok(links.filter((l) => l.placement === 'card').length === 4, 'WhatsApp : 4 cartes produit');
+  ok(links.filter((l) => l.placement === 'sheet').length === 4, 'WhatsApp : 4 fiches produit');
   for (const pl of ['hero', 'steps', 'floating', 'footer', 'header']) ok(links.some((l) => l.placement === pl), `WhatsApp placement ${pl}`);
   await p.close();
 }
@@ -191,6 +192,24 @@ for (const w of [375, 393, 412, 768]) {
   await p.goto(base + '/', { waitUntil: 'networkidle' });
   const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   ok(over <= 0, `Pas de scroll horizontal à ${w}px`, over > 0 ? `(+${over}px)` : '');
+  await p.close();
+}
+
+// 9. Fiche produit : ouverture au clic, ajout, création suivante, Échap + retour du focus
+{
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.click('#creation-crunchy-thon-avocat .ct__name-btn');
+  await p.waitForTimeout(900);
+  ok(await p.evaluate(() => document.querySelector('#pd-crunchy-thon-avocat').open && !!document.activeElement?.closest('#pd-crunchy-thon-avocat')), 'Fiche produit : ouverture + focus dans la fiche');
+  await p.click('#pd-crunchy-thon-avocat [data-cart-add]');
+  ok((await p.textContent('#creation-crunchy-thon-avocat [data-cart-count]')) === '1', 'Fiche produit : ajout répercuté sur la carte');
+  await p.click('#pd-crunchy-thon-avocat .pd__go--next');
+  await p.waitForTimeout(500);
+  ok(await p.evaluate(() => !document.querySelector('#pd-crunchy-thon-avocat').open && document.querySelector('#pd-makis-thon-frit-avocat').open), 'Fiche produit : création suivante');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(600);
+  ok(await p.evaluate(() => ![...document.querySelectorAll('dialog[data-pd]')].some((d) => d.open) && document.activeElement?.textContent.trim() === 'Makis Thon Frit Avocat'), 'Fiche produit : Échap + retour du focus');
   await p.close();
 }
 

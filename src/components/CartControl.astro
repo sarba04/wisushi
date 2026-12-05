@@ -1,0 +1,42 @@
+---
+/**
+ * Contrôle « Ajouter » → « − n + » pour une création (carte et fiche produit).
+ * Masqué sans JS ou sans numéro WhatsApp (cart.ts le révèle) ; data-active quand la quantité > 0.
+ */
+import Icon from './Icon.astro';
+import { t } from '../content/i18n';
+interface Props { id: string; name: string; label?: string; size?: 'md' | 'lg' }
+const { id, name, label = t('carte.add'), size = 'md' } = Astro.props;
+---
+<div class:list={['cc', `cc--${size}`]} data-cart-ui={id} hidden>
+  <button type="button" class="cc__add" data-cart-add={id} aria-label={t('signatures.addAria', { name })}>
+    <Icon name="plus" size={18} /><span>{label}</span>
+  </button>
+  <div class="cc__step" role="group" aria-label={t('signatures.qtyGroup', { name })}>
+    <button type="button" class="cc__btn" data-cart-dec={id} aria-label={t('signatures.decAria', { name })}><Icon name="minus" size={18} /></button>
+    <output class="cc__qty tabular" data-cart-count={id} aria-live="polite">0</output>
+    <button type="button" class="cc__btn" data-cart-inc={id} aria-label={t('signatures.addAria', { name })}><Icon name="plus" size={18} /></button>
+  </div>
+</div>
+
+<style>
+  .cc { display: grid; --h: 44px; }
+  .cc--lg { --h: 56px; }
+  .cc[data-active] .cc__add, .cc:not([data-active]) .cc__step { display: none; }
+  .cc__add { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--h); padding-inline: var(--space-4);
+    border: var(--hairline) solid var(--orange-500); border-radius: var(--radius-btn); background: var(--orange-500); color: var(--brun-900);
+    font: 600 var(--fs-small) / 1 var(--font-text); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .cc--lg .cc__add { font-size: 1rem; }
+  .cc__step { display: grid; grid-template-columns: var(--h) 1fr var(--h); align-items: center; width: 100%; min-height: var(--h); border-radius: var(--radius-btn);
+    background: var(--brun-900); color: var(--ivoire-100); animation: cc-in var(--dur-ui) var(--ease-out); }
+  .cc__btn { display: grid; place-items: center; height: var(--h); border: 0; border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
+  .cc__qty { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1; }
+  .cc__qty[data-bump] { animation: cc-bump 0.4s var(--ease-out); }
+  .cc__add:active, .cc__btn:active { transform: scale(0.96); }
+  @keyframes cc-bump { 40% { transform: scale(1.3); color: var(--orange-500); } }
+  @keyframes cc-in { from { opacity: 0; transform: scale(0.97); } }
+  @media (hover: hover) {
+    .cc__add:hover { background: var(--orange-400); border-color: var(--orange-400); }
+    .cc__btn:hover { background: var(--brun-800); }
+  }
+</style>

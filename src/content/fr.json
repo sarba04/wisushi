@@ -496,7 +496,10 @@
     "note": "[À VALIDER] Livraison, retrait et paiement se confirment avec vous au moment de la commande, sur WhatsApp.",
     "add": "Ajouter",
     "order": "Commander",
-    "photoSoon": "Photo de la création bientôt disponible"
+    "photoSoon": "Photo de la création bientôt disponible",
+    "view": "Voir {name} en grand",
+    "close": "Fermer la fiche",
+    "orderDirect": "Commander sur WhatsApp"
   },
   "galerie": {
     "eyebrow": "En images",

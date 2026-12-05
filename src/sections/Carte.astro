@@ -8,6 +8,7 @@
  */
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Icon from '../components/Icon.astro';
+import CartControl from '../components/CartControl.astro';
 import { t, d, lines } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
 import { productSrc, productSrcset } from '../lib/image';
@@ -35,35 +36,25 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     <ol class="ct__list" role="list">
       {items.map((p) => (
         <li class="ct__row" id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
-          <div class="ct__thumb">
+          <button type="button" class="ct__thumb" data-pd-open={p.id} aria-haspopup="dialog" aria-label={t('carte.view', { name: p.name })} tabindex="-1">
             {p.image ? (
               <img src={productSrc(p.image, 480)} srcset={productSrcset(p.image)} sizes="(min-width: 768px) 112px, 84px"
-                alt={p.imageAlt || p.name} width="480" height="360" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+                alt="" width="480" height="360" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
             ) : (
-              <span class="ct__mono" role="img" aria-label={t('carte.photoSoon')}>
-                <img src="/assets/brand/03_monogramme_WT.svg" alt="" width="300" height="165" loading="lazy" decoding="async" />
-              </span>
+              <span class="ct__mono"><img src="/assets/brand/03_monogramme_WT.svg" alt="" width="300" height="165" loading="lazy" decoding="async" /></span>
             )}
-          </div>
+            <span class="ct__zoom" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
+          </button>
           <div class="ct__info">
-            <h3 class="ct__name" id={`ct-${p.id}`}>{p.name}</h3>
+            <h3 class="ct__name" id={`ct-${p.id}`}>
+              <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
+            </h3>
             <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
             {p.description && <p class="ct__desc">{p.description}</p>}
           </div>
           <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
           <div class="ct__actions">
-            {hasWhatsApp && (
-              <div class="ct__cart" data-cart-ui={p.id} hidden>
-                <button type="button" class="ct__add" data-cart-add={p.id} aria-label={t('signatures.addAria', { name: p.name })}>
-                  <Icon name="plus" size={18} /><span>{t('carte.add')}</span>
-                </button>
-                <div class="ct__step" role="group" aria-label={t('signatures.qtyGroup', { name: p.name })}>
-                  <button type="button" class="ct__step-btn" data-cart-dec={p.id} aria-label={t('signatures.decAria', { name: p.name })}><Icon name="minus" size={18} /></button>
-                  <output class="ct__qty tabular" data-cart-count={p.id} aria-live="polite">0</output>
-                  <button type="button" class="ct__step-btn" data-cart-inc={p.id} aria-label={t('signatures.addAria', { name: p.name })}><Icon name="plus" size={18} /></button>
-                </div>
-              </div>
-            )}
+            {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
             <WhatsAppButton product={p} placement="card" variant="secondary" label={t('carte.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="ct__wa" />
           </div>
         </li>
@@ -79,6 +70,53 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
       )}
     </div>
   </div>
+
+  {/* Fiches produit : une boîte de dialogue native par création (focus piégé, Échap, retour du focus). */}
+  {items.map((p, i) => {
+    const prev = items[(i - 1 + items.length) % items.length];
+    const next = items[(i + 1) % items.length];
+    return (
+      <dialog class="pd" id={`pd-${p.id}`} aria-labelledby={`pd-${p.id}-title`} data-pd={p.id} data-lenis-prevent>
+        <article class="pd__panel" data-theme="light">
+          <button type="button" class="pd__close" data-pd-close aria-label={t('carte.close')}><Icon name="close" size={22} /></button>
+          <div class="pd__media">
+            {p.image ? (
+              <img class="pd__img" src={productSrc(p.image, 800)} srcset={productSrcset(p.image)} sizes="(min-width: 900px) 520px, 100vw"
+                alt={p.imageAlt || p.name} width="800" height="1000" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+            ) : (
+              <span class="pd__mono"><img src="/assets/brand/03_monogramme_WT.svg" alt="" width="300" height="165" loading="lazy" decoding="async" /></span>
+            )}
+          </div>
+          <div class="pd__body">
+            <p class="eyebrow pd__kicker">{t('carte.eyebrow')}</p>
+            <h2 class="pd__name" id={`pd-${p.id}-title`}>{p.name}</h2>
+            <p class="pd__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
+            {p.description && <p class="pd__desc">{p.description}</p>}
+            <p class="pd__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
+            <div class="pd__actions">
+              {hasWhatsApp && <CartControl id={p.id} name={p.name} label={t('signatures.add')} size="lg" />}
+              <WhatsAppButton product={p} placement="sheet" variant={hasWhatsApp ? 'secondary' : 'primary'} size="lg" label={t('carte.orderDirect')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="pd__wa" />
+            </div>
+            {hasWhatsApp && (
+              <a class="pd__cart" href="#ma-commande" data-pd-cart data-open-drawer="cart-drawer" data-cart-summary hidden data-tpl={summaryTpl}>
+                <Icon name="bag" size={18} /><span data-cart-summary-text></span><Icon name="arrow" size={16} />
+              </a>
+            )}
+            {items.length > 1 && (
+              <nav class="pd__nav" aria-label={t('signatures.galleryLabel')}>
+                <button type="button" class="pd__go" data-pd-go={prev.id} aria-label={`${t('signatures.prev')} : ${prev.name}`}>
+                  <span class="pd__go-ico pd__go-ico--prev" aria-hidden="true"><Icon name="arrow" size={18} /></span><span class="pd__go-name">{prev.name}</span>
+                </button>
+                <button type="button" class="pd__go pd__go--next" data-pd-go={next.id} aria-label={`${t('signatures.next')} : ${next.name}`}>
+                  <span class="pd__go-name">{next.name}</span><span class="pd__go-ico" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+                </button>
+              </nav>
+            )}
+          </div>
+        </article>
+      </dialog>
+    );
+  })}
 </section>
 
 <style>
@@ -97,11 +135,26 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .ct__row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; grid-template-areas: 'thumb info price' 'actions actions actions';
     column-gap: var(--space-4); row-gap: var(--space-3); align-items: center; padding: var(--space-5) 0; border-bottom: var(--hairline) solid var(--rule);
     scroll-margin-top: calc(var(--header-h) + var(--space-5)); }
-  .ct__thumb { grid-area: thumb; align-self: start; width: 84px; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-card); background: var(--sable-200); }
-  .ct__thumb > img { width: 100%; height: 100%; object-fit: cover; }
+  /* Vignette et nom ouvrent la fiche produit. */
+  .ct__thumb { position: relative; grid-area: thumb; align-self: start; width: 84px; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius-card);
+    background: var(--sable-200); cursor: zoom-in; isolation: isolate; }
+  .ct__thumb > img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+  .ct__zoom { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--ivoire-100); color: var(--brun-900); transition: transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out); }
+  .ct__name-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer;
+    text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; text-decoration-thickness: var(--hairline);
+    transition: text-decoration-color var(--dur-ui) var(--ease-out); }
+  .ct__name-btn::after { content: ''; position: absolute; inset: 0; } /* zone cliquable : nom + pièces */
+  .ct__info { position: relative; }
+  @media (hover: hover) {
+    .ct__row:has([data-pd-open]:hover) .ct__thumb > img { transform: scale(1.08); }
+    .ct__row:has([data-pd-open]:hover) .ct__name-btn { text-decoration-color: var(--orange-500); }
+    .ct__zoom { opacity: 0; transform: scale(0.6); }
+    .ct__row:has([data-pd-open]:hover) .ct__zoom { opacity: 1; transform: none; }
+  }
   .ct__mono { display: grid; place-items: center; width: 100%; height: 100%; }
   .ct__mono img { width: 58%; height: auto; opacity: 0.55; }
-  .ct__info { grid-area: info; min-width: 0; }
+  .ct__info { grid-area: info; min-width: 0; position: relative; }
   .ct__name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.3rem, 2.4vw, 1.75rem); line-height: 1.1; letter-spacing: -0.01em; }
   .ct__pieces { margin-top: var(--space-1); font-size: var(--fs-small); color: var(--fg-muted); }
   .ct__desc { margin-top: var(--space-2); max-width: 48ch; font-size: var(--fs-small); color: var(--fg-muted); }
@@ -109,32 +162,80 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .ct__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: 0.08em; color: var(--orange-text); }
 
   .ct__actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-  .ct__actions:not(:has(.ct__cart:not([hidden]))) { grid-template-columns: 1fr; }
-  .ct__cart { display: grid; }
-  .ct__add, .ct__step { width: 100%; justify-content: center; }
-  .ct__step { grid-template-columns: 44px 1fr 44px; }
-  .ct__actions :global(.ct__wa) { width: 100%; }
-  .ct__actions :global(.ct__wa) { min-height: 44px; padding-inline: var(--space-4); }
-  .ct__cart[data-active] .ct__add, .ct__cart:not([data-active]) .ct__step { display: none; }
-  .ct__add { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-4);
-    border: var(--hairline) solid var(--orange-500); border-radius: var(--radius-btn); background: var(--orange-500); color: var(--brun-900);
-    font: 600 var(--fs-small) / 1 var(--font-text); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-  .ct__step { display: inline-grid; align-items: center; min-height: 44px; border-radius: var(--radius-btn);
-    background: var(--brun-900); color: var(--ivoire-100); }
-  .ct__step-btn { display: grid; place-items: center; height: 44px; border: 0; border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
-  .ct__qty { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1; }
-  .ct__qty[data-bump] { animation: ct-bump 0.4s var(--ease-out); }
-  @keyframes ct-bump { 40% { transform: scale(1.3); color: var(--orange-500); } }
-  .ct__add:active, .ct__step-btn:active { transform: scale(0.96); }
-  @media (hover: hover) {
-    .ct__add:hover { background: var(--orange-400); border-color: var(--orange-400); }
-    .ct__step-btn:hover { background: var(--brun-800); }
-  }
+  .ct__actions:not(:has(:global(.cc:not([hidden])))) { grid-template-columns: 1fr; }
+  .ct__actions :global(.ct__wa) { width: 100%; min-height: 44px; padding-inline: var(--space-4); }
 
   .ct__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
   .ct__note { max-width: 60ch; font-size: var(--fs-small); color: var(--fg-muted); }
   .ct__summary { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-5);
     border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100); font-weight: 600; font-size: var(--fs-small); text-decoration: none; }
+
+  /* — Fiche produit — mobile : feuille qui monte du bas ; ordinateur : fenêtre centrée, image à gauche. — */
+  .pd { position: fixed; inset: 0; z-index: var(--z-drawer); width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
+    background: transparent; overflow: hidden; }
+  .pd[open] { display: grid; align-items: end; justify-items: center; }
+  .pd::backdrop { background: var(--scrim); opacity: 0; transition: opacity 0.45s var(--ease-out); }
+  .pd[data-visible]::backdrop { opacity: 1; }
+  .pd__panel { position: relative; display: grid; grid-template-rows: auto auto; width: 100%; max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--ivoire-100); color: var(--brun-900); border-radius: 16px 16px 0 0;
+    transform: translateY(100%); transition: transform 0.6s var(--ease-out); }
+  .pd[data-visible] .pd__panel { transform: none; }
+  .pd[data-leaving] .pd__panel { transition-duration: 0.35s; transition-timing-function: var(--ease-in-out); }
+  .pd__close { position: absolute; z-index: 2; top: var(--space-3); right: var(--space-3); display: grid; place-items: center; width: var(--tap); height: var(--tap);
+    border: 0; border-radius: 50%; background: var(--ivoire-100); color: var(--brun-900); cursor: pointer;
+    transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+  .pd__close:hover { transform: rotate(90deg); }
+  .pd__media { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--brun-950); }
+  .pd__img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); opacity: 0;
+    transition: transform 1.2s var(--ease-out), opacity 0.6s var(--ease-out); }
+  .pd[data-visible] .pd__img[data-loaded] { transform: none; opacity: 1; }
+  .pd__mono { display: grid; place-items: center; height: 100%; background: var(--sable-200); }
+  .pd__mono img { width: 36%; opacity: 0.55; }
+  .pd__body { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-6) var(--page-margin) calc(var(--space-6) + env(safe-area-inset-bottom)); }
+  .pd__body > * { opacity: 0; transform: translateY(14px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); transition-delay: calc(0.12s + var(--d, 0) * 0.05s); }
+  .pd[data-visible] .pd__body > * { opacity: 1; transform: none; }
+  .pd__body > :nth-child(2) { --d: 1; } .pd__body > :nth-child(3) { --d: 2; } .pd__body > :nth-child(4) { --d: 3; }
+  .pd__body > :nth-child(5) { --d: 4; } .pd__body > :nth-child(6) { --d: 5; } .pd__body > :nth-child(7) { --d: 6; }
+  .pd__kicker { color: var(--orange-text); }
+  .pd__name { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+  .pd__pieces { font-size: var(--fs-small); color: var(--fg-muted); }
+  .pd__desc { max-width: 44ch; color: var(--fg-muted); }
+  .pd__price { margin: var(--space-2) 0 0; padding-top: var(--space-4); border-top: var(--hairline) solid var(--rule);
+    font-family: var(--font-display); font-weight: 600; font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; }
+  .pd__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: 0.08em; color: var(--orange-text); }
+  .pd__actions { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+  .pd__actions :global(.pd__wa) { width: 100%; }
+  .pd__cart { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-2); min-height: var(--tap); font-weight: 600; font-size: var(--fs-small);
+    color: var(--fg); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: var(--orange-500); }
+  .pd__nav { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: var(--hairline) solid var(--rule); }
+  .pd__go { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--fg-muted);
+    font: 500 var(--fs-small) / 1.3 var(--font-text); text-align: left; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
+  .pd__go--next { justify-content: flex-end; text-align: right; }
+  .pd__go:hover { color: var(--fg); }
+  .pd__go-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: var(--hairline) solid var(--rule); border-radius: 50%;
+    transition: border-color var(--dur-micro) var(--ease-out), transform var(--dur-ui) var(--ease-out); }
+  .pd__go-ico--prev { transform: scaleX(-1); }
+  .pd__go:hover .pd__go-ico { border-color: var(--orange-500); }
+  .pd__go:hover .pd__go-ico:not(.pd__go-ico--prev) { transform: translateX(3px); }
+  .pd__go:hover .pd__go-ico--prev { transform: scaleX(-1) translateX(3px); }
+  /* Passage d'une création à l'autre : fondu rapide du contenu. */
+  .pd[data-swap] .pd__panel, .pd[data-swap]::backdrop { transition: none; }
+  .pd[data-dragging] .pd__panel { transition: none; }
+
+  @media (min-width: 900px) {
+    .pd[open] { align-items: center; padding: var(--space-6); }
+    .pd__panel { grid-template-rows: none; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); width: min(1040px, 100%); height: min(640px, calc(100dvh - 2 * var(--space-6)));
+      max-height: none; overflow: hidden; border-radius: 12px; transform: translateY(32px) scale(0.97); opacity: 0;
+      transition: transform 0.6s var(--ease-out), opacity 0.45s var(--ease-out); }
+    .pd[data-visible] .pd__panel { transform: none; opacity: 1; }
+    .pd__media { aspect-ratio: auto; height: 100%; }
+    .pd__body { overflow-y: auto; align-content: center; padding: var(--space-8) var(--space-7); }
+    .pd__close { background: transparent; }
+    .pd__close:hover { background: var(--ivoire-200); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pd__panel, .pd__body > *, .pd__img { transition: opacity 0.2s linear !important; transform: none !important; }
+  }
 
   @media (min-width: 768px) {
     .ct__row { grid-template-columns: 112px minmax(0, 1fr) 7.5rem auto; grid-template-areas: 'thumb info price actions'; column-gap: var(--space-6); padding: var(--space-6) 0; }
@@ -143,6 +244,93 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .ct__meta { display: grid; justify-items: end; text-align: right; }
     .ct__meta span + span::before { content: none; }
     .ct__actions { grid-template-columns: 8.5rem 9.5rem; }
-    .ct__actions:not(:has(.ct__cart:not([hidden]))) { grid-template-columns: 9.5rem; }
+    .ct__actions:not(:has(:global(.cc:not([hidden])))) { grid-template-columns: 9.5rem; }
   }
 </style>
+
+<script>
+  /* Fiche produit : ouverture animée, fermeture (bouton, Échap, clic hors fiche, glisser vers le bas sur mobile),
+     passage à la création précédente / suivante, retour du focus au déclencheur. */
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dialogs = new Map([...document.querySelectorAll<HTMLDialogElement>('dialog[data-pd]')].map((d) => [d.dataset.pd!, d]));
+  let opener: HTMLElement | null = null;
+  let locked = false;
+  const lock = (on: boolean) => { if (on === locked) return; locked = on; window.dispatchEvent(new Event(on ? 'scroll-lock' : 'scroll-unlock')); };
+
+  const prime = (dlg: HTMLDialogElement) => {
+    const img = dlg.querySelector<HTMLImageElement>('.pd__img');
+    if (!img) return;
+    img.loading = 'eager';
+    const done = () => img.setAttribute('data-loaded', '');
+    if (img.complete && img.naturalWidth) done(); else img.addEventListener('load', done, { once: true });
+  };
+
+  const open = (id: string, swap = false) => {
+    const dlg = dialogs.get(id);
+    if (!dlg) return;
+    prime(dlg);
+    if (swap) dlg.setAttribute('data-swap', '');
+    dlg.showModal();
+    lock(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => { dlg.setAttribute('data-visible', ''); dlg.removeAttribute('data-swap'); }));
+  };
+
+  /** swap : la fiche est remplacée par une autre (pas d'animation, le verrou de défilement reste). */
+  const close = (dlg: HTMLDialogElement, swap = false) => {
+    if (!dlg.open) return;
+    const panel = dlg.querySelector<HTMLElement>('.pd__panel');
+    if (panel) panel.style.transform = '';
+    const finish = () => {
+      dlg.close(); dlg.removeAttribute('data-leaving');
+      if (!swap) { lock(false); opener?.focus({ preventScroll: true }); }
+    };
+    dlg.removeAttribute('data-visible');
+    if (swap || reduce()) return finish();
+    dlg.setAttribute('data-leaving', '');
+    setTimeout(finish, 360);
+  };
+
+  document.addEventListener('pointerover', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pd-open]');
+    if (t) { const d = dialogs.get(t.dataset.pdOpen!); if (d) prime(d); }
+  });
+  document.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pd-open]');
+    if (!t) return;
+    opener = t.closest('.ct__row')?.querySelector<HTMLElement>('.ct__name-btn') ?? t;
+    open(t.dataset.pdOpen!);
+  });
+
+  dialogs.forEach((dlg) => {
+    dlg.querySelector('[data-pd-close]')?.addEventListener('click', () => close(dlg));
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(dlg); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(dlg); });
+    dlg.querySelectorAll<HTMLElement>('[data-pd-go]').forEach((b) => b.addEventListener('click', () => {
+      const next = b.dataset.pdGo!;
+      open(next, true);
+      close(dlg, true);
+      opener = document.querySelector<HTMLElement>(`#creation-${next} .ct__name-btn`);
+      dialogs.get(next)?.querySelector<HTMLElement>('[data-pd-close]')?.focus();
+    }));
+    /* Vers « Ma commande » : la fiche se ferme, le panier s'ouvre (géré par data-open-drawer). */
+    dlg.querySelector('[data-pd-cart]')?.addEventListener('click', () => { opener = null; close(dlg, true); lock(false); });
+
+    /* Mobile : glisser la fiche vers le bas pour la fermer. */
+    const panel = dlg.querySelector<HTMLElement>('.pd__panel')!;
+    let y0 = 0, dy = 0, dragging = false;
+    panel.addEventListener('touchstart', (e) => {
+      if (innerWidth >= 900 || panel.scrollTop > 0) return;
+      dragging = true; dy = 0; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    panel.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      if (dy > 4) { dlg.setAttribute('data-dragging', ''); panel.style.transform = `translateY(${dy}px)`; }
+    }, { passive: true });
+    panel.addEventListener('touchend', () => {
+      if (!dragging) return;
+      dragging = false; dlg.removeAttribute('data-dragging');
+      if (dy > 110) close(dlg); else panel.style.transform = '';
+    });
+  });
+</script>
