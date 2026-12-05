@@ -6,10 +6,9 @@
     "price": 120,
     "currency": "DH",
     "description": "",
-    "image": "sushi-01",
-    "imageAlt": "Pièces de sushi crunchy à la truite et à l'avocat, vues de près",
-    "imageNote": "[À CONFIRMER] La photo sushi-01 montre-t-elle bien ce produit ?",
-    "focalPoint": "50% 18%",
+    "image": "carte-crunchy-truite-avocat",
+    "imageAlt": "Rolls crunchy panés à la truite et à l'avocat, surmontés de truite, sur une pierre claire",
+    "focalPoint": "30% 60%",
     "badge": "",
     "available": true,
     "order": 1
@@ -21,13 +20,12 @@
     "price": 160,
     "currency": "DH",
     "description": "",
-    "image": "sushi-03",
-    "imageAlt": "Pièces de sushi crunchy panées, garnies de thon et d'avocat, sur un plateau noir",
-    "focalPoint": "50% 50%",
+    "image": "carte-crunchy-thon-avocat",
+    "imageAlt": "Rolls crunchy panés au thon et à l'avocat, nappés de sauce teriyaki et de mayonnaise, sur une pierre noire",
+    "focalPoint": "50% 60%",
     "badge": "",
     "available": true,
-    "order": 2,
-    "imageNote": "[À CONFIRMER] Attribution supposée : la photo sushi-03 (extraite d'une vidéo du client) montre-t-elle bien ce produit ?"
+    "order": 2
   },
   {
     "id": "makis-thon-frit-avocat",
@@ -36,13 +34,12 @@
     "price": 110,
     "currency": "DH",
     "description": "",
-    "image": "sushi-04",
-    "imageAlt": "Makis frits garnis d'avocat, posés au-dessus d'un trait de sauce rose sur fond noir",
+    "image": "carte-makis-thon-frit-avocat",
+    "imageAlt": "Makis frits au thon et à l'avocat dans une assiette verte, avec un trait de sauce",
     "focalPoint": "50% 50%",
     "badge": "",
     "available": true,
-    "order": 3,
-    "imageNote": "[À CONFIRMER] Attribution supposée : la photo sushi-04 (extraite d'une vidéo du client) montre-t-elle bien ce produit ?"
+    "order": 3
   },
   {
     "id": "makis-truite-frite-avocat",
@@ -51,12 +48,11 @@
     "price": 95,
     "currency": "DH",
     "description": "",
-    "image": "sushi-05",
-    "imageAlt": "Makis frits à la truite et à l'avocat, nappés de sauce, sur un plat bleu",
-    "focalPoint": "50% 50%",
+    "image": "carte-makis-truite-frite-avocat",
+    "imageAlt": "Makis frits à la truite et à l'avocat alignés sur une assiette ardoise",
+    "focalPoint": "40% 55%",
     "badge": "",
     "available": true,
-    "order": 4,
-    "imageNote": "[À CONFIRMER] Attribution supposée : la photo sushi-05 (extraite d'une vidéo du client) montre-t-elle bien ce produit ?"
+    "order": 4
   }
 ]
