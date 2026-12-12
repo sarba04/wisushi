@@ -19,7 +19,7 @@ import { t } from '../content/i18n';
 interface Props { title?: string; description?: string; path?: string; home?: boolean; intro?: boolean; noindex?: boolean; minimal?: boolean }
 const { title = t('meta.title'), description = t('meta.description'), path = Astro.url.pathname, home = false, intro = false, noindex = false, minimal = false } = Astro.props;
 const canonical = new URL(path === '/index' ? '/' : path, site.domain).href;
-const og = new URL('/assets/og/og-witisushi-1200x630.jpg', site.domain).href;
+const og = new URL('/assets/og/witisushi-partage-1200x630.jpg', site.domain).href;
 const robots = site.isStaging || noindex ? 'noindex, nofollow' : 'index, follow';
 const sameAs = [site.instagramUrl, site.tiktokUrl].filter(Boolean);
 const jsonLd = {
