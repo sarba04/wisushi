@@ -8,7 +8,7 @@
     "description": "",
     "image": "carte-crunchy-truite-avocat",
     "imageAlt": "Une pièce de crunchy panée, coupée, garnie d'attiéké, de truite et d'avocat, surmontée d'un tartare de truite et d'aneth, sur une pierre sombre",
-    "focalPoint": "46% 58%",
+    "focalPoint": "45% 60%",
     "badge": "",
     "available": true,
     "order": 1
@@ -21,8 +21,8 @@
     "currency": "DH",
     "description": "",
     "image": "carte-crunchy-thon-avocat",
-    "imageAlt": "Rolls crunchy panés au thon et à l'avocat, nappés de sauce teriyaki et de mayonnaise, sur une pierre noire",
-    "focalPoint": "50% 60%",
+    "imageAlt": "Une pièce de crunchy panée, coupée, garnie d'attiéké, de thon et d'avocat, nappée de sauce teriyaki et de mayonnaise, sur une pierre sombre",
+    "focalPoint": "47% 58%",
     "badge": "",
     "available": true,
     "order": 2
@@ -35,8 +35,8 @@
     "currency": "DH",
     "description": "",
     "image": "carte-makis-thon-frit-avocat",
-    "imageAlt": "Makis frits au thon et à l'avocat dans une assiette verte, avec un trait de sauce",
-    "focalPoint": "50% 50%",
+    "imageAlt": "Une pièce de maki frit, coupée, la nori sous une friture fine, garnie d'attiéké, de thon et d'avocat, avec une goutte de sauce et de mayonnaise, sur une pierre sombre",
+    "focalPoint": "48% 60%",
     "badge": "",
     "available": true,
     "order": 3
@@ -49,8 +49,8 @@
     "currency": "DH",
     "description": "",
     "image": "carte-makis-truite-frite-avocat",
-    "imageAlt": "Makis frits à la truite et à l'avocat alignés sur une assiette ardoise",
-    "focalPoint": "40% 55%",
+    "imageAlt": "Une pièce de maki frit, coupée, la nori sous une friture fine, garnie d'attiéké, de truite et d'avocat, avec un zeste de citron et une touche de mayonnaise, sur une pierre sombre",
+    "focalPoint": "50% 60%",
     "badge": "",
     "available": true,
     "order": 4
