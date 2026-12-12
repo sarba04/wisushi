@@ -95,6 +95,8 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   let sent = null;
   await p.route('**/.netlify/functions/submit-review', async (r) => { sent = JSON.parse(r.request().postData()); await r.fulfill({ status: 201, body: '{"ok":true}' }); });
+  // L'intro n'est pas l'objet de ce test : on la considère déjà vue (sinon le clic peut tomber pendant l'animation).
+  await p.addInitScript(() => sessionStorage.setItem('wt-intro', '1'));
   await p.goto(base + '/');
   await p.evaluate(() => document.getElementById('avis').scrollIntoView());
   await p.click('[data-empty] [data-open-drawer]');
