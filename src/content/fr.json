@@ -541,59 +541,16 @@
         "caption": "[À VALIDER] Dans son coffret",
         "detail": "Makis, sauce teriyaki et mayonnaise épicée",
         "alt": "Coffret WITISUSHI ouvert sur des makis nappés de sauce teriyaki et de mayonnaise épicée, posé sur un marbre clair",
-        "focal": "55% 55%",
-        "shape": "wide"
+        "focal": "55% 55%"
       },
       {
         "src": "coffret-rolls-frits",
         "caption": "[À VALIDER] Dans son coffret",
         "detail": "Rolls frits, sauce teriyaki et mayonnaise",
         "alt": "Coffret WITISUSHI ouvert sur des rolls frits à l'avocat, nappés de sauce teriyaki et de mayonnaise, posé sur un marbre clair",
-        "focal": "50% 50%",
-        "shape": "wide"
-      },
-      {
-        "src": "nori-attieke-avocat",
-        "caption": "Nori, attiéké (manioc), avocat, pak choï",
-        "detail": "Sauce spicy mayo",
-        "alt": "Rouleaux de nori garnis d'attiéké, d'avocat et de pak choï, nappés de mayonnaise épicée et de coulis rouge, sur un plat noir texturé",
-        "focal": "50% 40%",
-        "shape": "tall"
-      },
-      {
-        "src": "rolls-coulis-rouge",
-        "caption": "[À VALIDER] Rolls, crème et coulis rouge",
-        "detail": "Dressage sur ardoise noire",
-        "alt": "Quatre rolls garnis de légumes, posés sur une ardoise noire, avec un trait de crème blanche et de coulis rouge",
-        "focal": "45% 45%",
-        "shape": "wide"
-      },
-      {
-        "src": "plateau-nigiris-rolls",
-        "caption": "Nigiris et rolls",
-        "detail": "Poisson et avocat",
-        "alt": "Plateau noir de nigiris et de rolls au poisson et à l'avocat, posé sur une table en bois",
-        "focal": "50% 55%",
-        "shape": "wide"
-      },
-      {
-        "src": "rolls-gambas",
-        "caption": "Rolls de gambas",
-        "detail": "Nori, attiéké (manioc), gambas, avocat, sauces teriyaki et mayo",
-        "alt": "Rolls de gambas à l'attiéké, recouverts de tranches d'avocat, de sauce teriyaki et de mayonnaise, sur fond noir",
-        "focal": "40% 45%",
-        "shape": "square"
-      },
-      {
-        "src": "rolls-sauce-assiette",
-        "caption": "[À VALIDER] Rolls nappés de sauce",
-        "detail": "Assiette blanche à liseré doré",
-        "alt": "Rolls nappés de sauce sombre et de crème, sur une assiette blanche à liseré doré",
-        "focal": "50% 40%",
-        "shape": "wide"
+        "focal": "50% 50%"
       }
-    ],
-    "hint": "Faites défiler"
+    ]
   },
   "geste": {
     "eyebrow": "Savoir-faire",
