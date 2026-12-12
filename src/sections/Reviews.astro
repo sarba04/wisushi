@@ -82,10 +82,14 @@ const relDate = (iso: string) => {
   .rv__summary { display: grid; gap: var(--space-2); justify-items: start; }
   .rv__avg { font-family: var(--font-display); font-size: clamp(4rem, 9vw, 7.5rem); line-height: 0.9; }
   .rv__avg small { font-size: 0.35em; color: var(--fg-muted); margin-left: var(--space-1); }
+  /* État vide : une page d'invitation, comme la première page blanche d'un livre d'or. */
   .rv__empty { position: relative; display: grid; justify-items: center; text-align: center; gap: var(--space-6);
-    padding: clamp(48px, 8vw, 120px) var(--space-5); border: var(--hairline) solid var(--rule); border-radius: var(--radius-card); }
-  .rv__empty-text { max-width: 20ch; font-style: italic; }
-  .rv__seal { width: clamp(110px, 12vw, 150px); }
+    padding: clamp(56px, 9vw, 140px) var(--space-5); border-block: var(--hairline) solid var(--rule); }
+  .rv__empty::before { content: '“'; position: absolute; top: -0.18em; left: 50%; translate: -50% 0; font-family: var(--font-display);
+    font-size: clamp(10rem, 22vw, 18rem); line-height: 1; color: var(--orange-500); opacity: 0.14; pointer-events: none; }
+  .rv__empty-text { position: relative; max-width: 18ch; font-family: var(--font-display); font-style: italic; font-weight: 500;
+    font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .rv__seal { position: relative; width: clamp(96px, 10vw, 132px); }
   .rv__list { display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 380px); gap: var(--gutter); overflow-x: auto;
     scroll-snap-type: x mandatory; margin-inline: calc(var(--page-margin) * -1); padding-inline: var(--page-margin); scroll-padding-inline: var(--page-margin);
     scrollbar-width: none; padding-bottom: var(--space-2); }
@@ -101,7 +105,7 @@ const relDate = (iso: string) => {
       margin-inline: 0; padding-inline: 0; align-items: start; }
     .rv__list > li:nth-child(3n + 2) { margin-top: var(--space-9); }
     .rv__list > li:nth-child(3n + 3) { margin-top: var(--space-7); }
-    .rv__empty { grid-template-columns: auto 1fr auto; text-align: start; justify-items: start; align-items: center; gap: var(--space-8); }
+
   }
   :global(.lightbox) { border: 0; padding: 0; background: transparent; max-width: min(92vw, 1000px); max-height: 92dvh; overflow: visible; }
   :global(.lightbox::backdrop) { background: var(--scrim); }

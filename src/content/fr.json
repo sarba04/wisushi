@@ -208,7 +208,6 @@
     "markersLabel": "La signature de notre chef"
   },
   "order": {
-    "number": "04",
     "eyebrow": "Comment commander",
     "title": "[À VALIDER] Commander, *simplement*.",
     "steps": [
@@ -546,6 +545,14 @@
         "shape": "tall"
       },
       {
+        "src": "rolls-coulis-rouge",
+        "caption": "[À VALIDER] Rolls, crème et coulis rouge",
+        "detail": "Dressage sur ardoise noire",
+        "alt": "Quatre rolls garnis de légumes, posés sur une ardoise noire, avec un trait de crème blanche et de coulis rouge",
+        "focal": "45% 45%",
+        "shape": "wide"
+      },
+      {
         "src": "plateau-nigiris-rolls",
         "caption": "Nigiris et rolls",
         "detail": "Poisson et avocat",
@@ -560,20 +567,23 @@
         "alt": "Rolls de gambas à l'attiéké, recouverts de tranches d'avocat, de sauce teriyaki et de mayonnaise, sur fond noir",
         "focal": "40% 45%",
         "shape": "square"
+      },
+      {
+        "src": "rolls-sauce-assiette",
+        "caption": "[À VALIDER] Rolls nappés de sauce",
+        "detail": "Assiette blanche à liseré doré",
+        "alt": "Rolls nappés de sauce sombre et de crème, sur une assiette blanche à liseré doré",
+        "focal": "50% 40%",
+        "shape": "wide"
       }
-    ]
+    ],
+    "hint": "Faites défiler"
   },
   "geste": {
     "eyebrow": "Savoir-faire",
     "title": "[À VALIDER] Le manioc prend\nla place *du riz*.",
     "text": "[À VALIDER] Sur la feuille de nori, l'attiéké, une semoule de manioc, remplace le riz. Il est étalé à la main, garni, puis roulé avec la précision du geste japonais.",
     "photos": [
-      {
-        "src": "geste-attieke",
-        "caption": "L'attiéké étalé à la main sur la nori",
-        "alt": "Deux mains étalent de l'attiéké sur une feuille de nori posée sur une natte en bambou",
-        "focal": "50% 45%"
-      },
       {
         "src": "matiere-nori-attieke",
         "caption": "Poisson et avocat posés sur l'attiéké",
@@ -585,10 +595,30 @@
       "Une cuisine signée par un chef diplômé",
       "Plus de trois ans d'expérience professionnelle",
       "Le chef à l'origine de WITISUSHI"
+    ],
+    "figures": [
+      {
+        "big": "Diplômé",
+        "text": "Une cuisine signée par un chef diplômé"
+      },
+      {
+        "big": "3 ans +",
+        "text": "Plus de trois ans d'expérience professionnelle"
+      },
+      {
+        "big": "Fondateur",
+        "text": "Le chef à l'origine de WITISUSHI"
+      }
     ]
   },
   "manifeste": {
-    "text": "[À VALIDER] Une autre lecture du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*."
+    "text": "[À VALIDER] Une autre lecture du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*.",
+    "eyebrow": "Manifeste",
+    "pills": {
+      "ingrédients": "nori-attieke-avocat",
+      "roulage": "rolls-gambas",
+      "dressage": "rolls-coulis-rouge"
+    }
   },
   "menuPage": {
     "title": "La carte — WITISUSHI",

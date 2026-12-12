@@ -20,6 +20,7 @@ export function initMotion() {
   const lenis = initLenis();
   stack();
   heroParallax();
+  gallery();
   conceptWords();
   deck();
   brushes();
@@ -121,6 +122,27 @@ function heroParallax() {
   if (content) gsap.to(content, { yPercent: -12, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: () => `+=${hero.offsetHeight * 0.7}` } });
 }
 
+/* — Galerie (ordinateur) : la section s'épingle, les planches défilent à l'horizontale au rythme du scroll vertical ;
+ *  chaque image glisse dans son cadre. Rien n'est bloqué : le scroll avance, la piste suit (scrub). — */
+function gallery() {
+  const root = $('[data-gallery]');
+  const track = root && $('[data-gallery-track]', root);
+  const pin = root && $('[data-gallery-pin]', root);
+  if (!root || !track || !pin) return;
+  gsap.matchMedia().add('(min-width: 1024px)', () => {
+    root.setAttribute('data-pinned', '');
+    const dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+    const tween = gsap.to(track, {
+      x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: root, pin, start: 'top top', end: () => `+=${dist()}`, scrub: 0.8, invalidateOnRefresh: true,
+        onUpdate: (st) => dispatchEvent(new CustomEvent('gallery:progress', { detail: st.progress })) },
+    });
+    $$('[data-gallery-img]', root).forEach((img) => gsap.fromTo(img, { xPercent: 5 }, { xPercent: -5, ease: 'none',
+      scrollTrigger: { trigger: img.closest('[data-gallery-item]') as HTMLElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } }));
+    return () => root.removeAttribute('data-pinned');
+  });
+}
+
 /* — Concept : cartes empilées. La carte posée recule et s'assombrit quand la suivante arrive.
      Positions calculées depuis le conteneur (non collé) : une carte collée mentirait sur sa position. — */
 function deck() {
@@ -165,7 +187,7 @@ function ghosts() {
 function conceptWords() {
   $$('[data-words]').forEach((p) => {
     const words = $$('.w', p);
-    gsap.fromTo(words, { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.1,
+    gsap.fromTo(words, { opacity: 0.56 }, { opacity: 1, ease: 'none', stagger: 0.1,
       scrollTrigger: { trigger: p, start: 'top 82%', end: 'bottom 48%', scrub: 0.4 } });
   });
 }

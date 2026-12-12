@@ -1,20 +1,52 @@
 ---
-/** Manifeste : une phrase, en grand corps serif, filet orange à gauche (comme la base du zip). */
-import { d, lines } from '../content/i18n';
+/**
+ * Manifeste : une seule phrase, très grande, sur toute la largeur. De petites vignettes (vraies photos) se glissent
+ * entre les mots qu'elles illustrent (ingrédients · roulage · dressage). Les mots « s'encrent » un à un au scroll
+ * (opacité seule, moteur de motion) ; sans JS ou en mouvement réduit, la phrase est entière et lisible.
+ * Le texte vient de fr.json (manifeste.text), les vignettes de manifeste.pills (mot → photo).
+ */
+import { t, d, clean } from '../content/i18n';
+import { photoSrc } from '../lib/image';
+import fr from '../content/fr.json';
+
+const pills = (fr.manifeste as { pills?: Record<string, string> }).pills ?? {};
+// Mots du texte (sans le marqueur [À VALIDER]) ; *mot* = emphase italique orange.
+const words = clean(t('manifeste.text')).replace(/\n/g, ' ').split(/\s+/).filter(Boolean);
+const bare = (w: string) => w.replace(/[*.,:;!?«»]/g, '').toLowerCase();
 ---
-<section class="mf" data-theme="light" aria-label="Manifeste">
+<section class="mf" data-theme="light" aria-labelledby="mf-label">
   <div class="container mf__wrap">
-    <blockquote class="mf__quote" data-reveal {...d('manifeste.text')}>
-      <p set:html={lines('manifeste.text').join('<br />')} />
-    </blockquote>
+    <p class="eyebrow mf__kicker" id="mf-label"><span class="mf__rule" aria-hidden="true"></span>{t('manifeste.eyebrow')}</p>
+    <p class="mf__text" data-words {...d('manifeste.text')}>
+      {words.map((w) => {
+        const em = /\*/.test(w);
+        const pill = pills[bare(w)];
+        const word = w.replace(/\*/g, '');
+        return (
+          <Fragment>
+            {/* Le mot en emphase reste pleinement encré : c'est l'accent de la phrase (et son contraste reste conforme). */}
+            {em ? <span class="mf__em"><em>{word}</em></span> : <span class="w">{word}</span>}{' '}
+            {pill && <span class="mf__pill w" aria-hidden="true"><img src={photoSrc(pill, 480)} alt="" width="480" height="360" loading="lazy" decoding="async" /></span>}{pill && ' '}
+          </Fragment>
+        );
+      })}
+    </p>
   </div>
 </section>
 
 <style>
-  .mf { background: var(--ivoire-100); padding-block: clamp(var(--space-8), 8vw, var(--space-10)); }
-  .mf__wrap { max-width: 1080px; }
-  .mf__quote { margin: 0; padding: var(--space-6); border-left: var(--rule-weight) solid var(--orange-500);
-    background: var(--ivoire-200); border-radius: 0 var(--radius-card) var(--radius-card) 0; }
-  .mf__quote p { max-width: 36ch; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-lead); line-height: 1.25; }
-  .mf__quote :global(em) { color: var(--orange-text); }
+  .mf { background: var(--ivoire-100); padding-block: clamp(96px, 14vw, 200px); }
+  .mf__wrap { display: grid; gap: var(--space-6); max-width: 1320px; }
+  .mf__kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--orange-text); }
+  .mf__rule { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); }
+  .mf__text { margin: 0; max-width: none; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.25rem, 6.6vw, 6.25rem);
+    line-height: 1.04; letter-spacing: -0.025em; text-indent: 1.6em; color: var(--brun-900); }
+  .mf__text :global(em) { color: var(--orange-text); }
+  .mf__text .w { display: inline; }
+  /* Vignette en pilule, à la hauteur des minuscules, qui s'élargit au survol */
+  .mf__pill { display: inline-block !important; vertical-align: -0.06em; width: 1.9em; height: 0.82em; margin-inline: 0.04em; overflow: hidden;
+    border-radius: 999px; background: var(--brun-900); text-indent: 0; transition: width 0.7s var(--ease-out); }
+  .mf__pill img { width: 100%; height: 100%; object-fit: cover; }
+  @media (hover: hover) { .mf__pill:hover { width: 2.6em; } }
+  @media (prefers-reduced-motion: reduce) { .mf__pill { transition: none; } }
 </style>

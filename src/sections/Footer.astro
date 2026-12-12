@@ -46,7 +46,7 @@ const contents = [
       {wa ? <a class="ft__link" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="footer" data-product="general">WhatsApp<span class="tabular ft__num">{site.whatsappDisplay}</span><span class="sr-only">{t('a11y.newTab')}</span></a>
           : <span class="ft__link muted">{t('whatsapp.notConfigured')}</span>}
       {site.extraContacts.map((c) => (
-        <a class="ft__link" href={`tel:${c.tel}`} aria-label={t('footer.callAria', { phone: c.display, country: c.country })}>{c.country}<span class="tabular ft__num">{c.display}</span></a>
+        <a class="ft__link" href={`tel:${c.tel}`}>{c.country}<span class="tabular ft__num">{c.display}</span><span class="sr-only"> — {t('footer.callAria', { phone: c.display, country: c.country })}</span></a>
       ))}
       <p class="ft__muted">{site.city}, {site.country}</p>
       {/* Réseaux : icônes toujours présentes ; inactives tant que le lien n'est pas fourni (aucun faux lien). */}

@@ -28,7 +28,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   <div class="container ct__wrap">
     <header class="ct__head">
       <div>
-        <p class="eyebrow ct__kicker">{t('carte.eyebrow')}</p>
+        <p class="eyebrow ct__kicker"><span class="ct__chap" aria-hidden="true"></span>{t('carte.eyebrow')}</p>
         <h2 class="ct__title" id="ct-title" set:html={lines('carte.title').join('<br />')} />
       </div>
       <p class="ct__meta">{meta.map((m) => <span>{m}</span>)}</p>
@@ -42,8 +42,8 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     </div>
 
     <ol class="ct__list" role="list">
-      {items.map((p) => (
-        <li class="ct__row" id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
+      {items.map((p, i) => (
+        <li class="ct__row" style={`--i:${i}`} id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
           <button type="button" class="ct__thumb" data-pd-open={p.id} aria-haspopup="dialog" aria-label={t('carte.view', { name: p.name })} tabindex="-1">
             {p.image ? (
               <img src={productSrc(p.image, 480)} srcset={productSrcset(p.image)} sizes="(min-width: 768px) 112px, 84px"
@@ -53,6 +53,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
             )}
             <span class="ct__zoom" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
           </button>
+          <span class="ct__idx" aria-hidden="true"></span>
           <div class="ct__info">
             <h3 class="ct__name" id={`ct-${p.id}`}>
               <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
@@ -60,6 +61,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
             <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
             {p.description && <p class="ct__desc">{p.description}</p>}
           </div>
+          <span class="ct__dots" aria-hidden="true"></span>
           <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
           <div class="ct__actions">
             {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
@@ -68,6 +70,12 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
         </li>
       ))}
     </ol>
+    {/* Aperçu qui suit le curseur (ordinateur, pointeur fin) : décoratif, la vignette et la fiche restent l'accès réel. */}
+    <div class="ct__peek" data-peek aria-hidden="true">
+      {items.map((p) => p.image && (
+        <img src={productSrc(p.image, 480)} alt="" loading="lazy" decoding="async" data-peek-img={p.id} style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+      ))}
+    </div>
 
     <div class="ct__foot">
       <p class="ct__note" {...d('carte.note')}>{t('carte.note')}</p>
@@ -132,11 +140,13 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 </section>
 
 <style>
-  .ct { background: var(--ivoire-50); }
-  .ct__wrap { max-width: 1080px; }
+  .ct { position: relative; overflow: clip; background: var(--ivoire-50); }
+  .ct__wrap { position: relative; max-width: 1180px; }
+  .ct__kicker { display: flex; align-items: center; gap: var(--space-3); }
+  .ct__chap { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); }
   .ct__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
   .ct__kicker { color: var(--orange-text); }
-  .ct__title { margin: var(--space-3) 0 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h2); line-height: 1; letter-spacing: -0.02em; }
+  .ct__title { margin: var(--space-3) 0 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(3rem, 8vw, 7.5rem); line-height: 0.92; letter-spacing: -0.03em; }
   .ct__title :global(em) { color: var(--orange-text); }
   .ct__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--fs-small); color: var(--fg-muted); }
   .ct__meta span + span::before { content: '· '; }
@@ -148,11 +158,13 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .pd__share { justify-self: start; }
   @media (hover: hover) { .ct__share:hover, .pd__share:hover { border-color: var(--orange-500); background: var(--ivoire-100); } }
 
-  .ct__list { margin: var(--space-7) 0 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
+  .ct__list { position: relative; margin: var(--space-8) 0 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
   /* Une grille commune à toutes les lignes : vignette | nom | prix, puis les actions sous le nom (mobile) ou à droite (desktop). */
   .ct__row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; grid-template-areas: 'thumb info price' 'actions actions actions';
     column-gap: var(--space-4); row-gap: var(--space-3); align-items: center; padding: var(--space-5) 0; border-bottom: var(--hairline) solid var(--rule);
-    scroll-margin-top: calc(var(--header-h) + var(--space-5)); }
+    scroll-margin-top: calc(var(--header-h) + var(--space-5)); position: relative; isolation: isolate; }
+  .ct__idx { display: none; }
+  .ct__dots { display: none; }
   /* Vignette et nom ouvrent la fiche produit. */
   .ct__thumb { position: relative; grid-area: thumb; align-self: start; width: 84px; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius-card);
     background: var(--sable-200); cursor: zoom-in; isolation: isolate; }
@@ -173,10 +185,10 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .ct__mono { display: grid; place-items: center; width: 100%; height: 100%; }
   .ct__mono img { width: 58%; height: auto; opacity: 0.55; }
   .ct__info { grid-area: info; min-width: 0; position: relative; }
-  .ct__name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.3rem, 2.4vw, 1.75rem); line-height: 1.1; letter-spacing: -0.01em; }
+  .ct__name { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.5rem, 3.2vw, 2.75rem); line-height: 1.02; letter-spacing: -0.02em; }
   .ct__pieces { margin-top: var(--space-1); font-size: var(--fs-small); color: var(--fg-muted); }
   .ct__desc { margin-top: var(--space-2); max-width: 48ch; font-size: var(--fs-small); color: var(--fg-muted); }
-  .ct__price { grid-area: price; align-self: start; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.1; white-space: nowrap; }
+  .ct__price { grid-area: price; align-self: start; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; white-space: nowrap; }
   .ct__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: 0.08em; color: var(--orange-text); }
 
   .ct__actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
@@ -264,9 +276,75 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .ct__actions { grid-template-columns: 8.5rem 9.5rem; }
     .ct__actions:not(:has(:global(.cc:not([hidden])))) { grid-template-columns: 9.5rem; }
   }
+  /* Ordinateur : un menu de dégustation. Numéro · nom · filet pointillé · prix · actions ; la photo suit le curseur. */
+  @media (min-width: 1024px) {
+    .ct__row { grid-template-columns: 3rem minmax(0, max-content) minmax(3rem, 1fr) auto auto; grid-template-areas: 'idx info dots price actions';
+      column-gap: var(--space-5); padding: var(--space-6) var(--space-4); }
+    .ct__thumb { display: none; }
+    /* Filet orange en tête de ligne : il s'allonge au survol */
+    .ct__idx { display: block; grid-area: idx; align-self: center; width: 24px; height: var(--rule-weight); background: var(--orange-500);
+      transform-origin: left; transition: transform 0.6s var(--ease-out); }
+    .ct__row:hover .ct__idx { transform: translateX(14px) scaleX(2); }
+    .ct__dots { display: block; grid-area: dots; align-self: center; height: 2px; margin-top: 0.6em;
+      background: radial-gradient(circle, var(--sable-400) 1px, transparent 1.5px) 0 50% / 9px 2px repeat-x; }
+    .ct__info, .ct__idx, .ct__price { transition: transform 0.6s var(--ease-out); }
+    /* Survol : un voile ivoire se déploie, la ligne avance d'un pas. */
+    .ct__row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ivoire-200); border-radius: var(--radius-card);
+      transform: scaleY(0.2); opacity: 0; transition: transform 0.5s var(--ease-out), opacity 0.4s var(--ease-out); }
+    .ct__row:hover::before, .ct__row:focus-within::before { transform: none; opacity: 1; }
+    .ct__row:hover .ct__info { transform: translateX(14px); }
+    .ct__row:hover .ct__name-btn { text-decoration-color: var(--orange-500); }
+  }
+  .ct__peek { display: none; }
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .ct__peek { display: block; position: fixed; z-index: 5; left: 0; top: 0; width: 220px; aspect-ratio: 4 / 5; pointer-events: none;
+      border-radius: var(--radius-card); overflow: hidden; background: var(--brun-900); box-shadow: 0 40px 80px -30px rgb(38 20 10 / 0.55);
+      translate: var(--x, -999px) var(--y, -999px); rotate: var(--r, 0deg); clip-path: inset(50% 50% 50% 50% round 8px); opacity: 0;
+      transition: clip-path 0.55s var(--ease-out), opacity 0.3s var(--ease-out); }
+    .ct__peek[data-on] { clip-path: inset(0 0 0 0 round 8px); opacity: 1; }
+    .ct__peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.12);
+      transition: opacity 0.4s var(--ease-out), transform 0.9s var(--ease-out); }
+    .ct__peek img[data-on] { opacity: 1; transform: none; }
+  }
+  /* Entrée des lignes : chacune monte à son tour. */
+  :global(html.motion) .ct__row[data-in='false'] { opacity: 0; transform: translateY(28px); }
+  :global(html.motion) .ct__row { transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 0.08s); }
+  @media (prefers-reduced-motion: reduce) { .ct__peek { display: none !important; } }
 </style>
 
 <script>
+  /* Aperçu au curseur : la photo de la création survolée suit la souris (lissage, légère inclinaison). */
+  const peek = document.querySelector<HTMLElement>('[data-peek]');
+  if (peek && matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const imgs = new Map([...peek.querySelectorAll<HTMLImageElement>('[data-peek-img]')].map((im) => [im.dataset.peekImg!, im]));
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, on = false;
+    const loop = () => {
+      const dx = tx - x; x += dx * 0.14; y += (ty - y) * 0.14;
+      peek.style.setProperty('--x', `${x}px`); peek.style.setProperty('--y', `${y}px`);
+      peek.style.setProperty('--r', `${Math.max(-8, Math.min(8, dx * 0.06))}deg`);
+      raf = on || Math.abs(dx) > 0.5 ? requestAnimationFrame(loop) : 0;
+    };
+    document.querySelectorAll<HTMLElement>('.ct__row').forEach((row) => {
+      const im = imgs.get(row.dataset.sigItem ?? '');
+      if (!im) return;
+      row.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        im.loading = 'eager';
+        imgs.forEach((o) => o.toggleAttribute('data-on', o === im));
+        if (!on) { x = tx = e.clientX + 32; y = ty = e.clientY - 160; }
+        on = true; peek.setAttribute('data-on', '');
+        if (!raf) raf = requestAnimationFrame(loop);
+      });
+      row.addEventListener('pointermove', (e) => { tx = e.clientX + 32; ty = e.clientY - 160; });
+      row.addEventListener('pointerleave', () => { on = false; peek.removeAttribute('data-on'); });
+    });
+    // Au-dessus des boutons, l'aperçu s'efface pour ne pas gêner la lecture.
+    document.querySelectorAll('.ct__actions').forEach((a) => {
+      a.addEventListener('pointerenter', () => peek.removeAttribute('data-on'));
+      a.addEventListener('pointerleave', () => { if (on) peek.setAttribute('data-on', ''); });
+    });
+  }
+
   /* Fiche produit : ouverture animée, fermeture (bouton, Échap, clic hors fiche, glisser vers le bas sur mobile),
      passage à la création précédente / suivante, retour du focus au déclencheur. */
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,61 +1,126 @@
 ---
 /**
- * S3 — En images : les vraies photos fournies, en mosaïque (une grande verticale, une large, une carrée).
- * Légendes factuelles (ce qu'on voit dans l'assiette), sans nom de produit tant que l'attribution n'est pas confirmée.
- * Les visuels générés du zip (« Creative Studio ») ne sont PAS utilisés : jamais d'image générée présentée comme un vrai produit.
+ * S3 — En images (02) : section sombre, les vraies photos présentées comme des planches d'un livre de cuisine.
+ * Ordinateur (motion actif) : la section s'épingle et les planches défilent à l'horizontale au fil du scroll vertical
+ *   (aucun blocage : le scroll avance normalement, la piste suit), chaque image glisse dans son cadre.
+ * Mobile / sans JS / mouvement réduit : piste horizontale native (scroll-snap), au doigt ou au clavier.
+ * Légendes factuelles (ce qu'on voit dans l'assiette). Jamais d'image générée présentée comme un vrai produit.
  */
-import { t, d, lines, list } from '../content/i18n';
+import { t, d, lines, list, clean, isDraftText } from '../content/i18n';
 import { photoSrc, photoSrcset, photoSize } from '../lib/image';
 type Item = { src: string; caption: string; detail?: string; alt: string; focal?: string; shape: 'tall' | 'wide' | 'square' };
 const items = list<Item[]>('galerie.items');
 ---
-<section class="gl section" id="galerie" data-theme="light" aria-labelledby="gl-title">
-  <div class="container gl__wrap">
-    <header class="gl__head">
-      <p class="eyebrow gl__kicker">{t('galerie.eyebrow')}</p>
-      <h2 class="gl__title" id="gl-title" {...d('galerie.title')} set:html={lines('galerie.title').join('<br />')} />
-      {t('galerie.intro') && <p class="gl__intro" {...d('galerie.intro')}>{t('galerie.intro')}</p>}
+<section class="gl grain" id="galerie" data-theme="dark" aria-labelledby="gl-title" data-gallery>
+  <div class="gl__pin" data-gallery-pin>
+    <header class="container gl__head">
+      <div>
+        <p class="eyebrow gl__kicker"><span class="gl__chap" aria-hidden="true"></span>{t('galerie.eyebrow')}</p>
+        <h2 class="gl__title" id="gl-title" {...d('galerie.title')} set:html={lines('galerie.title').join('<br />')} />
+      </div>
+      <p class="gl__meta" aria-hidden="true">
+        <span class="gl__hint">{t('galerie.hint')}<span class="gl__hint-line"></span></span>
+      </p>
     </header>
-    <div class="gl__grid">
-      {items.map((it) => {
-        const s = photoSize(it.src, 800);
-        return (
-          <figure class={`gl__item gl__item--${it.shape}`} data-reveal="img">
-            <div class="gl__frame rv-frame">
-              <img src={photoSrc(it.src, 800)} srcset={photoSrcset(it.src)} sizes={it.shape === 'wide' ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 768px) 40vw, 100vw'}
-                alt={it.alt} width={s.width} height={s.height} loading="lazy" decoding="async" style={`object-position:${it.focal ?? '50% 50%'}`} />
-            </div>
-            <figcaption class="gl__cap"><strong>{it.caption}</strong>{it.detail && <span>{it.detail}</span>}</figcaption>
-          </figure>
-        );
-      })}
+
+    <div class="gl__viewport" data-gallery-viewport tabindex="0" role="region" aria-label={t('galerie.eyebrow')}>
+      <ol class="gl__track" role="list" data-gallery-track>
+        {items.map((it) => {
+          const s = photoSize(it.src, 800);
+          return (
+            <li class={`gl__item gl__item--${it.shape}`} data-gallery-item>
+              <figure class="gl__fig">
+                <div class="gl__frame">
+                  <img src={photoSrc(it.src, 800)} srcset={photoSrcset(it.src)} sizes="(min-width: 1024px) 46vw, 82vw"
+                    alt={it.alt} width={s.width} height={s.height} loading="lazy" decoding="async" style={`object-position:${it.focal ?? '50% 50%'}`} data-gallery-img />
+                </div>
+                <figcaption class="gl__cap" {...(isDraftText(it.caption) ? { 'data-draft': '' } : {})}>
+                  <span class="gl__plate" aria-hidden="true"></span>
+                  <span class="gl__cap-text"><strong>{clean(it.caption)}</strong>{it.detail && <span>{it.detail}</span>}</span>
+                </figcaption>
+              </figure>
+            </li>
+          );
+        })}
+      </ol>
     </div>
+    <div class="container gl__progress" aria-hidden="true"><span data-gallery-bar></span></div>
   </div>
 </section>
 
-<style>
-  .gl { background: var(--ivoire-100); }
-  .gl__wrap { max-width: 1080px; }
-  .gl__head { display: grid; gap: var(--space-3); margin-bottom: var(--space-7); }
-  .gl__kicker { color: var(--orange-text); }
-  .gl__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h2); line-height: 1; letter-spacing: -0.02em; }
-  .gl__title :global(em) { color: var(--orange-text); }
-  .gl__intro { max-width: 52ch; margin-top: var(--space-2); color: var(--fg-muted); }
-
-  .gl__grid { display: grid; gap: var(--space-5); }
-  .gl__item { margin: 0; display: grid; gap: var(--space-3); }
-  .gl__frame { position: relative; overflow: hidden; border-radius: var(--radius-card); background: var(--brun-950); aspect-ratio: 4 / 3; }
-  .gl__item--tall .gl__frame { aspect-ratio: 4 / 5; }
-  .gl__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .gl__cap { display: grid; gap: 2px; font-size: var(--fs-small); color: var(--fg-muted); }
-  .gl__cap strong { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--fg); }
-  @media (hover: hover) { .gl__item:hover .gl__frame img { transform: scale(1.04); } }
-
-  @media (min-width: 768px) {
-    /* Une grande verticale à gauche, la large et la carrée empilées à droite. */
-    .gl__grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--space-6); }
-    .gl__item--tall { grid-row: 1 / 3; }
-    .gl__item--tall .gl__frame { aspect-ratio: auto; height: 100%; min-height: 0; }
-    .gl__item--tall { grid-template-rows: minmax(0, 1fr) auto; }
+<script>
+  /* Barre de progression (mobile : scroll natif de la piste). Sur ordinateur, le moteur de motion les pilote. */
+  const root = document.querySelector<HTMLElement>('[data-gallery]');
+  const vp = root?.querySelector<HTMLElement>('[data-gallery-viewport]');
+  if (root && vp) {
+    const bar = root.querySelector<HTMLElement>('[data-gallery-bar]')!;
+    const set = (p: number) => {
+      bar.style.transform = `scaleX(${Math.max(0.04, p)})`;
+    };
+    vp.addEventListener('scroll', () => set(vp.scrollLeft / Math.max(1, vp.scrollWidth - vp.clientWidth)), { passive: true });
+    addEventListener('gallery:progress', (e) => set((e as CustomEvent<number>).detail));
+    set(0);
   }
+</script>
+
+<style>
+  .gl { position: relative; overflow: clip; background: var(--brun-950); color: var(--ivoire-100); }
+  .gl__pin { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; align-content: center; gap: clamp(32px, 5vh, 64px); padding-block: clamp(96px, 12vw, 160px); }
+  .gl__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-5); }
+  .gl__kicker { color: var(--sable-300); }
+  .gl__kicker { display: flex; align-items: center; gap: var(--space-3); }
+  .gl__chap { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); }
+  .gl__title { margin: var(--space-3) 0 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.75rem, 7vw, 6.5rem); line-height: 0.92; letter-spacing: -0.03em; }
+  .gl__title :global(em) { color: var(--orange-500); }
+  .gl__meta { display: grid; justify-items: end; gap: var(--space-2); margin: 0; }
+  .gl__hint { display: inline-flex; align-items: center; gap: var(--space-3); font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sable-300); }
+  .gl__hint-line { display: block; width: 40px; height: var(--hairline); background: currentColor; }
+
+  /* Piste : défilement horizontal natif par défaut */
+  .gl__viewport { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .gl__viewport::-webkit-scrollbar { display: none; }
+  .gl__viewport:focus-visible { outline: 2px solid var(--orange-500); outline-offset: -2px; }
+  .gl__track { display: flex; align-items: flex-end; gap: clamp(16px, 3vw, 56px); width: max-content; margin: 0;
+    padding: 0 var(--page-margin); list-style: none; }
+  .gl__item { flex: none; scroll-snap-align: center; }
+  .gl__fig { margin: 0; display: grid; gap: var(--space-4); }
+  .gl__frame { position: relative; overflow: hidden; border-radius: 2px; background: var(--brun-900); height: clamp(320px, 62vh, 640px); }
+  .gl__item--tall .gl__frame { aspect-ratio: 3 / 4; }
+  .gl__item--wide .gl__frame { aspect-ratio: 4 / 3; height: clamp(260px, 50vh, 520px); }
+  .gl__item--square .gl__frame { aspect-ratio: 1; height: clamp(280px, 54vh, 560px); }
+  .gl__item:nth-child(even) { align-self: flex-start; }
+  .gl__frame img { position: absolute; inset: 0 -8%; width: 116%; max-width: none; height: 100%; object-fit: cover;
+    transition: scale 1.2s var(--ease-out); }
+  @media (hover: hover) { .gl__item:hover .gl__frame img { scale: 1.04; } }
+  .gl__cap { display: flex; gap: var(--space-4); align-items: baseline; max-width: 40ch; }
+  .gl__plate { flex: none; align-self: center; width: 20px; height: var(--rule-weight); background: var(--orange-500); }
+  .gl__cap-text { display: grid; gap: 2px; font-size: var(--fs-small); color: var(--sable-300); }
+  .gl__cap-text strong { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; line-height: 1.2; color: var(--ivoire-100); }
+
+  .gl__progress { height: 2px; }
+  .gl__progress span { display: block; height: 2px; background: var(--orange-500); transform-origin: left; transform: scaleX(0.04); transition: transform 0.2s linear; }
+  .gl__progress { background: linear-gradient(var(--brun-700), var(--brun-700)) 0 50% / 100% var(--hairline) no-repeat; background-clip: content-box; }
+
+  @media (max-width: 767px) {
+    .gl__frame { height: auto; width: 78vw; }
+    .gl__cap { max-width: 78vw; }
+    .gl__item { scroll-snap-align: start; }
+    .gl__viewport { scroll-padding-inline: var(--page-margin); }
+    .gl__item--tall .gl__frame { aspect-ratio: 4 / 5; }
+    .gl__item--wide .gl__frame, .gl__item--square .gl__frame { height: auto; }
+    .gl__item:nth-child(even) { align-self: flex-end; }
+    .gl__meta { justify-items: start; }
+  }
+
+  /* Ordinateur avec motion : la piste est pilotée par le scroll (moteur GSAP), plus de barre de défilement. */
+  :global(html.motion-ready) .gl[data-pinned] .gl__viewport { overflow: visible; scroll-snap-type: none; }
+  :global(html.motion-ready) .gl[data-pinned] .gl__pin { min-height: 100svh; padding-block: calc(var(--header-h) + var(--space-5)) var(--space-7); }
+  :global(html.motion-ready) .gl[data-pinned] .gl__track { will-change: transform; }
+  /* Épinglée, la page doit tenir dans l'écran : titre plus compact, planches à la hauteur de la fenêtre. */
+  :global(html.motion-ready) .gl[data-pinned] .gl__pin { gap: clamp(20px, 3.5vh, 40px); }
+  :global(html.motion-ready) .gl[data-pinned] .gl__title { font-size: clamp(2.75rem, 5.2vw, 5rem); }
+  :global(html.motion-ready) .gl[data-pinned] .gl__frame { height: 50vh; }
+  :global(html.motion-ready) .gl[data-pinned] .gl__item--wide .gl__frame { height: 40vh; }
+  :global(html.motion-ready) .gl[data-pinned] .gl__item--square .gl__frame { height: 44vh; }
+  :global(html.motion-ready) .gl[data-pinned] .gl__frame img { will-change: transform; }
 </style>
