@@ -1,8 +1,7 @@
 ---
 /**
- * S2 — La carte, présentée comme un menu imprimé (base : menu numérique du zip) :
- * une liste claire, une ligne par création : vignette · nom + pièces · prix · actions.
- * Chaque création a sa place fixe, alignée sur la même grille : le prix tombe toujours au même endroit.
+ * S2 — La carte en vitrines : une grande photo par création (4:5), puis nom + pièces · prix · actions.
+ * Mobile : une colonne ; à partir de 768 px : deux colonnes, celle de droite décalée (mise en page de magazine).
  * Actions : « Ajouter » (devient − n +) pour composer une commande, et « Commander » (WhatsApp direct).
  * Sans JS : seul le lien WhatsApp direct est présent. Données : products.json (ou back office).
  */
@@ -44,38 +43,35 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     <ol class="ct__list" role="list">
       {items.map((p, i) => (
         <li class="ct__row" style={`--i:${i}`} id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
-          <button type="button" class="ct__thumb" data-pd-open={p.id} aria-haspopup="dialog" aria-label={t('carte.view', { name: p.name })} tabindex="-1">
+          {/* La photo, en grand : c'est la vitrine. Elle ouvre la fiche produit (le nom aussi). */}
+          <button type="button" class="ct__media" data-pd-open={p.id} aria-haspopup="dialog" aria-label={t('carte.view', { name: p.name })} tabindex="-1">
             {p.image ? (
-              <img src={productSrc(p.image, 480)} srcset={productSrcset(p.image)} sizes="(min-width: 768px) 112px, 84px"
-                alt="" width="480" height="360" loading="lazy" decoding="async" style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
+              <img src={productSrc(p.image, 800)} srcset={productSrcset(p.image)} sizes="(min-width: 1180px) 560px, (min-width: 768px) 46vw, 92vw"
+                alt="" width="800" height="1000" loading="lazy" decoding="async" style={`--fp:${p.focalPoint ?? '50% 50%'}`} />
             ) : (
               <span class="ct__mono"><img src="/assets/brand/03_monogramme_WT.svg" alt="" width="300" height="165" loading="lazy" decoding="async" /></span>
             )}
-            <span class="ct__zoom" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
+            <span class="ct__frame" aria-hidden="true"></span>
+            <span class="ct__zoom" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
           </button>
-          <span class="ct__idx" aria-hidden="true"></span>
-          <div class="ct__info">
-            <h3 class="ct__name" id={`ct-${p.id}`}>
-              <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
-            </h3>
-            <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
-            {p.description && <p class="ct__desc">{p.description}</p>}
-          </div>
-          <span class="ct__dots" aria-hidden="true"></span>
-          <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
-          <div class="ct__actions">
-            {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
-            <WhatsAppButton product={p} placement="card" variant="secondary" label={t('carte.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="ct__wa" />
+          <div class="ct__body">
+            <span class="ct__idx" aria-hidden="true"></span>
+            <div class="ct__info">
+              <h3 class="ct__name" id={`ct-${p.id}`}>
+                <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
+              </h3>
+              <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
+              {p.description && <p class="ct__desc">{p.description}</p>}
+            </div>
+            <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
+            <div class="ct__actions">
+              {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
+              <WhatsAppButton product={p} placement="card" variant="secondary" label={t('carte.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="ct__wa" />
+            </div>
           </div>
         </li>
       ))}
     </ol>
-    {/* Aperçu qui suit le curseur (ordinateur, pointeur fin) : décoratif, la vignette et la fiche restent l'accès réel. */}
-    <div class="ct__peek" data-peek aria-hidden="true">
-      {items.map((p) => p.image && (
-        <img src={productSrc(p.image, 480)} alt="" loading="lazy" decoding="async" data-peek-img={p.id} style={`object-position:${p.focalPoint ?? '50% 50%'}`} />
-      ))}
-    </div>
 
     <div class="ct__foot">
       <p class="ct__note" {...d('carte.note')}>{t('carte.note')}</p>
@@ -158,42 +154,53 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .pd__share { justify-self: start; }
   @media (hover: hover) { .ct__share:hover, .pd__share:hover { border-color: var(--orange-500); background: var(--ivoire-100); } }
 
-  .ct__list { position: relative; margin: var(--space-8) 0 0; padding: 0; list-style: none; border-top: var(--hairline) solid var(--rule); }
-  /* Une grille commune à toutes les lignes : vignette | nom | prix, puis les actions sous le nom (mobile) ou à droite (desktop). */
-  .ct__row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; grid-template-areas: 'thumb info price' 'actions actions actions';
-    column-gap: var(--space-4); row-gap: var(--space-3); align-items: center; padding: var(--space-5) 0; border-bottom: var(--hairline) solid var(--rule);
-    scroll-margin-top: calc(var(--header-h) + var(--space-5)); position: relative; isolation: isolate; }
-  .ct__idx { display: none; }
-  .ct__dots { display: none; }
-  /* Vignette et nom ouvrent la fiche produit. */
-  .ct__thumb { position: relative; grid-area: thumb; align-self: start; width: 84px; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius-card);
-    background: var(--sable-200); cursor: zoom-in; isolation: isolate; }
-  .ct__thumb > img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
-  .ct__zoom { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  /* La carte en vitrines : une grande photo par création, puis nom, prix et actions. */
+  .ct__list { position: relative; display: grid; gap: var(--space-9) var(--space-6); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  .ct__row { position: relative; display: grid; align-content: start; gap: var(--space-5); scroll-margin-top: calc(var(--header-h) + var(--space-5)); }
+  .ct__media { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius-card);
+    background: var(--brun-900); cursor: zoom-in; isolation: isolate; }
+  .ct__media > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform-origin: var(--fp);
+    /* Cadrage resserré sur la pièce : la création remplit la vitrine. */
+    transform: scale(var(--zoom, 1.22)); transition: transform 1.4s var(--ease-out); }
+  /* Filet ivoire intérieur : un cadre de galerie qui se dessine au survol. */
+  .ct__frame { position: absolute; inset: var(--space-4); border: var(--hairline) solid rgb(247 233 216 / 0.55); border-radius: 4px;
+    opacity: 0; transform: scale(1.03); transition: opacity 0.6s var(--ease-out), transform 0.9s var(--ease-out); pointer-events: none; }
+  .ct__zoom { position: absolute; right: var(--space-4); bottom: var(--space-4); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
     background: var(--ivoire-100); color: var(--brun-900); transition: transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out); }
+  .ct__mono { display: grid; place-items: center; width: 100%; height: 100%; }
+  .ct__mono img { width: 40%; height: auto; opacity: 0.55; }
+
+  .ct__body { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'idx idx' 'info price' 'actions actions'; gap: var(--space-3) var(--space-4); align-items: start; }
+  .ct__idx { grid-area: idx; display: block; width: 28px; height: var(--rule-weight); background: var(--orange-500); transform-origin: left; transition: transform 0.6s var(--ease-out); }
+  .ct__info { grid-area: info; min-width: 0; position: relative; }
   .ct__name-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer;
     text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; text-decoration-thickness: var(--hairline);
     transition: text-decoration-color var(--dur-ui) var(--ease-out); }
-  .ct__name-btn::after { content: ''; position: absolute; inset: 0; } /* zone cliquable : nom + pièces */
-  .ct__info { position: relative; }
-  @media (hover: hover) {
-    .ct__row:has([data-pd-open]:hover) .ct__thumb > img { transform: scale(1.08); }
-    .ct__row:has([data-pd-open]:hover) .ct__name-btn { text-decoration-color: var(--orange-500); }
-    .ct__zoom { opacity: 0; transform: scale(0.6); }
-    .ct__row:has([data-pd-open]:hover) .ct__zoom { opacity: 1; transform: none; }
-  }
-  .ct__mono { display: grid; place-items: center; width: 100%; height: 100%; }
-  .ct__mono img { width: 58%; height: auto; opacity: 0.55; }
-  .ct__info { grid-area: info; min-width: 0; position: relative; }
-  .ct__name { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.5rem, 3.2vw, 2.75rem); line-height: 1.02; letter-spacing: -0.02em; }
-  .ct__pieces { margin-top: var(--space-1); font-size: var(--fs-small); color: var(--fg-muted); }
+  .ct__name { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+  .ct__pieces { margin-top: var(--space-2); font-size: var(--fs-small); color: var(--fg-muted); }
   .ct__desc { margin-top: var(--space-2); max-width: 48ch; font-size: var(--fs-small); color: var(--fg-muted); }
-  .ct__price { grid-area: price; align-self: start; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; white-space: nowrap; }
+  .ct__price { grid-area: price; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.02; white-space: nowrap; }
   .ct__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: 0.08em; color: var(--orange-text); }
-
-  .ct__actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .ct__actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-2); }
   .ct__actions:not(:has(:global(.cc:not([hidden])))) { grid-template-columns: 1fr; }
-  .ct__actions :global(.ct__wa) { width: 100%; min-height: 44px; padding-inline: var(--space-4); }
+  .ct__actions :global(.ct__wa) { width: 100%; min-height: 48px; padding-inline: var(--space-4); }
+
+  @media (hover: hover) {
+    .ct__zoom { opacity: 0; transform: scale(0.6); }
+    .ct__row:has([data-pd-open]:hover) .ct__media > img { --zoom: 1.28; }
+    .ct__row:has([data-pd-open]:hover) .ct__frame { opacity: 1; transform: none; }
+    .ct__row:has([data-pd-open]:hover) .ct__zoom { opacity: 1; transform: none; }
+    .ct__row:has([data-pd-open]:hover) .ct__name-btn { text-decoration-color: var(--orange-500); }
+    .ct__row:hover .ct__idx { transform: scaleX(2.2); }
+  }
+
+  @media (min-width: 768px) {
+    .ct__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Mise en page de magazine : la colonne de droite est décalée vers le bas. */
+    .ct__row:nth-child(even) { padding-top: clamp(64px, 9vw, 140px); }
+    .ct__meta { display: grid; justify-items: end; text-align: right; }
+    .ct__meta span + span::before { content: none; }
+  }
 
   .ct__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
   .ct__note { max-width: 60ch; font-size: var(--fs-small); color: var(--fg-muted); }
@@ -267,84 +274,20 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .pd__panel, .pd__body > *, .pd__img { transition: opacity 0.2s linear !important; transform: none !important; }
   }
 
-  @media (min-width: 768px) {
-    .ct__row { grid-template-columns: 112px minmax(0, 1fr) 7.5rem auto; grid-template-areas: 'thumb info price actions'; column-gap: var(--space-6); padding: var(--space-6) 0; }
-    .ct__thumb { width: 112px; align-self: center; }
-    .ct__price { align-self: center; text-align: right; }
-    .ct__meta { display: grid; justify-items: end; text-align: right; }
-    .ct__meta span + span::before { content: none; }
-    .ct__actions { grid-template-columns: 8.5rem 9.5rem; }
-    .ct__actions:not(:has(:global(.cc:not([hidden])))) { grid-template-columns: 9.5rem; }
-  }
-  /* Ordinateur : un menu de dégustation. Numéro · nom · filet pointillé · prix · actions ; la photo suit le curseur. */
-  @media (min-width: 1024px) {
-    .ct__row { grid-template-columns: 3rem minmax(0, max-content) minmax(3rem, 1fr) auto auto; grid-template-areas: 'idx info dots price actions';
-      column-gap: var(--space-5); padding: var(--space-6) var(--space-4); }
-    .ct__thumb { display: none; }
-    /* Filet orange en tête de ligne : il s'allonge au survol */
-    .ct__idx { display: block; grid-area: idx; align-self: center; width: 24px; height: var(--rule-weight); background: var(--orange-500);
-      transform-origin: left; transition: transform 0.6s var(--ease-out); }
-    .ct__row:hover .ct__idx { transform: translateX(14px) scaleX(2); }
-    .ct__dots { display: block; grid-area: dots; align-self: center; height: 2px; margin-top: 0.6em;
-      background: radial-gradient(circle, var(--sable-400) 1px, transparent 1.5px) 0 50% / 9px 2px repeat-x; }
-    .ct__info, .ct__idx, .ct__price { transition: transform 0.6s var(--ease-out); }
-    /* Survol : un voile ivoire se déploie, la ligne avance d'un pas. */
-    .ct__row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ivoire-200); border-radius: var(--radius-card);
-      transform: scaleY(0.2); opacity: 0; transition: transform 0.5s var(--ease-out), opacity 0.4s var(--ease-out); }
-    .ct__row:hover::before, .ct__row:focus-within::before { transform: none; opacity: 1; }
-    .ct__row:hover .ct__info { transform: translateX(14px); }
-    .ct__row:hover .ct__name-btn { text-decoration-color: var(--orange-500); }
-  }
-  .ct__peek { display: none; }
-  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    .ct__peek { display: block; position: fixed; z-index: 5; left: 0; top: 0; width: 220px; aspect-ratio: 4 / 5; pointer-events: none;
-      border-radius: var(--radius-card); overflow: hidden; background: var(--brun-900); box-shadow: 0 40px 80px -30px rgb(38 20 10 / 0.55);
-      translate: var(--x, -999px) var(--y, -999px); rotate: var(--r, 0deg); clip-path: inset(50% 50% 50% 50% round 8px); opacity: 0;
-      transition: clip-path 0.55s var(--ease-out), opacity 0.3s var(--ease-out); }
-    .ct__peek[data-on] { clip-path: inset(0 0 0 0 round 8px); opacity: 1; }
-    .ct__peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.12);
-      transition: opacity 0.4s var(--ease-out), transform 0.9s var(--ease-out); }
-    .ct__peek img[data-on] { opacity: 1; transform: none; }
-  }
   /* Entrée des lignes : chacune monte à son tour. */
   :global(html.motion) .ct__row[data-in='false'] { opacity: 0; transform: translateY(28px); }
   :global(html.motion) .ct__row { transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 0.08s); }
-  @media (prefers-reduced-motion: reduce) { .ct__peek { display: none !important; } }
+  /* La photo se dévoile de bas en haut, avec un léger zoom inverse. */
+  :global(html.motion) .ct__media { clip-path: inset(0 0 0 0 round 8px); transition: clip-path 1.2s var(--ease-out); transition-delay: calc(var(--i, 0) * 0.08s); }
+  :global(html.motion) .ct__row[data-in='false'] .ct__media { clip-path: inset(100% 0 0 0 round 8px); }
+  :global(html.motion) .ct__row[data-in='false'] .ct__media > img { --zoom: 1.4; }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.motion) .ct__row[data-in='false'] .ct__media { clip-path: none; }
+    .ct__media > img { transition: none !important; --zoom: 1.22 !important; }
+  }
 </style>
 
 <script>
-  /* Aperçu au curseur : la photo de la création survolée suit la souris (lissage, légère inclinaison). */
-  const peek = document.querySelector<HTMLElement>('[data-peek]');
-  if (peek && matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const imgs = new Map([...peek.querySelectorAll<HTMLImageElement>('[data-peek-img]')].map((im) => [im.dataset.peekImg!, im]));
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, on = false;
-    const loop = () => {
-      const dx = tx - x; x += dx * 0.14; y += (ty - y) * 0.14;
-      peek.style.setProperty('--x', `${x}px`); peek.style.setProperty('--y', `${y}px`);
-      peek.style.setProperty('--r', `${Math.max(-8, Math.min(8, dx * 0.06))}deg`);
-      raf = on || Math.abs(dx) > 0.5 ? requestAnimationFrame(loop) : 0;
-    };
-    document.querySelectorAll<HTMLElement>('.ct__row').forEach((row) => {
-      const im = imgs.get(row.dataset.sigItem ?? '');
-      if (!im) return;
-      row.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        im.loading = 'eager';
-        imgs.forEach((o) => o.toggleAttribute('data-on', o === im));
-        if (!on) { x = tx = e.clientX + 32; y = ty = e.clientY - 160; }
-        on = true; peek.setAttribute('data-on', '');
-        if (!raf) raf = requestAnimationFrame(loop);
-      });
-      row.addEventListener('pointermove', (e) => { tx = e.clientX + 32; ty = e.clientY - 160; });
-      row.addEventListener('pointerleave', () => { on = false; peek.removeAttribute('data-on'); });
-    });
-    // Au-dessus des boutons, l'aperçu s'efface pour ne pas gêner la lecture.
-    document.querySelectorAll('.ct__actions').forEach((a) => {
-      a.addEventListener('pointerenter', () => peek.removeAttribute('data-on'));
-      a.addEventListener('pointerleave', () => { if (on) peek.setAttribute('data-on', ''); });
-    });
-  }
-
   /* Fiche produit : ouverture animée, fermeture (bouton, Échap, clic hors fiche, glisser vers le bas sur mobile),
      passage à la création précédente / suivante, retour du focus au déclencheur. */
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

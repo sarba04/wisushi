@@ -15,7 +15,7 @@ Usage :
 """
 import argparse
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / 'scripts/assets/filigrane-witisushi.png'
@@ -50,5 +50,8 @@ base.alpha_composite(logo, (cx - logo.width // 2, cy - logo.height // 2))
 final = base.convert('RGB')  # ré-encodage : supprime les métadonnées
 
 for tw in WIDTHS:
-    final.resize((tw, round(tw * 1.25)), Image.LANCZOS).save(OUT / f'{a.nom}-{tw}.webp', 'WEBP', quality=80, method=6)
+    out = final.resize((tw, round(tw * 1.25)), Image.LANCZOS)
+    # Netteté de finition après réduction (texture de l'attiéké et de la panure), sans halo.
+    out = out.filter(ImageFilter.UnsharpMask(radius=1.1, percent=55, threshold=2))
+    out.save(OUT / f'{a.nom}-{tw}.webp', 'WEBP', quality=86, method=6)
     print('écrit', OUT / f'{a.nom}-{tw}.webp')
