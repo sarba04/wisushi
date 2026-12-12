@@ -5,7 +5,7 @@ Dernière mise à jour : 2026-12-05 (refonte « manioc » : hero en diapositives
 Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant validation finale · ℹ️ souhaitable
 
 ## Refonte « manioc » (5 déc. 2026) : ce qui reste à fournir
-- ⚠️ **Photo réelle de manioc pour le hero.** Le téléchargement depuis les banques d'images est bloqué dans l'environnement de développement. En attendant, la 1re diapositive montre l'attiéké (vraie photo, `attieke-hero`) et l'ouverture dessine une racine en grains (illustration, pas une photo). Dès que `public/assets/photos/manioc-hero-*.webp` existe (`python3 scripts/etalonner-photo.py <photo> manioc-hero`), le hero et l'ouverture l'utilisent automatiquement. Pas de manioc généré. Voir `docs/PROMPTS_IA.md`.
+- ⚠️ **Photo réelle de manioc pour le hero.** Le téléchargement depuis les banques d'images est bloqué dans l'environnement de développement. Le hero met désormais en avant la vraie photo des mains qui étalent l'attiéké (`geste-attieke`) ; l'ouverture dessine une racine en grains (illustration, pas une photo). Dès que `public/assets/photos/manioc-hero-*.webp` existe (`python3 scripts/etalonner-photo.py <photo> manioc-hero`), l'ouverture l'utilise automatiquement. Pas de manioc généré. Voir `docs/PROMPTS_IA.md`.
 - ⚠️ **Liens Instagram, TikTok, Facebook** : `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL`, `PUBLIC_FACEBOOK_URL`. Les icônes sont déjà affichées (pied de page, menu digital), inactives tant que le lien manque.
 - ⚠️ Accroche du hero et ses trois repères (quoi / comment / pourquoi) : [À VALIDER], voir § 5.
 - ℹ️ Les vraies photos de `public/assets/photos/` ont été étalonnées (lumière studio chaude, fonds neutralisés) sans modifier le contenu des assiettes. Originaux dans l'historique git (commit précédant « Hero manioc »).
@@ -74,9 +74,7 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 | `meta.title` | WITISUSHI — Sushi au manioc, à Marrakech |
 | `meta.description` | Des sushis où l'attiéké, semoule de manioc, remplace le riz. Découvrez la carte, puis commandez en un message WhatsApp. |
 | `hero.title` | Le sushi, / roulé *au manioc*. |
-| `hero.points` (Quoi) | Des sushis au manioc, commandés en un message. |
-| `hero.points` (Comment) | L'attiéké remplace le riz, étalé puis roulé à la main. |
-| `hero.points` (Pourquoi nous) | Une recette originale, signée par un chef diplômé. |
+| `hero.subtitle` (quoi, comment, pourquoi nous, en une phrase) | Ici, l'attiéké, le manioc en semoule, remplace le riz : étalé à la main sur la nori, puis roulé avec précision par un chef diplômé. Vous choisissez, vous commandez en un message. |
 | `hero.maniocAlt` | Racines de manioc fraîches, dont une coupée qui laisse voir sa chair blanche (à ajuster selon la vraie photo) |
 | `hero.folio` | Carnet n° 01 |
 | `order.ticketNote` | Le total est indicatif : nous le confirmons avec vous sur WhatsApp. |

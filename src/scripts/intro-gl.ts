@@ -273,7 +273,7 @@ export function runIntroGL(): boolean {
     if (stopped) return;
 
     const aImg = await Promise.race([imgs.attieke, wait(400).then(() => null)]);
-    const attieke = aImg ? fromDraw(photoDisc(aImg, 0.585, 0.45, 4.4), 70) : flour;
+    const attieke = aImg ? fromDraw(photoDisc(aImg, 0.58, 0.44, 4.4), 70) : flour;
     showCap(2);
     await morph(attieke, T.morph + 100, { rot: 0.3 });
     rotTarget = 0;

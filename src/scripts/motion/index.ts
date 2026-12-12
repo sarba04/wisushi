@@ -116,8 +116,8 @@ function heroParallax() {
   const trigger = hero.parentElement?.classList.contains('stack') ? hero.parentElement : hero;
   const st = { trigger, start: 'top top', end: () => `+=${hero.offsetHeight}`, scrub: true };
   // Parallaxe douce DANS le cadre (≤ 10 %) : la page photo reste en place, l'image glisse derrière.
-  const inner = media.querySelectorAll('.hero__frame picture, .hero__video');
-  gsap.fromTo(inner, { yPercent: 0, scale: 1.02 }, { yPercent: 8, scale: 1.1, ease: 'none', scrollTrigger: st });
+  const inner = media.querySelectorAll('[data-hero-par]');
+  gsap.fromTo(inner, { yPercent: 0 }, { yPercent: 5, ease: 'none', scrollTrigger: st });
   if (content) gsap.to(content, { yPercent: -12, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: () => `+=${hero.offsetHeight * 0.7}` } });
 }
 

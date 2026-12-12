@@ -240,7 +240,7 @@ export function runIntro() {
 
     // 3. … puis attiéké (vraie photo, recadrée sur les grains, à droite du poisson)
     const aImg = await Promise.race([imgs.attieke, wait(400).then(() => null)]);
-    const attieke = aImg ? fit(sample(photoDisc(aImg, 0.72, 0.5, 1.9), 5)) : flour.map((p) => ({ ...p, y: p.y - 140 }));
+    const attieke = aImg ? fit(sample(photoDisc(aImg, 0.58, 0.44, 4.4), 5)) : flour.map((p) => ({ ...p, y: p.y - 140 }));
     showCap(2);
     await morph(flour, attieke, T.morph, progress);
     await wait(T.hold);

@@ -39,7 +39,7 @@
   "hero": {
     "eyebrow": "Sushi au manioc · Marrakech",
     "title": "[À VALIDER] Le sushi,\nroulé *au manioc*.",
-    "subtitle": "[À VALIDER] Chez WITISUSHI, l'attiéké, une semoule de manioc, remplace le riz : étalé à la main sur la nori, puis roulé avec la précision du geste japonais.",
+    "subtitle": "[À VALIDER] Ici, l'attiéké, le manioc en semoule, remplace le riz : étalé à la main sur la nori, puis roulé avec précision par un chef diplômé. Vous choisissez, vous commandez en un message.",
     "ctaSecondary": "Découvrir la carte",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
@@ -54,22 +54,7 @@
     "noteGesture": "Le geste",
     "noteGestureText": "la précision du roulé",
     "matterAlt": "Rondelles de manioc fraîchement coupées, en gros plan sur une planche en bois",
-    "pointsLabel": "WITISUSHI en trois mots",
-    "points": [
-      {
-        "k": "Quoi",
-        "v": "[À VALIDER] Des sushis au manioc, commandés en un message."
-      },
-      {
-        "k": "Comment",
-        "v": "[À VALIDER] L'attiéké remplace le riz, étalé puis roulé à la main."
-      },
-      {
-        "k": "Pourquoi nous",
-        "v": "[À VALIDER] Une recette originale, signée par un chef diplômé."
-      }
-    ],
-    "slidesLabel": "Le manioc et nos créations en images",
+    "slidesLabel": "Nos créations, une à une",
     "slideLabel": "{n} sur {total}",
     "slideGo": "Afficher : {name}",
     "pause": "Mettre le défilement en pause",
@@ -80,7 +65,12 @@
     "attiekeCaption": "L'attiéké",
     "attiekeText": "Le manioc en semoule, étalé sur la nori",
     "attiekeAlt": "Feuille de nori couverte d'attiéké, semoule de manioc, garnie de poisson et d'avocat, sur une natte en bambou",
-    "productView": "Voir la création"
+    "productView": "Voir la création",
+    "gesteAlt": "Deux mains étalent de l'attiéké, une semoule de manioc, sur une feuille de nori posée sur une natte en bambou",
+    "gesteCaption": "L'attiéké, étalé à la main sur la nori",
+    "menuLabel": "À la carte",
+    "menuCount": "{n} créations",
+    "edge": "Sushi au manioc — Marrakech"
   },
   "concept": {
     "number": "02",

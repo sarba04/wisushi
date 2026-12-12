@@ -132,7 +132,7 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   const ctx = await b.newContext({ javaScriptEnabled: false });
   const p = await ctx.newPage();
   await p.goto(base + '/');
-  const hidden = await p.$$eval('[data-reveal], .hero__title .line > span', (els) => els.filter((e) => getComputedStyle(e).opacity === '0' || getComputedStyle(e).clipPath.includes('100%')).length);
+  const hidden = await p.$$eval('[data-reveal], .hx__title .line > span', (els) => els.filter((e) => getComputedStyle(e).opacity === '0' || getComputedStyle(e).clipPath.includes('100%')).length);
   ok(hidden === 0, 'Sans JS : aucun contenu masqué');
   ok(!(await p.isVisible('[data-intro]')), 'Sans JS : pas d’intro');
   await ctx.close();
@@ -159,18 +159,18 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.reload();
   ok(!(await p.evaluate(() => document.documentElement.classList.contains('has-intro'))), 'Ouverture : une seule fois par session');
   const n = await p.$$eval('[data-slide]', (s) => s.length);
-  ok(n === 5, `Hero : 5 diapositives (manioc + 4 créations) — ${n}`);
+  ok(n === 4, `Hero : carte du moment, 4 créations — ${n}`);
   await p.waitForTimeout(5600);
   const idx = await p.$$eval('[data-slide]', (s) => s.findIndex((x) => x.hasAttribute('data-active')));
   ok(idx === 1, 'Hero : passage automatique à la diapositive suivante');
   await p.click('[data-slide-toggle]');
-  await p.mouse.move(10, 600);
+  await p.mouse.move(10, 300);
   await p.waitForTimeout(5600);
   const idx2 = await p.$$eval('[data-slide]', (s) => s.findIndex((x) => x.hasAttribute('data-active')));
   ok(idx2 === 1, 'Hero : le bouton pause arrête le défilement');
-  await p.click('[data-slide-go="3"]');
-  const name = await p.$eval('[data-slide][data-active] .hs__cap-name', (e) => e.textContent.trim());
-  const price = await p.$eval('[data-slide][data-active] .hs__cap-price', (e) => e.textContent.trim());
+  await p.click('[data-slide-go="2"]');
+  const name = await p.$eval('[data-slide][data-active] .hx__cap-name', (e) => e.textContent.trim());
+  const price = await p.$eval('[data-slide][data-active] .hx__cap-price', (e) => e.textContent.trim());
   ok(name === 'Makis Thon Frit Avocat' && price === '110 DH', `Hero : repère cliquable → ${name} · ${price}`);
   await p.close();
 }

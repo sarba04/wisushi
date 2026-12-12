@@ -84,7 +84,7 @@ const jsonLd = {
   <a class="skip-link" href="#contenu">{t('a11y.skip')}</a>
   {intro && <Intro />}
   <StagingBanner />
-  {!minimal && <Header home={home} />}
+  {!minimal && <Header home={home} over={home && path === '/'} />}
   <main id="contenu" tabindex="-1">
     <slot />
   </main>

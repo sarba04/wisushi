@@ -12,7 +12,7 @@ Les prompts ci-dessous sont prêts à copier dans l'outil d'IA (Arena ou autre).
 
 | Élément | Où | Détail |
 |---|---|---|
-| Accroche du hero | `src/content/fr.json` → `hero` | Titre « Le sushi, roulé *au manioc*. » + trois repères : **Quoi** (des sushis au manioc, commandés en un message), **Comment** (l'attiéké remplace le riz, étalé puis roulé à la main), **Pourquoi nous** (une recette originale, signée par un chef diplômé). Marqués [À VALIDER]. |
+| Accroche du hero | `src/content/fr.json` → `hero` | Titre « Le sushi, roulé *au manioc*. » + une phrase qui dit quoi, comment et pourquoi nous (`hero.subtitle` : l'attiéké remplace le riz, étalé à la main puis roulé par un chef diplômé ; commande en un message), sans étiquettes. Marqués [À VALIDER]. |
 | Hero en panorama | `src/sections/HeroSimple.astro` | 5 diapositives : le manioc, puis les 4 créations de la carte. Chaque création est présentée **en perspective** (carte inclinée sur son propre fond flouté) avec son nom, ses pièces et son **prix réel**. Défilement toutes les ~4,5 s, volet panoramique et lent travelling. Bouton pause, pause au survol et au clavier. Pas de défilement automatique si l'appareil demande moins d'animations. |
 | Ouverture animée | `src/components/Intro.astro`, `src/scripts/intro-gl.ts` (repli : `intro.ts`) | Une fois par visite, en 3D accélérée par la carte graphique : environ 40 000 grains (16 000 sur mobile), colorés et mis en relief à partir des **vraies photos**. Ils forment une racine de manioc, tombent en monticule de semoule (gravité), deviennent l'attiéké (gros plan réel), puis se recomposent en pivotant en une création de la carte, qui apparaît nette à sa place exacte. Ensuite le monogramme, puis le rideau remonte. ~6 s, « Passer » et Échap. Sans WebGL, une version 2D plus simple prend le relais. |
 | Photos retouchées | `public/assets/photos/` | Les 7 vraies photos (rolls, plateau, gambas, attiéké…) ont reçu un étalonnage « studio chaud » : fonds bleutés neutralisés, ombres réchauffées, contraste doux, vibrance, vignette légère, netteté. Le contenu des assiettes n'est pas modifié. |
@@ -126,10 +126,8 @@ Sortie : au moins 2400 px de large.
 
    Le script applique l'étalonnage studio, supprime les métadonnées et crée
    `public/assets/photos/manioc-hero-480/800/1280/1600.webp`.
-3. Rebâtissez le site (`npm run build`) puis publiez. Sans autre réglage :
-   - la 1re diapositive du hero devient « Le manioc — La matière de chaque pièce » ;
-   - l'ouverture animée part de cette photo au lieu de la racine dessinée.
-4. Vérifiez la description de l'image (`hero.maniocAlt` dans `src/content/fr.json`), puis retirez [À VALIDER].
+3. Rebâtissez le site (`npm run build`) puis publiez. Sans autre réglage, l'ouverture animée part de cette
+   photo au lieu de la racine dessinée. (Le hero, lui, reste centré sur la photo des mains qui étalent l'attiéké.)
 
 Le même script retouche toute autre vraie photo :
 `python3 scripts/etalonner-photo.py photo.jpg nom-de-la-photo 0.6` (le dernier chiffre règle l'intensité, 1 par défaut).

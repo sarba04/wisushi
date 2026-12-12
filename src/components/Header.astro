@@ -9,8 +9,9 @@ import Icon from './Icon.astro';
 import WhatsAppButton from './WhatsAppButton.astro';
 import { t } from '../content/i18n';
 import { site } from '../config/site';
-interface Props { home?: boolean }
-const { home = true } = Astro.props;
+interface Props { home?: boolean; over?: boolean }
+/** over : l'en-tête est posé, transparent et ivoire, sur la photo du hero (accueil) tant qu'on n'a pas défilé. */
+const { home = true, over = false } = Astro.props;
 const base = home ? '' : '/';
 const links = [
   { href: `${base}#accueil`, key: 'nav.home', id: 'accueil' },
@@ -21,11 +22,12 @@ const links = [
   { href: `${base}#infos`, key: 'nav.infos', id: 'infos' },
 ];
 ---
-<header class="hd" data-header>
+<header class="hd" data-header {...(over ? { 'data-over': '' } : {})}>
   <div class="hd__inner container">
     <a href={home ? '#accueil' : '/'} class="hd__brand" aria-label={t('a11y.home')}>
       <Logo variant="horizontal" alt="" class="hd__logo hd__logo--wide" eager />
       <Logo variant="monogram" alt="" class="hd__logo hd__logo--mono" eager />
+      {over && <Logo variant="dark" alt="" class="hd__logo hd__logo--over" eager />}
     </a>
     <nav class="hd__nav" aria-label={t('a11y.mainNav')}>
       <ul role="list" class="hd__links">
@@ -71,6 +73,12 @@ const links = [
   .hd::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ivoire-100); opacity: 0;
     border-bottom: var(--hairline) solid var(--sable-300); transition: opacity var(--dur-ui) var(--ease-out); }
   .hd[data-compact]::before { opacity: 1; }
+  /* Sur la photo du hero : transparent, texte ivoire, logo ivoire sur brun (fichier officiel 05). */
+  .hd__logo--over { display: none; height: 52px; }
+  .hd[data-over]:not([data-compact]) { color: var(--ivoire-100); }
+  .hd[data-over]:not([data-compact]) :is(.hd__logo--wide, .hd__logo--mono) { display: none; }
+  .hd[data-over]:not([data-compact]) .hd__logo--over { display: block; }
+  .hd[data-over]:not([data-compact]) .hd__cart:hover { background: rgb(247 233 216 / 0.1); }
   .hd[data-hidden]:not(:focus-within) { transform: translateY(-100%); }
   .hd__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
   .hd__brand { display: flex; align-items: center; min-height: var(--tap); }
@@ -107,6 +115,7 @@ const links = [
   .hd__burger { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
   @media (min-width: 1024px) {
     .hd__logo--wide { display: block; } .hd__logo--mono { display: none; }
+    .hd__logo--over { height: 60px; }
     .hd__nav { display: block; } .hd .hd__cta { display: inline-flex; } .hd__burger { display: none; }
   }
 
