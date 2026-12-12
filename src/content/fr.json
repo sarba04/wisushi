@@ -537,6 +537,22 @@
     "intro": "",
     "items": [
       {
+        "src": "coffret-makis",
+        "caption": "[À VALIDER] Dans son coffret",
+        "detail": "Makis, sauce teriyaki et mayonnaise épicée",
+        "alt": "Coffret WITISUSHI ouvert sur des makis nappés de sauce teriyaki et de mayonnaise épicée, posé sur un marbre clair",
+        "focal": "55% 55%",
+        "shape": "wide"
+      },
+      {
+        "src": "coffret-rolls-frits",
+        "caption": "[À VALIDER] Dans son coffret",
+        "detail": "Rolls frits, sauce teriyaki et mayonnaise",
+        "alt": "Coffret WITISUSHI ouvert sur des rolls frits à l'avocat, nappés de sauce teriyaki et de mayonnaise, posé sur un marbre clair",
+        "focal": "50% 50%",
+        "shape": "wide"
+      },
+      {
         "src": "nori-attieke-avocat",
         "caption": "Nori, attiéké (manioc), avocat, pak choï",
         "detail": "Sauce spicy mayo",

@@ -125,3 +125,11 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 
 ## Avis clients en ligne
 - [ ] ⛔ Netlify : ajouter la variable SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API → clé service_role), puis redéployer. Sans elle, le serveur répond « non configuré » et aucun avis n'est enregistré.
+
+## Photos « coffret » de la galerie (ajoutées à la demande du client)
+
+Les deux photos `coffret-makis` et `coffret-rolls-frits` (section « Telles qu'elles sont servies ») sont générées par IA.
+Le logo imprimé sur la boîte a été **redessiné par l'IA** : « Witisushi » en minuscules, monogramme WT déformé, motif de boîte inventé.
+Il ne correspond pas au logo officiel. À remplacer par :
+- de vraies photos du coffret, ou
+- une boîte générée **sans aucun texte ni logo**, sur laquelle on appose ensuite le logo officiel (SVG) en perspective.

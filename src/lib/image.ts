@@ -80,6 +80,8 @@ export const anySrcset = (name: string) => (isAmbiance(name) ? ambianceSrcset(na
  * Les largeurs dépendent de la taille de l'original : on n'agrandit jamais une photo.
  */
 export const PHOTOS: Record<string, { widths: number[]; ratio: [number, number] }> = {
+  'coffret-makis': { widths: [480, 800, 1280], ratio: [3, 2] },
+  'coffret-rolls-frits': { widths: [480, 800, 1280], ratio: [3, 2] },
   'rolls-coulis-rouge': { widths: [480, 800, 1280, 1600], ratio: [4, 3] },
   'rolls-sauce-assiette': { widths: [480, 800, 1280, 1600], ratio: [4, 3] },
   'nori-attieke-avocat': { widths: [480, 800, 1280, 1600], ratio: [3, 4] },
