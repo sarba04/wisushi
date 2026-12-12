@@ -16,7 +16,7 @@ const bare = (w: string) => w.replace(/[*.,:;!?«»]/g, '').toLowerCase();
 ---
 <section class="mf" data-theme="light" aria-labelledby="mf-label">
   <div class="container mf__wrap">
-    <p class="eyebrow mf__kicker" id="mf-label"><span class="mf__rule" aria-hidden="true"></span>{t('manifeste.eyebrow')}</p>
+    <p class="eyebrow mf__kicker" id="mf-label" data-reveal><span class="mf__rule rule-draw" data-reveal-rule aria-hidden="true"></span>{t('manifeste.eyebrow')}</p>
     <p class="mf__text" data-words {...d('manifeste.text')}>
       {words.map((w) => {
         const em = /\*/.test(w);

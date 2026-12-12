@@ -27,12 +27,12 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   <div class="container ct__wrap">
     <header class="ct__head">
       <div>
-        <p class="eyebrow ct__kicker"><span class="ct__chap" aria-hidden="true"></span>{t('carte.eyebrow')}</p>
-        <h2 class="ct__title" id="ct-title" set:html={lines('carte.title').join('<br />')} />
+        <p class="eyebrow ct__kicker" data-reveal><span class="ct__chap rule-draw" data-reveal-rule aria-hidden="true"></span>{t('carte.eyebrow')}</p>
+        <h2 class="ct__title" id="ct-title" data-reveal="lines">{lines('carte.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}</h2>
       </div>
-      <p class="ct__meta">{meta.map((m) => <span>{m}</span>)}</p>
+      <p class="ct__meta" data-reveal style="--i:3">{meta.map((m) => <span>{m}</span>)}</p>
     </header>
-    <div class="ct__lead">
+    <div class="ct__lead" data-reveal style="--i:4">
       <p class="ct__intro">{t('carte.intro')}</p>
       <button type="button" class="ct__share" data-share hidden data-share-url={menuUrl} data-share-title={t('carte.shareTitle')}
         data-share-text={t('carte.shareText', { n: items.length, price: min })}>
@@ -40,6 +40,19 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
       </button>
     </div>
 
+    <div class="ct__show" data-show>
+    {/* Vitrine (ordinateur, mouvement autorisé) : la photo reste à l'écran pendant que les créations défilent à côté.
+        Décorative (les lignes portent noms, prix et actions) ; un clic ouvre la fiche de la création affichée. */}
+    <div class="ct__stage" data-stage aria-hidden="true">
+      <div class="ct__stage-frame" data-pd-open={items[0]?.id} data-stage-frame>
+        {items.map((p, i) => p.image && (
+          <img src={productSrc(p.image, 800)} srcset={productSrcset(p.image)} sizes="(min-width: 1024px) 40vw, 1px" alt="" width="800" height="1000"
+            loading="lazy" decoding="async" data-stage-img={p.id} {...(i === 0 ? { 'data-on': '' } : {})} style={`--fp:${p.focalPoint ?? '50% 50%'}`} />
+        ))}
+        <span class="ct__frame" aria-hidden="true"></span>
+        <span class="ct__rail">{items.map((p, i) => <span data-rail={p.id} {...(i === 0 ? { 'data-on': '' } : {})}></span>)}</span>
+      </div>
+    </div>
     <ol class="ct__list" role="list">
       {items.map((p, i) => (
         <li class="ct__row" style={`--i:${i}`} id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
@@ -72,6 +85,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
         </li>
       ))}
     </ol>
+    </div>
 
     <div class="ct__foot">
       <p class="ct__note" {...d('carte.note')}>{t('carte.note')}</p>
@@ -274,6 +288,52 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .pd__panel, .pd__body > *, .pd__img { transition: opacity 0.2s linear !important; transform: none !important; }
   }
 
+  /* — Vitrine (ordinateur + mouvement) : photo collante à gauche, créations qui défilent à droite. —
+     Sans JS ou en mouvement réduit, la grille de vitrines ci-dessus reste en place. */
+  .ct__stage { display: none; }
+  @media (min-width: 1024px) {
+    :global(html.motion) .ct__wrap:has(.ct__show) { max-width: 1320px; }
+    :global(html.motion) .ct__show { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 clamp(48px, 6vw, 112px); margin-top: var(--space-8); }
+    :global(html.motion) .ct__stage { display: block; position: sticky; top: calc(var(--header-h) + var(--space-5)); align-self: start;
+      width: min(100%, calc((100svh - var(--header-h) - 2 * var(--space-5)) * 0.8)); }
+    .ct__stage-frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card); background: var(--brun-900); cursor: zoom-in; isolation: isolate; }
+    /* Chaque photo attend sous un rideau ; la création active le lève (vers le haut en descendant, vers le bas en remontant). */
+    .ct__stage-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform-origin: var(--fp);
+      clip-path: inset(100% 0 0 0); transform: scale(1.34); z-index: 0;
+      transition: clip-path 1.1s var(--ease-in-out), transform 1.6s var(--ease-out); }
+    .ct__stage[data-dir='up'] .ct__stage-frame > img:not([data-on]):not([data-prev]) { clip-path: inset(0 0 100% 0); }
+    .ct__stage-frame > img[data-prev] { clip-path: inset(0 0 0 0); transform: scale(1.18); z-index: 1; transition: transform 1.1s var(--ease-in-out); }
+    .ct__stage-frame > img[data-on] { clip-path: inset(0 0 0 0); transform: scale(1.22); z-index: 2; }
+    .ct__stage-frame:hover > img[data-on] { transform: scale(1.27); }
+    .ct__stage-frame:hover .ct__frame { opacity: 1; transform: none; }
+    .ct__stage-frame .ct__frame { z-index: 3; }
+    .ct__rail { position: absolute; z-index: 3; left: var(--space-5); bottom: var(--space-5); display: flex; gap: var(--space-2); }
+    .ct__rail > span { position: relative; display: block; width: 28px; height: 2px; background: rgb(247 233 216 / 0.35); overflow: hidden; }
+    .ct__rail > span::after { content: ''; position: absolute; inset: 0; background: var(--orange-500); transform: scaleX(0); transform-origin: left; transition: transform 0.8s var(--ease-out); }
+    .ct__rail > span[data-on]::after { transform: none; }
+
+    :global(html.motion) .ct__show .ct__list { display: block; margin: 0; }
+    :global(html.motion) .ct__show .ct__row { display: grid; align-content: center; min-height: min(78svh, 680px); padding: var(--space-8) 0;
+      border-top: var(--hairline) solid var(--rule); }
+    :global(html.motion) .ct__show .ct__row:last-child { border-bottom: var(--hairline) solid var(--rule); }
+    :global(html.motion) .ct__show .ct__row:nth-child(even) { padding-top: var(--space-8); }
+    :global(html.motion) .ct__show .ct__media { display: none; }
+    :global(html.motion) .ct__show .ct__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'idx' 'info' 'price' 'actions'; gap: var(--space-4); }
+    :global(html.motion) .ct__show .ct__name { font-size: clamp(2.6rem, 4.2vw, 4.25rem); line-height: 0.98; }
+    :global(html.motion) .ct__show .ct__price { font-size: clamp(2.2rem, 3vw, 3rem); }
+    :global(html.motion) .ct__show .ct__actions { max-width: 26rem; }
+    /* Création active : le filet orange s'allonge. */
+    :global(html.motion) .ct__show .ct__row[data-active] .ct__idx { transform: scaleX(3); }
+  }
+  /* Mouvement réduit : la vitrine change de photo par un simple fondu, sans rideau ni zoom. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .ct__stage-frame > img, .ct__stage[data-dir='up'] .ct__stage-frame > img:not([data-on]):not([data-prev]) { clip-path: none; transform: scale(1.22); opacity: 0; transition: opacity 0.2s linear; }
+    .ct__stage-frame > img[data-on] { opacity: 1; }
+    .ct__stage-frame > img[data-prev] { opacity: 1; transition: none; }
+    .ct__stage-frame:hover > img[data-on] { transform: scale(1.22); }
+    .ct__rail > span::after { transition: none; }
+  }
+
   /* Entrée des lignes : chacune monte à son tour. */
   :global(html.motion) .ct__row[data-in='false'] { opacity: 0; transform: translateY(28px); }
   :global(html.motion) .ct__row { transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 0.08s); }
@@ -288,6 +348,39 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 </style>
 
 <script>
+  /* Vitrine : la création au centre de l'écran devient active (photo de la scène, filet, rail).
+     Survoler une création l'affiche aussi. Uniquement sur ordinateur avec mouvement autorisé. */
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage && document.documentElement.classList.contains('motion') && matchMedia('(min-width: 1024px)').matches) {
+    const frame = stage.querySelector<HTMLElement>('[data-stage-frame]')!;
+    const rows = [...document.querySelectorAll<HTMLElement>('.ct__show .ct__row')];
+    const imgs = new Map([...stage.querySelectorAll<HTMLImageElement>('[data-stage-img]')].map((im) => [im.dataset.stageImg!, im]));
+    const rails = [...stage.querySelectorAll<HTMLElement>('[data-rail]')];
+    let current = rows[0]?.dataset.sigItem ?? '';
+    // Les photos de la vitrine sont différées (inutiles sur mobile) : on charge tout de suite la première et la suivante.
+    [current, rows[1]?.dataset.sigItem].forEach((id) => { const im = imgs.get(id ?? ''); if (im) im.loading = 'eager'; });
+    rows[0]?.setAttribute('data-active', '');
+    const activate = (id: string) => {
+      if (!id || id === current) return;
+      const from = rows.findIndex((r) => r.dataset.sigItem === current);
+      const to = rows.findIndex((r) => r.dataset.sigItem === id);
+      stage.dataset.dir = to > from ? 'down' : 'up';
+      imgs.forEach((im, k) => { im.toggleAttribute('data-prev', k === current); im.toggleAttribute('data-on', k === id); });
+      const next = imgs.get(rows[to + 1]?.dataset.sigItem ?? '');
+      if (next) next.loading = 'eager';
+      rows.forEach((r) => r.toggleAttribute('data-active', r.dataset.sigItem === id));
+      rails.forEach((r) => r.toggleAttribute('data-on', r.dataset.rail === id));
+      frame.dataset.pdOpen = id;
+      current = id;
+    };
+    imgs.forEach((im) => im.addEventListener('transitionend', (e) => {
+      if (['clip-path', 'opacity'].includes((e as TransitionEvent).propertyName) && im.hasAttribute('data-on')) imgs.forEach((o) => o !== im && o.removeAttribute('data-prev'));
+    }));
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && activate((e.target as HTMLElement).dataset.sigItem!)),
+      { rootMargin: '-48% 0px -48% 0px' });
+    rows.forEach((r) => { io.observe(r); r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activate(r.dataset.sigItem!); }); });
+  }
+
   /* Fiche produit : ouverture animée, fermeture (bouton, Échap, clic hors fiche, glisser vers le bas sur mobile),
      passage à la création précédente / suivante, retour du focus au déclencheur. */
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -336,7 +429,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   document.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pd-open]');
     if (!t) return;
-    opener = t.closest('.ct__row')?.querySelector<HTMLElement>('.ct__name-btn') ?? t;
+    opener = document.querySelector<HTMLElement>(`#creation-${t.dataset.pdOpen} .ct__name-btn`) ?? t;
     open(t.dataset.pdOpen!);
   });
 

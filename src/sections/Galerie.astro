@@ -11,11 +11,11 @@ import { photoSrc, photoSrcset, photoSize } from '../lib/image';
 type Item = { src: string; caption: string; detail?: string; alt: string; focal?: string };
 const items = list<Item[]>('galerie.items');
 ---
-<section class="gl grain" id="galerie" data-theme="dark" aria-labelledby="gl-title" data-gallery>
+<section class="gl grain" id="galerie" data-theme="dark" aria-labelledby="gl-title" data-gallery data-reveal="section">
   <div class="container">
     <header class="gl__head">
-      <p class="eyebrow gl__kicker"><span class="gl__chap" aria-hidden="true"></span>{t('galerie.eyebrow')}</p>
-      <h2 class="gl__title" id="gl-title" {...d('galerie.title')} set:html={lines('galerie.title').join('<br />')} />
+      <p class="eyebrow gl__kicker" data-reveal><span class="gl__chap rule-draw" data-reveal-rule aria-hidden="true"></span>{t('galerie.eyebrow')}</p>
+      <h2 class="gl__title" id="gl-title" data-reveal="lines" {...d('galerie.title')}>{lines('galerie.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}</h2>
     </header>
 
     <ol class="gl__list" role="list">

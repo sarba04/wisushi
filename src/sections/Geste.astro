@@ -14,7 +14,7 @@ const photo = list<Photo[]>('geste.photos')[0];
 const figures = list<{ big: string; text: string }[]>('geste.figures');
 const s = photoSize(photo.src, 800);
 ---
-<section class="gs section grain" id="savoir-faire" data-theme="dark" aria-labelledby="gs-title">
+<section class="gs section grain" id="savoir-faire" data-theme="dark" aria-labelledby="gs-title" data-reveal="section">
   <div class="container gs__wrap">
     <figure class="gs__fig" data-reveal="img">
       <div class="gs__frame rv-frame">
@@ -26,8 +26,8 @@ const s = photoSize(photo.src, 800);
     </figure>
 
     <div class="gs__copy">
-      <p class="eyebrow gs__kicker"><span class="gs__chap" aria-hidden="true"></span>{t('geste.eyebrow')}</p>
-      <h2 class="gs__title" id="gs-title" {...d('geste.title')} set:html={lines('geste.title').join('<br />')} />
+      <p class="eyebrow gs__kicker" data-reveal><span class="gs__chap rule-draw" data-reveal-rule aria-hidden="true"></span>{t('geste.eyebrow')}</p>
+      <h2 class="gs__title" id="gs-title" data-reveal="lines" {...d('geste.title')}>{lines('geste.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}</h2>
       <p class="gs__text" {...d('geste.text')}>{t('geste.text')}</p>
       <ul class="gs__figures" role="list">
         {figures.map((f, i) => (
