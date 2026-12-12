@@ -329,3 +329,118 @@ No people, no hands, no text, no logo.
 - [ ] Les couleurs restent chaudes (brun, ivoire), sans dominante bleue ou verte.
 
 Astuce : générez 3 ou 4 variantes de chaque clip et gardez la meilleure. Recommencez seulement le clip raté, pas toute la vidéo.
+
+---
+
+## 9. Photos de la carte : une pièce par création (génération guidée)
+
+**Objectif.** Remplacer les 4 visuels actuels de la carte (générés, incohérents entre eux, avec du riz blanc à l'intérieur) par une **série homogène** : **une seule pièce** par création, en gros plan, la tranche tournée vers l'objectif pour que l'**attiéké** soit bien visible.
+
+### 9.1 Images de référence à joindre à chaque génération
+
+| Rôle | Fichier | Pourquoi |
+|---|---|---|
+| Texture de l'attiéké (obligatoire) | `public/assets/photos/matiere-nori-attieke-800.webp` | Grain réel de l'attiéké étalé sur la nori : c'est ce grain que l'IA doit reproduire, pas du riz. |
+| Coupe d'un roll réel (obligatoire) | `public/assets/photos/nori-attieke-avocat-1280.webp` | Montre l'anneau de nori, la couche d'attiéké et le cœur. |
+| Vos nouvelles vraies photos | celles que vous fournirez | Plus vous en donnez, plus le résultat est fidèle (panure, friture, sauces). |
+
+Dans Higgsfield ou Arena, joignez ces images comme **références** (« image reference » / « style reference »), pas comme image à modifier.
+
+### 9.2 Règles communes (déjà incluses dans chaque prompt)
+
+- Une seule pièce, debout, la tranche face à l'objectif, angle trois quarts bas (environ 25°).
+- Intérieur : **attiéké** (petits grains de semoule de manioc, ivoire légèrement crème, bien séparés). **Jamais de riz blanc.**
+- Même décor pour les 4 : pierre mate brun très sombre, lumière latérale chaude venant de la gauche, fond brun chaud flou.
+- Format 4:5 (portrait), pièce légèrement décentrée vers la gauche, beaucoup d'espace autour.
+- Aucun texte, logo, main, personne, baguette ou décor « exotique ».
+
+Les prompts sont en anglais : les générateurs d'images les suivent plus fidèlement. Ce qui est entre crochets `[ ]` est une option à garder ou à retirer selon la vraie recette.
+
+### 9.3 Crunchy Truite Avocat
+
+```
+Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
+
+SUBJECT: one single thick "crunchy" uramaki piece, standing upright, cut face turned toward the camera.
+The outside is coated in a crisp golden panko crust, irregular and crunchy, deep amber to golden brown, a few loose crumbs on the stone.
+The cut face shows, from outside to inside: the golden crust, a ring of attiéké, a thin dark nori ring, and a core of raw trout (soft pink-orange, satin sheen, visible flesh lines) next to a fan of ripe avocado (bright tender green, buttery).
+[Topping: a small neat quenelle of trout tartare on top, one tiny dill sprig.]
+
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+
+SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
+
+COMPOSITION: vertical 4:5, subject slightly left of center, generous negative space above and to the right, premium gastronomic magazine style, natural appetizing colors, no oversaturation.
+
+NEGATIVE: no white rice, no rice grains, no several pieces, no plate pattern, no chopsticks, no hands, no people, no text, no logo, no watermark, no props, no tropical or ethnic decor, no plastic look, no CGI look, no blue or green color cast.
+```
+
+### 9.4 Crunchy Thon Avocat
+
+```
+Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
+
+SUBJECT: one single thick "crunchy" uramaki piece, standing upright, cut face turned toward the camera.
+The outside is coated in a crisp golden panko crust, irregular and crunchy, deep amber to golden brown, a few loose crumbs on the stone.
+The cut face shows, from outside to inside: the golden crust, a ring of attiéké, a thin dark nori ring, and a core of raw tuna (deep ruby red, dense, satin sheen) next to a fan of ripe avocado (bright tender green, buttery).
+[Sauce: a fine glossy zigzag of teriyaki (dark brown) and a thin line of light mayonnaise across the top, applied neatly, a single small drop on the stone.]
+
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+
+SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust and a soft highlight on the sauce. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
+
+COMPOSITION: vertical 4:5, subject slightly left of center, generous negative space above and to the right, premium gastronomic magazine style, natural appetizing colors, no oversaturation.
+
+NEGATIVE: no white rice, no rice grains, no several pieces, no messy sauce, no plate pattern, no chopsticks, no hands, no people, no text, no logo, no watermark, no props, no tropical or ethnic decor, no plastic look, no CGI look, no blue or green color cast.
+```
+
+### 9.5 Makis Thon Frit Avocat
+
+```
+Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
+
+SUBJECT: one single fried maki piece, standing upright, cut face turned toward the camera.
+The maki is rolled with the nori on the outside, then fried: the outer surface is a thin, light, lacy golden tempura batter through which the dark green nori is still visible, crisp and dry, not greasy.
+The cut face shows, from outside to inside: the thin fried crust and nori, a thick ring of attiéké, and a core of tuna warmed by the frying (pink at the center, slightly opaque at the edges) next to a strip of ripe avocado (tender green, buttery).
+[Sauce: one small neat comma of dark sauce and one dot of light mayonnaise on the stone beside the piece.]
+
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular, slightly golden where it touches the fried crust. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+
+SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
+
+COMPOSITION: vertical 4:5, subject slightly left of center, generous negative space above and to the right, premium gastronomic magazine style, natural appetizing colors, no oversaturation.
+
+NEGATIVE: no white rice, no rice grains, no panko crumbs, no several pieces, no plate pattern, no chopsticks, no hands, no people, no text, no logo, no watermark, no props, no tropical or ethnic decor, no oily look, no plastic look, no CGI look, no blue or green color cast.
+```
+
+### 9.6 Makis Truite Frite Avocat
+
+```
+Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
+
+SUBJECT: one single fried maki piece, standing upright, cut face turned toward the camera.
+The maki is rolled with the nori on the outside, then fried: the outer surface is a thin, light, lacy golden tempura batter through which the dark green nori is still visible, crisp and dry, not greasy.
+The cut face shows, from outside to inside: the thin fried crust and nori, a thick ring of attiéké, and a core of trout warmed by the frying (soft coral-orange at the center, paler and slightly flaky at the edges) next to a strip of ripe avocado (tender green, buttery).
+[Garnish: a tiny wedge of lemon zest or a single dot of light mayonnaise on the stone beside the piece.]
+
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular, slightly golden where it touches the fried crust. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+
+SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
+
+COMPOSITION: vertical 4:5, subject slightly left of center, generous negative space above and to the right, premium gastronomic magazine style, natural appetizing colors, no oversaturation.
+
+NEGATIVE: no white rice, no rice grains, no panko crumbs, no several pieces, no plate pattern, no chopsticks, no hands, no people, no text, no logo, no watermark, no props, no tropical or ethnic decor, no oily look, no plastic look, no CGI look, no blue or green color cast.
+```
+
+### 9.7 Pour une série vraiment cohérente
+
+1. Générez d'abord **Crunchy Truite Avocat**, 4 variantes, et gardez la meilleure.
+2. Pour les 3 autres, joignez **cette image retenue** en plus des références de l'attiéké, avec la phrase : `Match exactly the set, light, angle, framing and color grading of the attached reference image; only the sushi piece changes.`
+3. Vérifiez chaque image avant de me l'envoyer :
+   - [ ] une seule pièce ;
+   - [ ] l'intérieur est bien en grains d'attiéké, pas en riz ;
+   - [ ] le poisson et la garniture correspondent au nom du plat (truite rosée, thon rouge, avocat vert) ;
+   - [ ] les crunchy sont panés, les makis frits ont la nori visible sous une friture fine ;
+   - [ ] même fond, même lumière et même angle pour les 4 ;
+   - [ ] aucun texte, aucune main, aucun objet en trop.
+4. Envoyez-moi les 4 images au moins en 1600 px de large. Je les intègre au site aux bonnes tailles (480, 800, 1280), avec l'étalonnage commun et des textes alternatifs à jour.
