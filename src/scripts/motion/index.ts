@@ -219,7 +219,7 @@ function framesParallax() {
   });
 }
 
-/* — Commander : ligne orange tracée au scroll, numéros qui comptent — */
+/* — Commander : filet orange tracé au scroll entre les jalons — */
 function steps() {
   const line = $('[data-steps-line]');
   const list = $('[data-steps]');
@@ -227,10 +227,10 @@ function steps() {
     gsap.fromTo(line, { '--p': 0 }, { '--p': 1, ease: 'none',
       scrollTrigger: { trigger: list, start: 'top 72%', end: 'bottom 55%', scrub: 0.5 } });
   }
-  // Bloc orange : il grandit jusqu'à sa taille pendant qu'il entre (scrub, transform seul).
-  const wrap = $('.cta-wrap');
-  if (wrap) gsap.fromTo(wrap, { scale: 0.86 }, { scale: 1, ease: 'none',
-    scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'top 35%', scrub: true } });
+  // Filigrane du monogramme : dérive lente au scroll (transform seul).
+  const mark = $('.od__mark');
+  if (mark) gsap.fromTo(mark, { yPercent: 8 }, { yPercent: -8, ease: 'none',
+    scrollTrigger: { trigger: '#commander', start: 'top bottom', end: 'bottom top', scrub: true } });
   $$('[data-count]').forEach((el) => {
     const n = Number(el.dataset.count);
     const o = { v: 0 };

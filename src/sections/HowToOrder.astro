@@ -1,8 +1,10 @@
 ---
 /**
- * S5 — 04 · Comment commander. 3 étapes courtes, puis le bloc orange (logo blanc sur orange) qui porte
- * deux sorties claires : « Voir ma commande » (tiroir, dès qu'une création est choisie) et la commande WhatsApp directe.
- * Le détail de la commande vit dans le tiroir « Ma commande » (src/components/CartDrawer.astro).
+ * S5 — Comment commander. Une page entière, au niveau du hero : titre géant, trois jalons reliés par un filet
+ * orange qui se trace au scroll (horizontal sur ordinateur, vertical sur mobile), puis une seule action forte.
+ * L'orange est réservé au bouton et au filet : la page reste ivoire et brune.
+ * Le monogramme officiel sert de filigrane (SVG du kit, jamais retapé).
+ * Deux sorties : « Voir ma commande » (tiroir, dès qu'une création est choisie) et la commande WhatsApp directe.
  * Aucune info livraison / délais / horaires / zones (non confirmées). Aucun paiement en ligne.
  */
 import WhatsAppButton from '../components/WhatsAppButton.astro';
@@ -12,61 +14,78 @@ import { t, d, list, clean, lines } from '../content/i18n';
 import { hasWhatsApp } from '../config/site';
 const steps = list<{ title: string; text: string }[]>('order.steps');
 ---
-<section class="order section" id="commander" data-theme="light" aria-labelledby="order-title">
-  <div class="container">
-    <div class="cta-wrap" data-reveal="open">
-    <div class="cta grain" data-theme="orange">
-      <div class="cta__body">
-        <div class="rv-child" style="--i:0"><Logo variant="orange" alt="WITISUSHI" class="cta__logo" /></div>
-        <p class="eyebrow rv-child" style="--i:1">{t('order.eyebrow')}</p>
-        <h2 class="h2 cta__title rv-child" style="--i:2" id="order-title" {...d('order.title')} set:html={lines('order.title').join('<br />')} />
-        <p class="cta__text rv-child" style="--i:3" {...d('order.ctaText')}>{t('order.ctaText')}</p>
-        <div class="cta__actions rv-child" style="--i:4">
-          {hasWhatsApp && (
-            <button type="button" class="btn btn--dark btn--lg" data-open-drawer="cart-drawer" data-cart-when-full hidden>
-              <span class="btn__label"><Icon name="bag" size={20} />{t('cart.viewCart')}</span>
-            </button>
-          )}
-          <WhatsAppButton placement="steps" variant="dark" size="lg" />
-        </div>
+<section class="od section grain" id="commander" data-theme="light" aria-labelledby="order-title" data-reveal="section">
+  <div class="od__mark" aria-hidden="true"><Logo variant="monogram" alt="" class="od__mono" /></div>
+  <div class="container od__wrap">
+    <header class="od__head">
+      <p class="eyebrow od__kicker" data-reveal><span class="od__chap rule-draw" data-reveal-rule aria-hidden="true"></span>{t('order.eyebrow')}</p>
+      <h2 class="od__title" id="order-title" data-reveal="lines" {...d('order.title')}>{lines('order.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}</h2>
+    </header>
+
+    <ol class="od__steps" role="list" data-steps data-reveal="open">
+      <span class="od__line" aria-hidden="true"><span class="od__line-fill" data-steps-line></span></span>
+      {steps.map((s, i) => (
+        <li class="od__step rv-child" style={`--i:${i}`}>
+          <span class="od__dot" aria-hidden="true"></span>
+          <h3 class="od__step-title"><span class="sr-only">Étape {i + 1} : </span>{clean(s.title)}</h3>
+          {clean(s.text) && <p class="od__step-text" {...d(`order.steps.${i}.text`)}>{clean(s.text)}</p>}
+        </li>
+      ))}
+    </ol>
+
+    <div class="od__cta" data-reveal>
+      <p class="od__text" {...d('order.ctaText')}>{t('order.ctaText')}</p>
+      <div class="od__actions">
+        {hasWhatsApp && (
+          <button type="button" class="btn btn--secondary btn--lg" data-open-drawer="cart-drawer" data-cart-when-full hidden>
+            <span class="btn__label"><Icon name="bag" size={20} />{t('cart.viewCart')}</span>
+          </button>
+        )}
+        <WhatsAppButton placement="steps" variant="primary" size="lg" class="od__wa" />
       </div>
-      <ol class="howto rv-child" style="--i:3" role="list" data-steps>
-        <span class="howto__line" data-steps-line aria-hidden="true"></span>
-        {steps.map((s, i) => (
-          <li class="howto__step">
-            <span class="howto__n" aria-hidden="true"></span>
-            <span class="howto__t"><span class="sr-only">Étape {i + 1} : </span>{clean(s.title)}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
     </div>
   </div>
 </section>
 <style>
-  .cta-wrap { }
-  .cta { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) var(--space-5) var(--space-5);
-    background: var(--bg); color: var(--fg); border-radius: var(--radius-card); overflow: hidden; }
-  :global(.cta__logo) { height: clamp(72px, 9vw, 120px); justify-self: start; margin-bottom: var(--space-3); }
-  .cta__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); justify-items: start; align-content: center; min-width: 0; }
-  .cta__title { max-width: 12ch; }
-  .cta__text { max-width: 36ch; font-size: var(--fs-body); }
-  .cta__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); width: 100%; }
-  .cta__actions > :global(*) { justify-content: center; }
-  .cta__actions [hidden] { display: none; }
-  /* Une commande en cours devient l'action principale ; la commande directe passe en secondaire (contour brun). */
-  .cta__actions:has([data-cart-when-full]:not([hidden])) :global(.wa-btn) { --btn-bg: transparent; --btn-fg: var(--brun-900); --btn-bd: var(--brun-900); --btn-bg-hover: transparent; }
-  .cta__actions:has([data-cart-when-full]:not([hidden])) :global(.wa-btn::before) { display: none; }
-  @media (max-width: 639px) { .cta__actions > :global(*) { flex: 1 1 100%; } }
-  /* Trois étapes : des jalons reliés par un filet brun qui se trace au scroll (sans numéros, à la demande du client). */
-  .howto { position: relative; display: grid; gap: 0; width: 100%; margin: 0; padding: 0; list-style: none; }
-  .howto__line { position: absolute; left: 7px; top: 2.4rem; bottom: 2.4rem; width: var(--rule-weight); background: var(--brun-900);
-    transform-origin: top; transform: scaleY(var(--p, 1)); opacity: 0.9; }
-  .howto__step { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: var(--space-5);
-    padding-block: var(--space-4); font-family: var(--font-display); font-size: clamp(1.4rem, 2.3vw, 2rem); line-height: 1.15; }
-  .howto__n { position: relative; z-index: 1; width: 16px; height: 16px; border-radius: 50%; background: var(--orange-500); border: var(--rule-weight) solid var(--brun-900); }
+  .od { position: relative; overflow: hidden; background: var(--ivoire-50); min-height: 100svh; display: grid; align-items: center; }
+  .od__wrap { position: relative; display: grid; gap: clamp(56px, 8vw, 128px); }
+
+  /* Filigrane : le monogramme officiel, très grand et à peine visible, déborde à droite. */
+  .od__mark { position: absolute; right: -8vw; top: 50%; translate: 0 -50%; width: min(70vw, 980px); opacity: 0.05; pointer-events: none; }
+  :global(.od__mono) { width: 100%; height: auto; }
+
+  .od__kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--fg-muted); margin-bottom: var(--space-5); }
+  .od__chap { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); }
+  .od__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-display); line-height: 0.9; letter-spacing: -0.035em; }
+  .od__title :global(em) { font-style: italic; color: var(--fg); }
+
+  /* Jalons : mobile, colonne avec filet vertical ; ordinateur, rangée avec filet horizontal. */
+  .od__steps { position: relative; display: grid; gap: var(--space-7); margin: 0; padding: 0 0 0 calc(16px + var(--space-5)); list-style: none; }
+  .od__line { position: absolute; left: 7px; top: 0.6rem; bottom: 0.6rem; width: var(--rule-weight); background: var(--sable-300); }
+  .od__line-fill { position: absolute; inset: 0; background: var(--orange-500); transform-origin: top; transform: scaleY(var(--p, 1)); }
+  .od__step { position: relative; display: grid; gap: var(--space-3); max-width: 34ch; }
+  .od__dot { position: absolute; left: calc(-16px - var(--space-5)); top: 0.55rem; width: 16px; height: 16px; border-radius: 50%; background: var(--ivoire-50); border: var(--rule-weight) solid var(--brun-900); }
+  .od__step-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h3); line-height: 1.1; letter-spacing: -0.01em; }
+  .od__step-text { margin: 0; color: var(--fg-muted); font-size: var(--fs-body); }
+
+  .od__cta { display: grid; gap: var(--space-5); justify-items: start; padding-top: var(--space-7); border-top: 1px solid var(--rule); }
+  .od__text { margin: 0; max-width: 28ch; font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); line-height: 1.15; }
+  .od__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); width: 100%; }
+  .od__actions [hidden] { display: none; }
+  /* Une commande en cours devient l'action principale (orange) ; la commande directe passe en contour brun. */
+  .od__actions:has([data-cart-when-full]:not([hidden])) :global(.wa-btn) { --btn-bg: transparent; --btn-fg: var(--brun-900); --btn-bd: var(--brun-900); --btn-bg-hover: transparent; }
+  .od__actions:has([data-cart-when-full]:not([hidden])) :global(.wa-btn::before) { display: none; }
+  .od__actions:has([data-cart-when-full]:not([hidden])) [data-cart-when-full] { order: -1; --btn-bg: var(--orange-500); --btn-fg: var(--brun-900); --btn-bd: var(--orange-500); }
+  @media (max-width: 639px) { .od__actions > :global(*) { flex: 1 1 100%; justify-content: center; } }
 
   @media (min-width: 1024px) {
-    .cta { padding: clamp(48px, 6vw, 96px); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--space-9); }
+    .od__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--space-8); row-gap: 0; padding: calc(16px + var(--space-6)) 0 0; }
+    .od__line { left: 0; right: 0; top: 7px; bottom: auto; width: auto; height: var(--rule-weight); }
+    .od__line-fill { transform-origin: left; transform: scaleX(var(--p, 1)); }
+    /* Sous-grille : titres et textes alignés d'un jalon à l'autre, quelle que soit la longueur des titres. */
+    .od__step { grid-row: span 2; grid-template-rows: subgrid; }
+    .od__dot { left: 0; top: calc(-16px - var(--space-6)); }
+    .od__cta { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    .od__actions { width: auto; justify-content: flex-end; }
   }
 </style>

@@ -1,6 +1,6 @@
 ---
 /**
- * Contrôle « Ajouter » → « − n + » pour une création (carte et fiche produit).
+ * Contrôle « Ajouter » (contour aux couleurs du thème : l'orange reste réservé à la commande) → « − n + » pour une création (carte et fiche produit).
  * Masqué sans JS ou sans numéro WhatsApp (cart.ts le révèle) ; data-active quand la quantité > 0.
  */
 import Icon from './Icon.astro';
@@ -24,11 +24,11 @@ const { id, name, label = t('carte.add'), size = 'md' } = Astro.props;
   .cc--lg { --h: 56px; }
   .cc[data-active] .cc__add, .cc:not([data-active]) .cc__step { display: none; }
   .cc__add { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--h); padding-inline: var(--space-4);
-    border: var(--hairline) solid var(--orange-500); border-radius: var(--radius-btn); background: var(--orange-500); color: var(--brun-900);
-    font: 600 var(--fs-small) / 1 var(--font-text); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+    border: var(--hairline) solid currentColor; border-radius: var(--radius-btn); background: transparent; color: var(--fg);
+    font: 600 var(--fs-small) / 1 var(--font-text); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
   .cc--lg .cc__add { font-size: 1rem; }
   .cc__step { display: grid; grid-template-columns: var(--h) 1fr var(--h); align-items: center; width: 100%; min-height: var(--h); border-radius: var(--radius-btn);
-    background: var(--brun-900); color: var(--ivoire-100); animation: cc-in var(--dur-ui) var(--ease-out); }
+    background: var(--fg); color: var(--bg); animation: cc-in var(--dur-ui) var(--ease-out); }
   .cc__btn { display: grid; place-items: center; height: var(--h); border: 0; border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
   .cc__qty { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1; }
   .cc__qty[data-bump] { animation: cc-bump 0.4s var(--ease-out); }
@@ -36,7 +36,7 @@ const { id, name, label = t('carte.add'), size = 'md' } = Astro.props;
   @keyframes cc-bump { 40% { transform: scale(1.3); color: var(--orange-500); } }
   @keyframes cc-in { from { opacity: 0; transform: scale(0.97); } }
   @media (hover: hover) {
-    .cc__add:hover { background: var(--orange-400); border-color: var(--orange-400); }
-    .cc__btn:hover { background: var(--brun-800); }
+    .cc__add:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .cc__btn:hover { background: color-mix(in srgb, var(--bg) 14%, transparent); }
   }
 </style>
