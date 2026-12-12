@@ -338,11 +338,14 @@ Astuce : générez 3 ou 4 variantes de chaque clip et gardez la meilleure. Recom
 
 ### 9.1 Images de référence à joindre à chaque génération
 
-| Rôle | Fichier | Pourquoi |
+Joignez-les **toujours dans cet ordre** : les prompts y font référence par leur numéro.
+
+| N° | Image | Pourquoi |
 |---|---|---|
-| Texture de l'attiéké (obligatoire) | `public/assets/photos/matiere-nori-attieke-800.webp` | Grain réel de l'attiéké étalé sur la nori : c'est ce grain que l'IA doit reproduire, pas du riz. |
-| Coupe d'un roll réel (obligatoire) | `public/assets/photos/nori-attieke-avocat-1280.webp` | Montre l'anneau de nori, la couche d'attiéké et le cœur. |
-| Vos nouvelles vraies photos | celles que vous fournirez | Plus vous en donnez, plus le résultat est fidèle (panure, friture, sauces). |
+| Image 1 (obligatoire) | **Votre photo d'attiéké** | La référence principale : l'IA doit copier ce grain, cette taille, cette couleur et ce brillant. Idéalement un gros plan net, en lumière du jour, sans assiette colorée. |
+| Image 2 (obligatoire) | `public/assets/photos/matiere-nori-attieke-800.webp` | L'attiéké étalé sur la nori : montre comment le grain se tient une fois pressé. |
+| Image 3 (obligatoire) | `public/assets/photos/nori-attieke-avocat-1280.webp` | La coupe d'un vrai roll : anneau de nori, couche d'attiéké, cœur. |
+| Image 4 et suivantes (facultatif) | Vos vraies photos des plats | Panure, friture, sauces : plus il y en a, plus le résultat est fidèle. |
 
 Dans Higgsfield ou Arena, joignez ces images comme **références** (« image reference » / « style reference »), pas comme image à modifier.
 
@@ -359,6 +362,8 @@ Les prompts sont en anglais : les générateurs d'images les suivent plus fidèl
 ### 9.3 Crunchy Truite Avocat
 
 ```
+REFERENCES: image 1 is a real photo of attiéké, the main reference for the filling. Image 2 shows the same attiéké pressed on nori. Image 3 shows the cut face of a real roll (nori ring, attiéké layer, core). Any further images are real photos of our dishes, use them for crust, frying and sauces. Use the references for the food only, not for background or light.
+
 Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
 
 SUBJECT: one single thick "crunchy" uramaki piece, standing upright, cut face turned toward the camera.
@@ -366,7 +371,7 @@ The outside is coated in a crisp golden panko crust, irregular and crunchy, deep
 The cut face shows, from outside to inside: the golden crust, a ring of attiéké, a thin dark nori ring, and a core of raw trout (soft pink-orange, satin sheen, visible flesh lines) next to a fan of ripe avocado (bright tender green, buttery).
 [Topping: a small neat quenelle of trout tartare on top, one tiny dill sprig.]
 
-ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Reproduce EXACTLY the attiéké of image 1: same grain size, same irregular shape, same color, same translucency and sheen, same way the grains stay separate. As a guide: small irregular granules of about 1–2 mm, pale ivory-cream with a faint warm yellow tint, couscous-like, clearly granular even when pressed into the roll. No elongated rice grains, no sticky white rice.
 
 SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
 
@@ -378,6 +383,8 @@ NEGATIVE: no white rice, no rice grains, no several pieces, no plate pattern, no
 ### 9.4 Crunchy Thon Avocat
 
 ```
+REFERENCES: image 1 is a real photo of attiéké, the main reference for the filling. Image 2 shows the same attiéké pressed on nori. Image 3 shows the cut face of a real roll (nori ring, attiéké layer, core). Any further images are real photos of our dishes, use them for crust, frying and sauces. Use the references for the food only, not for background or light.
+
 Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
 
 SUBJECT: one single thick "crunchy" uramaki piece, standing upright, cut face turned toward the camera.
@@ -385,7 +392,7 @@ The outside is coated in a crisp golden panko crust, irregular and crunchy, deep
 The cut face shows, from outside to inside: the golden crust, a ring of attiéké, a thin dark nori ring, and a core of raw tuna (deep ruby red, dense, satin sheen) next to a fan of ripe avocado (bright tender green, buttery).
 [Sauce: a fine glossy zigzag of teriyaki (dark brown) and a thin line of light mayonnaise across the top, applied neatly, a single small drop on the stone.]
 
-ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Reproduce EXACTLY the attiéké of image 1: same grain size, same irregular shape, same color, same translucency and sheen, same way the grains stay separate. As a guide: small irregular granules of about 1–2 mm, pale ivory-cream with a faint warm yellow tint, couscous-like, clearly granular even when pressed into the roll. No elongated rice grains, no sticky white rice.
 
 SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust and a soft highlight on the sauce. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
 
@@ -397,6 +404,8 @@ NEGATIVE: no white rice, no rice grains, no several pieces, no messy sauce, no p
 ### 9.5 Makis Thon Frit Avocat
 
 ```
+REFERENCES: image 1 is a real photo of attiéké, the main reference for the filling. Image 2 shows the same attiéké pressed on nori. Image 3 shows the cut face of a real roll (nori ring, attiéké layer, core). Any further images are real photos of our dishes, use them for crust, frying and sauces. Use the references for the food only, not for background or light.
+
 Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
 
 SUBJECT: one single fried maki piece, standing upright, cut face turned toward the camera.
@@ -404,7 +413,7 @@ The maki is rolled with the nori on the outside, then fried: the outer surface i
 The cut face shows, from outside to inside: the thin fried crust and nori, a thick ring of attiéké, and a core of tuna warmed by the frying (pink at the center, slightly opaque at the edges) next to a strip of ripe avocado (tender green, buttery).
 [Sauce: one small neat comma of dark sauce and one dot of light mayonnaise on the stone beside the piece.]
 
-ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular, slightly golden where it touches the fried crust. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Reproduce EXACTLY the attiéké of image 1: same grain size, same irregular shape, same color, same translucency and sheen, same way the grains stay separate. As a guide: small irregular granules of about 1–2 mm, pale ivory-cream with a faint warm yellow tint, couscous-like, clearly granular even when pressed into the roll, slightly golden where it touches the fried crust. No elongated rice grains, no sticky white rice.
 
 SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
 
@@ -416,6 +425,8 @@ NEGATIVE: no white rice, no rice grains, no panko crumbs, no several pieces, no 
 ### 9.6 Makis Truite Frite Avocat
 
 ```
+REFERENCES: image 1 is a real photo of attiéké, the main reference for the filling. Image 2 shows the same attiéké pressed on nori. Image 3 shows the cut face of a real roll (nori ring, attiéké layer, core). Any further images are real photos of our dishes, use them for crust, frying and sauces. Use the references for the food only, not for background or light.
+
 Ultra-realistic editorial food photograph, single piece of sushi, macro close-up.
 
 SUBJECT: one single fried maki piece, standing upright, cut face turned toward the camera.
@@ -423,7 +434,7 @@ The maki is rolled with the nori on the outside, then fried: the outer surface i
 The cut face shows, from outside to inside: the thin fried crust and nori, a thick ring of attiéké, and a core of trout warmed by the frying (soft coral-orange at the center, paler and slightly flaky at the edges) next to a strip of ripe avocado (tender green, buttery).
 [Garnish: a tiny wedge of lemon zest or a single dot of light mayonnaise on the stone beside the piece.]
 
-ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Small irregular separate granules of 1–2 mm, pale ivory-cream with a faint warm yellow tint, slightly translucent and matte-glossy, couscous-like texture, clearly granular, slightly golden where it touches the fried crust. Match the grain of the attached reference photos exactly. No elongated rice grains, no sticky white rice.
+ATTIÉKÉ (most important): the filling is attiéké, a fermented cassava couscous, NOT sushi rice. Reproduce EXACTLY the attiéké of image 1: same grain size, same irregular shape, same color, same translucency and sheen, same way the grains stay separate. As a guide: small irregular granules of about 1–2 mm, pale ivory-cream with a faint warm yellow tint, couscous-like, clearly granular even when pressed into the roll, slightly golden where it touches the fried crust. No elongated rice grains, no sticky white rice.
 
 SET AND LIGHT: the piece sits on a matte very dark brown stone slab (#2A1609 to #3A1F0F), background a smooth warm dark brown out of focus. Soft directional window light from the left, warm color temperature, long soft shadow to the right, subtle rim light on the crust. Shallow depth of field, focus on the cut face, f/4, 100 mm macro lens, camera at a low three-quarter angle (about 25 degrees).
 
@@ -435,7 +446,7 @@ NEGATIVE: no white rice, no rice grains, no panko crumbs, no several pieces, no 
 ### 9.7 Pour une série vraiment cohérente
 
 1. Générez d'abord **Crunchy Truite Avocat**, 4 variantes, et gardez la meilleure.
-2. Pour les 3 autres, joignez **cette image retenue** en plus des références de l'attiéké, avec la phrase : `Match exactly the set, light, angle, framing and color grading of the attached reference image; only the sushi piece changes.`
+2. Pour les 3 autres, joignez **cette image retenue** en dernière position, après les images 1 à 3 (et vos photos de plats), avec la phrase : `Match exactly the set, light, angle, framing and color grading of the attached reference image; only the sushi piece changes.`
 3. Vérifiez chaque image avant de me l'envoyer :
    - [ ] une seule pièce ;
    - [ ] l'intérieur est bien en grains d'attiéké, pas en riz ;
