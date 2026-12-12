@@ -5,7 +5,7 @@
  */
 import Eyebrow from './Eyebrow.astro';
 import { lines, d, t } from '../content/i18n';
-interface Props { ns: string; id?: string; as?: 'h1' | 'h2'; align?: 'start' | 'end'; ghost?: boolean; class?: string }
+interface Props { ns: string; id?: string; as?: 'h1' | 'h2'; align?: 'start' | 'center' | 'end'; ghost?: boolean; class?: string }
 const { ns, id, as: Tag = 'h2', align = 'start', class: cls } = Astro.props;
 ---
 <header class:list={['st', `st--${align}`, cls]}>
@@ -17,6 +17,8 @@ const { ns, id, as: Tag = 'h2', align = 'start', class: cls } = Astro.props;
 <style>
   .st { position: relative; display: grid; gap: var(--space-5); justify-items: start; }
   .st--end { justify-items: end; text-align: end; }
+  .st--center { justify-items: center; text-align: center; }
+  .st--center .st__title { font-size: var(--fs-display); line-height: 0.92; letter-spacing: -0.03em; max-width: 14ch; }
   .st__title { max-width: 16ch; }
   .st__rule { width: clamp(64px, 8vw, 120px); height: var(--rule-weight); background: var(--accent); }
 </style>
