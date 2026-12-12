@@ -27,8 +27,11 @@ const sources = {
 <div class="intro" data-intro aria-hidden="true">
   <canvas class="intro__gl" data-intro-gl></canvas>
   <div class="intro__stage">
-    <canvas class="intro__canvas" data-intro-canvas width="720" height="720"
-      data-manioc={sources.manioc} data-attieke={sources.attieke} data-sushi={sources.sushi}></canvas>
+    <div class="intro__set">
+      <span class="intro__shadow"></span>
+      <canvas class="intro__canvas" data-intro-canvas width="720" height="720"
+        data-manioc={sources.manioc} data-attieke={sources.attieke} data-sushi={sources.sushi}></canvas>
+    </div>
     <p class="intro__caption" data-intro-caption>
       {labels.map((l, i) => <span data-step={i}>{l}</span>)}
     </p>
@@ -49,7 +52,9 @@ const sources = {
   .intro, .intro__skip { display: none; }
   html.has-intro .intro {
     display: grid; place-items: center; position: fixed; inset: 0; z-index: var(--z-intro);
-    background: var(--brun-900); color: var(--ivoire-100); overflow: hidden;
+    /* Lumière de studio : un halo chaud au centre, les bords qui tombent dans l'ombre. */
+    background: radial-gradient(ellipse 60% 55% at 50% 44%, var(--brun-800), var(--brun-900) 55%, var(--brun-950));
+    color: var(--ivoire-100); overflow: hidden;
   }
   html.has-intro .intro__skip { display: inline-flex; align-items: center; position: fixed; z-index: calc(var(--z-intro) + 1);
     right: var(--space-5); bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
@@ -60,7 +65,14 @@ const sources = {
   /* Mode WebGL : les grains sont dessinés plein écran ; le canvas du cadre ne sert qu'à la photo nette finale. */
   .intro[data-mode='gl'] .intro__canvas { opacity: 0; transition: opacity 0.55s var(--ease-out); }
   .intro[data-mode='gl'][data-crisp] .intro__canvas { opacity: 1; }
-  .intro__canvas { width: min(80vw, 50vh, 460px); height: auto; aspect-ratio: 1; }
+  .intro__set { position: relative; }
+  .intro__canvas { position: relative; display: block; width: min(88vw, 62vh, 640px); height: auto; aspect-ratio: 1; }
+  /* Ombre de contact sous la matière : ancre l'objet sur une surface. Elle s'efface quand la photo nette apparaît. */
+  .intro__shadow { position: absolute; left: 14%; right: 14%; top: 74%; height: 12%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(20 10 4 / 0.7), rgb(20 10 4 / 0)); transition: opacity 0.5s var(--ease-out);
+    animation: intro-shadow 0.8s var(--ease-out) 0.7s both; }
+  @keyframes intro-shadow { from { opacity: 0; transform: scaleX(0.6); } }
+  .intro[data-crisp] .intro__shadow { opacity: 0; }
   .intro__caption { position: relative; height: 1.4em; margin: 0; min-width: 16ch; text-align: center;
     font-family: var(--font-display); font-style: italic; font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.2; color: var(--ivoire-100); }
   .intro__caption span { position: absolute; inset: 0; opacity: 0; transform: translateY(40%); white-space: nowrap;

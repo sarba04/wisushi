@@ -9,12 +9,12 @@
  *
  * Renvoie false si WebGL n'est pas disponible : la version canvas 2D (intro.ts) prend alors le relais.
  */
-import { S, T, ease, clamp, drawManioc, photoDisc, load } from './intro';
+import { S, T, clamp, drawManioc, maniocHeight, photoDisc, load } from './intro';
 
-type Stage = { pos: Float32Array; col: Float32Array };
+type Stage = { pos: Float32Array; col: Float32Array; size: Float32Array };
 
 const VERT = `
-attribute vec3 aA; attribute vec3 aB; attribute vec4 aCA; attribute vec4 aCB; attribute vec4 aR;
+attribute vec3 aA; attribute vec3 aB; attribute vec4 aCA; attribute vec4 aCB; attribute vec4 aR; attribute vec2 aS;
 uniform float uP, uGrav, uRotY, uRotX, uTime, uScale, uSize, uDpr, uFade;
 uniform vec2 uCenter, uView;
 varying vec4 vCol;
@@ -36,8 +36,12 @@ void main() {
   float k = 1100.0 / (1100.0 - p.z);
   vec2 s = uCenter + p.xy * uScale * k;
   gl_Position = vec4(s.x / uView.x * 2.0 - 1.0, 1.0 - s.y / uView.y * 2.0, 0.0, 1.0);
-  gl_PointSize = max(1.0, uSize * uScale * k * uDpr);
+  // Taille propre à chaque matière (semoule fine, attiéké en grains plus gros), et léger flou de profondeur :
+  // les grains loin du plan net grossissent un peu et pâlissent, comme derrière un objectif.
+  float dof = smoothstep(90.0, 320.0, abs(p.z));
+  gl_PointSize = max(1.0, uSize * mix(aS.x, aS.y, e) * (1.0 + dof * 0.9) * uScale * k * uDpr);
   vec4 c = mix(aCA, aCB, e);
+  c.a *= 1.0 - dof * 0.55;
   c.rgb *= 0.92 + 0.12 * sin(uTime * 4.0 + aR.x * 90.0); // scintillement des grains
   c.a *= uFade;
   vCol = c;
@@ -92,7 +96,7 @@ export function runIntroGL(): boolean {
     gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
     return (data: Float32Array) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); };
   };
-  const setA = buf('aA', 3), setB = buf('aB', 3), setCA = buf('aCA', 4), setCB = buf('aCB', 4), setR = buf('aR', 4);
+  const setA = buf('aA', 3), setB = buf('aB', 3), setCA = buf('aCA', 4), setCB = buf('aCB', 4), setR = buf('aR', 4), setS = buf('aS', 2);
   const rnd = new Float32Array(N * 4);
   for (let i = 0; i < N; i++) {
     const a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1);
@@ -127,23 +131,58 @@ export function runIntroGL(): boolean {
   addEventListener('resize', layout);
 
   /* — Formes → grains (coordonnées centrées, profondeur selon la luminosité) — */
-  const fromDraw = (draw: (c: CanvasRenderingContext2D) => void, relief = 60): Stage => {
+  /** Forme dessinée → grains. Profondeur : carte de relief si fournie (vrai volume), sinon la luminosité. */
+  const fromDraw = (draw: (c: CanvasRenderingContext2D) => void, relief = 60, height?: (c: CanvasRenderingContext2D) => void, size = 1): Stage => {
     // Échantillonnage à demi-résolution (4× moins de pixels à lire), coordonnées remises à l'échelle de la scène.
     const R = S / 2, st = STEP / 2;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = R;
-    const ctx = cv.getContext('2d', { willReadFrequently: true })!;
-    ctx.scale(0.5, 0.5);
-    draw(ctx);
-    const d = ctx.getImageData(0, 0, R, R).data;
+    const read = (fn: (c: CanvasRenderingContext2D) => void) => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = R;
+      const ctx = cv.getContext('2d', { willReadFrequently: true })!;
+      ctx.scale(0.5, 0.5);
+      fn(ctx);
+      return ctx.getImageData(0, 0, R, R).data;
+    };
+    const d = read(draw);
+    const hm = height ? read(height) : null;
     const cand: number[] = [];
     for (let y = 0; y < R; y += st) for (let x = 0; x < R; x += st) {
       const jx = x + Math.random() * st, jy = y + Math.random() * st;
       const i = ((jy | 0) * R + (jx | 0)) * 4;
       if (d[i + 3] < 128) continue;
       const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
-      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      cand.push(jx * 2 - S / 2, jy * 2 - S / 2, (lum - 0.45) * relief + (Math.random() - 0.5) * 8, r, g, b, 1);
+      const z = hm ? (hm[i] / 255 - 0.35) * relief : (0.2126 * r + 0.7152 * g + 0.0722 * b - 0.45) * relief;
+      cand.push(jx * 2 - S / 2, jy * 2 - S / 2, z + (Math.random() - 0.5) * (hm ? 3 : 8), r, g, b, 1, size * (0.85 + Math.random() * 0.3));
+    }
+    return pack(cand);
+  };
+
+  /** Attiéké : tas de grains irréguliers, ivoire doré, qui s'agglomèrent en petites mottes ; un peu de vapeur au-dessus. */
+  const attiekeHeap = (): Stage => {
+    const cand: number[] = [];
+    const tones = [[246, 232, 190], [238, 219, 168], [250, 242, 216], [229, 205, 150], [214, 186, 128]].map((t) => t.map((v) => v / 255));
+    const base = 165, w = 215, hgt = 165;
+    const surf = (x: number, z: number) => base - hgt * Math.pow(Math.max(0, 1 - (x * x + (z / 0.85) ** 2) / (w * w)), 0.8);
+    // Mottes : petits amas de grains collés, répartis sur le tas.
+    const clumps = Math.round(N / 14);
+    for (let c = 0; c < clumps && cand.length / 8 < N * 1.05; c++) {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * w * 0.98;
+      const cx = Math.cos(a) * r, cz = Math.sin(a) * r * 0.85;
+      const cy = surf(cx, cz) + Math.pow(Math.random(), 2.5) * (base - surf(cx, cz)) + cz * 0.2;
+      const k = 6 + ((Math.random() * 14) | 0), spread = 3 + Math.random() * 5;
+      const tone = tones[(Math.random() * (Math.random() < 0.15 ? 5 : 4)) | 0];
+      for (let j = 0; j < k; j++) {
+        const sh = 0.9 + Math.random() * 0.2;
+        cand.push(cx + (Math.random() - 0.5) * spread * 2, cy + (Math.random() - 0.5) * spread * 1.6, cz + (Math.random() - 0.5) * spread * 2,
+          tone[0] * sh, tone[1] * sh, tone[2] * sh, 1, 1.75 + Math.random() * 0.8);
+      }
+    }
+    // Vapeur : voile très léger au-dessus du tas (attiéké cuit à la vapeur).
+    // Trois filets de vapeur qui s'élèvent en ondulant et s'effilent.
+    for (let i = 0; i < N * 0.03; i++) {
+      const t = Math.pow(Math.random(), 0.8), f = (i % 3) - 1;
+      const x = f * 60 + Math.sin(t * 7 + f * 2) * 26 * t + (Math.random() - 0.5) * 22 * (1 - t * 0.6);
+      cand.push(x, base - hgt - 10 - t * 190, (Math.random() - 0.5) * 60, 0.98, 0.95, 0.9, (0.16 - t * 0.13) * Math.random() + 0.02, 2.5 + Math.random() * 2.5);
     }
     return pack(cand);
   };
@@ -159,31 +198,32 @@ export function runIntroGL(): boolean {
       const top = base - hgt * Math.pow(Math.max(0, 1 - (r / w) ** 2), 0.95);
       const y = top + Math.pow(Math.random(), 3) * (base - top) + z * 0.18; // vue légèrement plongeante
       const t = tones[(Math.random() * (Math.random() < 0.12 ? 5 : 4)) | 0];
-      cand.push(x, y, z, t[0], t[1], t[2], 1);
+      cand.push(x, y, z, t[0], t[1], t[2], 1, 0.6 + Math.random() * 0.35);
     }
     for (let i = 0; i < N * 0.06; i++) {
       const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
-      cand.push(Math.cos(a) * r * w * 0.9, base - hgt - 40 + Math.sin(a) * r * 70, (Math.random() - 0.5) * 120, tones[3][0], tones[3][1], tones[3][2], 0.55);
+      cand.push(Math.cos(a) * r * w * 0.9, base - hgt - 40 + Math.sin(a) * r * 70, (Math.random() - 0.5) * 120, tones[3][0], tones[3][1], tones[3][2], 0.4, 0.6);
     }
     return pack(cand);
   };
 
   /** Tirage de N grains parmi les candidats (x, y, z, r, g, b, a), triés de gauche à droite : les grains voyagent en colonnes. */
   function pack(cand: number[]): Stage {
-    const count = cand.length / 7;
-    const pos = new Float32Array(N * 3), col = new Float32Array(N * 4);
-    if (!count) return { pos, col };
+    const F = 8, count = cand.length / F;
+    const pos = new Float32Array(N * 3), col = new Float32Array(N * 4), size = new Float32Array(N).fill(1);
+    if (!count) return { pos, col, size };
     const idx = new Uint32Array(N);
     for (let i = 0; i < N; i++) idx[i] = (Math.random() * count) | 0;
     const key = new Float32Array(N);
-    for (let i = 0; i < N; i++) key[i] = cand[idx[i] * 7];
+    for (let i = 0; i < N; i++) key[i] = cand[idx[i] * F];
     const order = Uint32Array.from({ length: N }, (_, i) => i).sort((a, b) => key[a] - key[b]);
     for (let i = 0; i < N; i++) {
-      const o = idx[order[i]] * 7;
+      const o = idx[order[i]] * F;
       pos[i * 3] = cand[o]; pos[i * 3 + 1] = cand[o + 1]; pos[i * 3 + 2] = cand[o + 2];
       col[i * 4] = cand[o + 3]; col[i * 4 + 1] = cand[o + 4]; col[i * 4 + 2] = cand[o + 5]; col[i * 4 + 3] = cand[o + 6];
+      size[i] = cand[o + 7];
     }
-    return { pos, col };
+    return { pos, col, size };
   }
 
   const scatter = (): Stage => {
@@ -193,7 +233,7 @@ export function runIntroGL(): boolean {
       pos[i * 3] = Math.sin(b) * Math.cos(a) * r; pos[i * 3 + 1] = Math.sin(b) * Math.sin(a) * r; pos[i * 3 + 2] = Math.cos(b) * r * 0.5;
       col[i * 4] = 0.84; col[i * 4 + 1] = 0.7; col[i * 4 + 2] = 0.54; col[i * 4 + 3] = 0;
     }
-    return { pos, col };
+    return { pos, col, size: new Float32Array(N).fill(1) };
   };
 
   /* — Boucle de rendu — */
@@ -232,6 +272,9 @@ export function runIntroGL(): boolean {
 
   const morph = (next: Stage, dur: number, opts: { grav?: number; rot?: number } = {}) => new Promise<void>((resolve) => {
     setA(cur.pos); setCA(cur.col); setB(next.pos); setCB(next.col);
+    const sz = new Float32Array(N * 2);
+    for (let i = 0; i < N; i++) { sz[i * 2] = cur.size[i]; sz[i * 2 + 1] = next.size[i]; }
+    setS(sz);
     grav = opts.grav ?? 0;
     if (opts.rot !== undefined) rotTarget = opts.rot;
     const s = performance.now();
@@ -244,7 +287,7 @@ export function runIntroGL(): boolean {
     requestAnimationFrame(tick);
   });
 
-  const imgs = { manioc: load(frameEl.dataset.manioc ?? ''), attieke: load(frameEl.dataset.attieke ?? '') };
+  const imgs = { manioc: load(frameEl.dataset.manioc ?? '') };
   let sushiLoad: Promise<HTMLImageElement | null> | null = null;
   const crisp = frameEl.getContext('2d')!;
   frameEl.width = frameEl.height = S;
@@ -257,7 +300,7 @@ export function runIntroGL(): boolean {
       setTimeout(r, 1200);
     });
     const mImg = await Promise.race([imgs.manioc, wait(250).then(() => null)]);
-    const manioc = fromDraw(mImg ? photoDisc(mImg, 0.5, 0.55, 1.05) : drawManioc, mImg ? 60 : 90);
+    const manioc = mImg ? fromDraw(photoDisc(mImg, 0.5, 0.55, 1.05), 60) : fromDraw(drawManioc, 110, maniocHeight, 1.45);
     showCap(0);
     await morph(manioc, T.assemble + 100, { rot: -0.35 });
     rotTarget = 0;
@@ -272,8 +315,7 @@ export function runIntroGL(): boolean {
     await wait(T.hold);
     if (stopped) return;
 
-    const aImg = await Promise.race([imgs.attieke, wait(400).then(() => null)]);
-    const attieke = aImg ? fromDraw(photoDisc(aImg, 0.58, 0.44, 4.4), 70) : flour;
+    const attieke = attiekeHeap();
     showCap(2);
     await morph(attieke, T.morph + 100, { rot: 0.3 });
     rotTarget = 0;
