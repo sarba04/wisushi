@@ -12,7 +12,6 @@ import StarRating from '../components/StarRating.astro';
 import ReviewForm from '../components/ReviewForm.astro';
 import Drawer from '../components/Drawer.astro';
 import Button from '../components/Button.astro';
-import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 import reviews from '../data/reviews.json';
 import { getProducts } from '../lib/products';
@@ -45,7 +44,6 @@ const relDate = (iso: string) => {
     </div>
 
     <div class="rv__empty" data-empty hidden={approved.length > 0}>
-      <div class="rv__seal" aria-hidden="true" data-seal><Logo variant="seal" alt="" /></div>
       <p class="h3 rv__empty-text">{t('reviews.empty')}</p>
       <Button variant="secondary" size="lg" data-open-drawer="review-drawer" data-track="review_open" data-placement="reviews"><Icon name="plus" size={18} />{t('reviews.leave')}</Button>
     </div>
@@ -90,7 +88,6 @@ const relDate = (iso: string) => {
     font-size: clamp(10rem, 22vw, 18rem); line-height: 1; color: var(--sable-300); opacity: 0.12; pointer-events: none; }
   .rv__empty-text { position: relative; max-width: 18ch; font-family: var(--font-display); font-style: italic; font-weight: 500;
     font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; }
-  .rv__seal { position: relative; width: clamp(96px, 10vw, 132px); }
   .rv__list { display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 380px); gap: var(--gutter); overflow-x: auto;
     scroll-snap-type: x mandatory; margin-inline: calc(var(--page-margin) * -1); padding-inline: var(--page-margin); scroll-padding-inline: var(--page-margin);
     scrollbar-width: none; padding-bottom: var(--space-2); }

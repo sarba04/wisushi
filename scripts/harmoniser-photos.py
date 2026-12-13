@@ -1,7 +1,7 @@
 """
-Harmonise les photos d'ambiance sur la référence : la photo des mains (geste-attieke), dans son étalonnage d'origine.
+Harmonise les photos d'ambiance sur la référence : l'étalonnage d'origine de la photo des mains (valeurs figées ci-dessous).
 Transfert de couleur (méthode de Reinhard, espace Lab) : chaque photo prend la moyenne et le contraste de couleur
-de la référence, dosé par --force (0 = inchangé, 1 = identique). La photo des mains elle-même n'est jamais modifiée.
+de la référence, dosé par --force (0 = inchangé, 1 = identique).
 
 Usage : python3 scripts/harmoniser-photos.py source.webp nom 480 800 [1280 ...] [--force 0.7] [--q 82] [--teinte-seule]
 --teinte-seule : pour les photos sombres, aligne la couleur sans toucher à la lumière.
@@ -13,7 +13,10 @@ import numpy as np
 from PIL import Image, ImageOps, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-REF = ROOT / 'public' / 'assets' / 'photos' / 'geste-attieke-800.webp'
+# Statistiques Lab (moyenne, écart type) de la photo de référence d'origine (les mains sur l'attiéké).
+# La photo n'est plus publiée (identité du créateur) : seules ses valeurs de couleur sont conservées ici.
+REF_MEAN = np.array([69.376, 14.364, 38.669])
+REF_STD = np.array([23.809, 20.865, 18.674])
 
 M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
 WHITE = np.array([0.95047, 1.0, 1.08883])
@@ -45,7 +48,7 @@ def stats(a):
 
 
 def comme_les_mains(im, force=0.7, teinte_seule=False):
-    ref_m, ref_s = stats(lab_array(Image.open(REF)))
+    ref_m, ref_s = REF_MEAN, REF_STD
     a = lab_array(im)
     m, s = stats(a)
     t = (a - m) / s * ref_s + ref_m
@@ -72,6 +75,6 @@ if __name__ == '__main__':
     for k in list(opt):
         if k in args:
             i = args.index(k); opt[k] = float(args[i + 1]); del args[i:i + 2]
-    if len(args) < 3 or args[1] == 'geste-attieke':
+    if len(args) < 3:
         sys.exit(__doc__)
     export(args[0], args[1], [int(w) for w in args[2:]], opt['--force'], int(opt['--q']), teinte)

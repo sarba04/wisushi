@@ -20,7 +20,7 @@ const hasManioc = existsSync(new URL('../../public/assets/photos/manioc-hero-800
 const first = (await getAvailableProducts()).sort((a, b) => a.order - b.order).find((p) => p.image);
 const sources = {
   manioc: hasManioc ? photoSrc('manioc-hero', 800) : '',
-  attieke: photoSrc('geste-attieke', 800), // même fichier que la photo du hero : un seul téléchargement
+  attieke: photoSrc('matiere-nori-attieke', 800), // repli 2D uniquement (la version WebGL dessine l'attiéké)
   sushi: first?.image ? productSrc(first.image, 480) : '',
 };
 ---

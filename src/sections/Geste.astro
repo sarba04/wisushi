@@ -6,7 +6,6 @@
  * (diplômé · plus de trois ans · fondateur), qui apparaissent l'un après l'autre avec le filet orange.
  * Mobile : la photo, puis le texte et les repères. Ni nom, ni photo du chef, ni employeur.
  */
-import Logo from '../components/Logo.astro';
 import { t, d, lines, list } from '../content/i18n';
 import { photoSrc, photoSrcset, photoSize } from '../lib/image';
 type Photo = { src: string; caption: string; alt: string; focal?: string };
@@ -22,7 +21,6 @@ const s = photoSize(photo.src, 800);
           width={s.width} height={s.height} loading="lazy" decoding="async" style={`object-position:${photo.focal ?? '50% 50%'}`} />
       </div>
       <figcaption><span class="gs__dash" aria-hidden="true"></span>{photo.caption}</figcaption>
-      <div class="gs__seal" data-seal aria-hidden="true"><Logo variant="seal" alt="" /></div>
     </figure>
 
     <div class="gs__copy">
@@ -52,8 +50,6 @@ const s = photoSize(photo.src, 800);
   .gs__fig figcaption { display: flex; gap: var(--space-3); font-size: var(--fs-small); color: var(--sable-300); }
   .gs__fig figcaption { align-items: center; }
   .gs__dash { flex: none; width: 20px; height: var(--rule-weight); background: var(--orange-500); }
-  .gs__seal { position: absolute; right: -12px; top: -36px; width: clamp(96px, 11vw, 150px); }
-  .gs__seal :global(.logo) { display: block; box-shadow: 0 18px 40px rgb(0 0 0 / 0.35); }
 
   .gs__copy { display: grid; gap: var(--space-5); align-content: center; }
   .gs__kicker { color: var(--sable-300); }
@@ -73,7 +69,6 @@ const s = photoSize(photo.src, 800);
   @media (min-width: 1024px) {
     .gs__wrap { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(48px, 7vw, 120px); align-items: center; }
     .gs__frame { aspect-ratio: 3 / 4; }
-    .gs__seal { right: auto; left: calc(100% - 64px); top: 10%; }
     .gs__figure { grid-template-columns: 14rem minmax(0, 1fr); align-items: baseline; gap: var(--space-5); }
   }
 </style>

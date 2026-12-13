@@ -9,7 +9,6 @@
  * Visuels : public/assets/ambiance/ ; textes et descriptions : craft.visuals et craft.gestures (fr.json).
  */
 import SectionTitle from '../components/SectionTitle.astro';
-import Logo from '../components/Logo.astro';
 import { t, d, list, clean, isDraftText } from '../content/i18n';
 import { anySrc, anySrcset } from '../lib/image';
 const markers = list<{ value: string; label: string }[]>('craft.markers');
@@ -33,7 +32,6 @@ const visual = list<{ src: string; caption: string; alt: string; focal?: string 
             </picture>
           </div>
           <figcaption class="eyebrow craft__cap"><span aria-hidden="true"></span>{visual.caption}</figcaption>
-          <div class="craft__seal" data-seal aria-hidden="true"><Logo variant="seal" alt="" /></div>
         </figure>
       )}
     </div>
@@ -89,8 +87,6 @@ const visual = list<{ src: string; caption: string; alt: string; focal?: string 
   .craft__frame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.02) sepia(0.04); }
   .craft__cap { display: flex; align-items: center; gap: var(--space-3); color: var(--sable-300); }
   .craft__cap span { width: 18px; height: var(--hairline); background: var(--orange-500); }
-  .craft__seal { position: absolute; left: calc(-1 * clamp(24px, 4vw, 64px)); bottom: clamp(48px, 8vw, 96px); width: clamp(96px, 12vw, 160px); z-index: 2; }
-  @media (max-width: 767px) { .craft__seal { left: auto; right: var(--space-4); bottom: auto; top: calc(-1 * var(--space-7)); } }
   @media (min-width: 1024px) {
     .craft__top { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
     .craft__intro { grid-column: 1 / span 6; }

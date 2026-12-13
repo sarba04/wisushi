@@ -178,7 +178,7 @@ aucun aliment généré : seules les images fournies sont utilisées.
 ## 7. Ce que l'IA ne doit jamais faire (rappel)
 
 - Générer du manioc, des plats ou des sushis présentés comme réels.
-- Montrer le chef, un visage ou une personne.
+- Montrer le chef, un visage ou une personne. Seule exception, demandée par le client : des mains **gantées** (aucune peau visible), voir § 10.
 - Inventer des prix, des promotions, des horaires, une livraison ou des avis.
 - Redessiner, recolorer ou réécrire le logo WITISUSHI.
 - Mentionner la Côte d'Ivoire : l'accent porte sur le manioc et l'attiéké.
@@ -455,3 +455,36 @@ NEGATIVE: no white rice, no rice grains, no panko crumbs, no several pieces, no 
    - [ ] même fond, même lumière et même angle pour les 4 ;
    - [ ] aucun texte, aucune main, aucun objet en trop.
 4. Envoyez-moi les 4 images au moins en 1600 px de large. Je les intègre au site aux bonnes tailles (480, 800, 1280), avec l'étalonnage commun et des textes alternatifs à jour.
+
+---
+
+## 10. Photo du hero : les mains gantées sur l'attiéké (format horizontal)
+
+Demande du client (13 déc. 2026) : la photo du hero passe à l'**horizontale** et plein cadre ; les mains du créateur doivent **porter des gants**, pour qu'aucun indice ne permette de reconnaître le propriétaire. Aucune peau visible : gants noirs en nitrile, poignets couverts par des manches sombres. Jamais de visage.
+
+**Références à joindre**
+- **image 1** : l'ancienne photo du hero (les mains qui étalent l'attiéké sur la nori). Elle sert pour la composition, le geste et la natte en bambou, **pas** pour les mains.
+- **image 2** : votre photo d'attiéké (la même que pour les créations).
+
+**Prompt (anglais, à copier tel quel)**
+
+```
+REFERENCES: image 1 = composition and gesture reference (two hands spreading attiéké on a nori sheet on a bamboo mat). image 2 = exact look of the attiéké (fermented cassava semolina).
+
+SUBJECT: Top-down three-quarter view of two hands wearing matte BLACK nitrile food-safe gloves, spreading a layer of attiéké evenly with the fingertips over a full sheet of dark green nori, laid on a light bamboo sushi mat. The gloves cover the hands completely; the wrists are covered by the dark brown sleeves of a chef jacket. No skin is visible anywhere. No face, no body, no jewellery, no tattoo, no watch.
+
+ATTIÉKÉ: Reproduce EXACTLY the attiéké of image 2: small irregular ivory-to-pale-yellow grains, slightly clumped, matte, never smooth like rice and never yellow like couscous. A few grains stick to the glove fingertips.
+
+SET AND LIGHT: dark walnut wooden worktop, warm soft key light from the upper left, gentle shadows, shallow depth of field, premium food-magazine photography, natural colours, sharp focus on the grains and the gloved fingertips.
+
+COMPOSITION: horizontal 3:2 (or 16:9), 3000 px wide minimum. The nori and the hands occupy the RIGHT two thirds of the frame; the LEFT third stays calm and dark (wood, out of focus) so that the website title can sit on it.
+
+NEGATIVE: no bare skin, no white gloves, no blue gloves, no face, no person, no text, no logo, no watermark, no rice, no extra fingers, no deformed hands, no plastic look, no oversaturation.
+```
+
+**Checklist avant de l'envoyer**
+- [ ] Aucune peau visible, même au poignet ; cinq doigts par main, gants sans déformation.
+- [ ] L'attiéké ressemble à la référence (pas du riz, pas du couscous).
+- [ ] Format horizontal, au moins 3000 px de large, zone calme à gauche.
+
+**Intégration** : `python3 scripts/harmoniser-photos.py <photo> hero 480 800 1280 1600 --force 0.45 --q 76` (même nom `hero`, ajouter 1600 dans `PHOTOS.hero` de `src/lib/image.ts`), puis `photoAlt` dans `src/content/fr.json`.

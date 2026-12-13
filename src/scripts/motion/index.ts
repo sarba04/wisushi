@@ -198,12 +198,8 @@ function marqueeVelocity() {
   });
 }
 
-/* — Savoir-faire : sceaux qui tournent au scroll, visuels à vitesses décalées — */
+/* — Savoir-faire : visuels à vitesses décalées — */
 function craft() {
-  $$('[data-seal]').forEach((el) => {
-    gsap.fromTo(el, { rotate: -30 }, { rotate: 150, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
   const visuals = $$('[data-craft-visuals] .craft__v');
   gsap.matchMedia().add('(min-width: 1024px)', () => {
     visuals.forEach((v, i) => gsap.fromTo(v, { yPercent: [8, -4, 10][i] ?? 0 }, { yPercent: [-8, 4, -10][i] ?? 0, ease: 'none',

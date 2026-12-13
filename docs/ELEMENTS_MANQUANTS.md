@@ -2,10 +2,15 @@
 
 Dernière mise à jour : 2026-12-05 (refonte « manioc » : hero en diapositives, ouverture animée). Ce fichier est tenu à jour à chaque étape.
 
+## Demandes du client du 13 déc. 2026
+- ⚠️ **Photo du hero horizontale, mains gantées.** La photo des mains nues (`geste-attieke`) est retirée du site, de l'ouverture et de l'aperçu de partage. Le hero est désormais plein cadre et horizontal ; il montre provisoirement le plateau de rolls et de nigiris (vraie photo). Photo à produire : voir `docs/PROMPTS_IA.md` § 10.
+- ✅ Le sceau rond (`12_badge_sceau.svg`, format « sticker ») n'est plus utilisé nulle part (hero, savoir-faire, avis, pied de page).
+- ⛔ **Personnages fictifs « responsables du restaurant » : en attente de décision.** Non réalisés : un visage généré présenté comme un vrai responsable induirait les clients en erreur, et les mentions légales doivent nommer l'éditeur réel. Alternatives proposées au client (voir compte rendu).
+
 Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant validation finale · ℹ️ souhaitable
 
 ## Refonte « manioc » (5 déc. 2026) : ce qui reste à fournir
-- ⚠️ **Photo réelle de manioc pour le hero.** Le téléchargement depuis les banques d'images est bloqué dans l'environnement de développement. Le hero met désormais en avant la vraie photo des mains qui étalent l'attiéké (`geste-attieke`) ; l'ouverture dessine une racine en grains (illustration, pas une photo). Dès que `public/assets/photos/manioc-hero-*.webp` existe (`python3 scripts/etalonner-photo.py <photo> manioc-hero`), l'ouverture l'utilise automatiquement. Pas de manioc généré. Voir `docs/PROMPTS_IA.md`.
+- ⚠️ **Photo réelle de manioc pour le hero.** Le téléchargement depuis les banques d'images est bloqué dans l'environnement de développement. Le hero est horizontal et plein cadre (voir demandes du 13 déc.) ; l'ouverture dessine une racine en grains (illustration, pas une photo). Dès que `public/assets/photos/manioc-hero-*.webp` existe (`python3 scripts/etalonner-photo.py <photo> manioc-hero`), l'ouverture l'utilise automatiquement. Pas de manioc généré. Voir `docs/PROMPTS_IA.md`.
 - ⚠️ **Liens Instagram, TikTok, Facebook** : `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL`, `PUBLIC_FACEBOOK_URL`. Les icônes sont déjà affichées (pied de page, menu digital), inactives tant que le lien manque.
 - ⚠️ Accroche du hero et ses trois repères (quoi / comment / pourquoi) : [À VALIDER], voir § 5.
 - ℹ️ Les vraies photos de `public/assets/photos/` ont été étalonnées (lumière studio chaude, fonds neutralisés) sans modifier le contenu des assiettes. Originaux dans l'historique git (commit précédant « Hero manioc »).
