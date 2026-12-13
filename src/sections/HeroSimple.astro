@@ -6,8 +6,7 @@
  *          les actions, les faits et la carte du moment, sur fond brun.
  * Ordinateur : la photo couvre tout l'écran ; un voile brun à gauche et en bas porte le titre, l'accroche et les actions ;
  *          la carte du moment est posée en bas à droite ; les faits ferment la page.
- * Photo : 'hero' dans src/lib/image.ts (provisoire : le plateau ; à remplacer par la photo des mains gantées).
- * Aucune personne identifiable : ni visage, ni main nue du créateur.
+ * Photo : 'hero' dans src/lib/image.ts (les mains qui étalent l'attiéké sur la nori, en horizontal). Jamais de visage.
  *
  * Mouvement : la photo se dévoile de bas en haut et dézoome, le titre arrive ligne par ligne, légère profondeur au pointeur.
  * Tout attend la fin de l'intro. Mouvement réduit : rien ne bouge. Sans JS : tout est lisible. La photo est l'élément LCP.
@@ -293,7 +292,7 @@ const facts = [
     .hx__visual { position: absolute; inset: 0; height: auto; z-index: 0; }
     .hx__frame { transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 8px), 0); inset: -12px; }
     .hx__pic { inset: -4% -3%; max-width: none; transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0); }
-    .hx__pic img { object-position: 60% 55%; }
+    .hx__pic img { object-position: 50% 60%; }
     /* Voiles : à gauche pour le texte, en bas pour les faits, en haut pour l'en-tête. */
     .hx__frame::after { background:
       linear-gradient(90deg, rgb(38 20 10 / 0.9) 0%, rgb(38 20 10 / 0.78) 32%, rgb(38 20 10 / 0.3) 56%, rgb(38 20 10 / 0.08) 74%),

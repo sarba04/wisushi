@@ -3,7 +3,7 @@
 Dernière mise à jour : 2026-12-05 (refonte « manioc » : hero en diapositives, ouverture animée). Ce fichier est tenu à jour à chaque étape.
 
 ## Demandes du client du 13 déc. 2026
-- ⚠️ **Photo du hero horizontale, mains gantées.** La photo des mains nues (`geste-attieke`) est retirée du site, de l'ouverture et de l'aperçu de partage. Le hero est désormais plein cadre et horizontal ; il montre provisoirement le plateau de rolls et de nigiris (vraie photo). Photo à produire : voir `docs/PROMPTS_IA.md` § 10.
+- ✅ **Photo du hero horizontale.** À la demande du client, le hero garde la photo des mains qui étalent l'attiéké : vue de dessus tournée d'un quart de tour (format horizontal, pleine résolution), étalonnage d'origine. Une version « mains gantées » reste possible (prompt prêt : `docs/PROMPTS_IA.md` § 10). L'aperçu de partage montre le plateau de rolls.
 - ✅ Le sceau rond (`12_badge_sceau.svg`, format « sticker ») n'est plus utilisé nulle part (hero, savoir-faire, avis, pied de page).
 - ⛔ **Personnages fictifs « responsables du restaurant » : en attente de décision.** Non réalisés : un visage généré présenté comme un vrai responsable induirait les clients en erreur, et les mentions légales doivent nommer l'éditeur réel. Alternatives proposées au client (voir compte rendu).
 

@@ -87,8 +87,8 @@ export const PHOTOS: Record<string, { widths: number[]; ratio: [number, number] 
   'nori-attieke-avocat': { widths: [480, 800, 1280, 1600], ratio: [3, 4] },
   'plateau-nigiris-rolls': { widths: [480, 800, 1280], ratio: [1448, 1086] },
   'rolls-gambas': { widths: [480, 800, 1280], ratio: [1290, 968] },
-  /* Photo du hero, horizontale. Provisoire : le plateau. À remplacer par la photo « mains gantées » (même nom, mêmes largeurs). */
-  'hero': { widths: [480, 800, 1280, 1448], ratio: [1448, 1086] },
+  /* Photo du hero : les mains qui étalent l'attiéké, vue de dessus tournée d'un quart de tour (format horizontal). */
+  'hero': { widths: [480, 800, 1280, 1600], ratio: [1600, 931] },
   'matiere-nori-attieke': { widths: [480, 800], ratio: [1024, 1536] },
   /* Vraie photo de manioc du hero : à déposer (480, 800, 1280, 1600) avec scripts/etalonner-photo.py */
   'manioc-hero': { widths: [480, 800, 1280, 1600], ratio: [3, 2] },
