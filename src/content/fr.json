@@ -566,6 +566,20 @@
         "focal": "50% 50%"
       }
     ],
+    "ambiance": [
+      {
+        "src": "geste-affutage",
+        "caption": "[À VALIDER] La lame, d'abord.",
+        "alt": "Deux mains gantées de noir affûtent un long couteau japonais sur une pierre à eau mouillée",
+        "focal": "50% 50%"
+      },
+      {
+        "src": "geste-roulage",
+        "caption": "[À VALIDER] Roulé à la main, serré, régulier.",
+        "alt": "Deux mains gantées de noir roulent une natte en bambou autour de la nori garnie",
+        "focal": "50% 50%"
+      }
+    ],
     "markers": [
       "Une cuisine signée par un chef diplômé",
       "Le chef à l'origine de WITISUSHI"

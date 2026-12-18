@@ -6,10 +6,11 @@
  * (diplômé · fondateur), qui apparaissent l'un après l'autre avec le filet orange.
  * Mobile : la photo, puis le texte et les repères. Ni nom, ni photo du chef, ni employeur.
  */
-import { t, d, lines, list } from '../content/i18n';
+import { t, d, lines, list, clean } from '../content/i18n';
 import { photoSrc, photoSrcset, photoSize } from '../lib/image';
 type Photo = { src: string; caption: string; alt: string; focal?: string };
 const photo = list<Photo[]>('geste.photos')[0];
+const ambiance = list<Photo[]>('geste.ambiance') ?? [];
 const figures = list<{ big: string; text: string }[]>('geste.figures');
 const s = photoSize(photo.src, 800);
 ---
@@ -38,6 +39,21 @@ const s = photoSize(photo.src, 800);
       </ul>
     </div>
   </div>
+
+  {/* Ambiance (demande du client) : le geste et la précision, en images, chacune avec sa légende. */}
+  {ambiance.length > 0 && (
+    <div class="container gs__amb" data-reveal="open">
+      {ambiance.map((a, i) => (
+        <figure class="gs__amb-fig rv-child" style={`--i:${i}`}>
+          <div class="gs__amb-frame">
+            <img src={photoSrc(a.src, 800)} srcset={photoSrcset(a.src)} sizes="(min-width: 1024px) 46vw, 92vw" alt={a.alt}
+              width="800" height="533" loading="lazy" decoding="async" style={`object-position:${a.focal ?? '50% 50%'}`} />
+          </div>
+          <figcaption {...d(`geste.ambiance.${i}.caption`)}><span class="gs__dash" aria-hidden="true"></span>{clean(a.caption)}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )}
 
   {/* Deuxième temps : le riz, offre secondaire (réunion de déc. 2026). Texte à valider ; images d'ambiance à fournir. */}
   <div class="container gs__riz" data-reveal>
@@ -76,6 +92,16 @@ const s = photoSize(photo.src, 800);
   .gs__big { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(2.25rem, 4.2vw, 3.5rem); line-height: 1; color: var(--ivoire-100); }
   .gs__small { font-size: var(--fs-small); color: var(--sable-300); }
 
+  .gs__amb { display: grid; align-items: start; gap: var(--space-6); max-width: 1240px; margin-top: clamp(80px, 10vw, 160px); }
+  .gs__amb-fig { margin: 0; display: grid; gap: var(--space-3); }
+  .gs__amb-frame { overflow: hidden; aspect-ratio: 3 / 2; border-radius: 2px; background: var(--brun-950); }
+  .gs__amb-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease-out); }
+  @media (hover: hover) { .gs__amb-fig:hover img { transform: scale(1.04); } }
+  .gs__amb-fig figcaption { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-display); font-style: italic; font-size: var(--fs-h3); color: var(--ivoire-100); }
+  @media (min-width: 1024px) {
+    .gs__amb { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .gs__amb-fig:nth-child(even) { margin-top: clamp(48px, 7vw, 120px); }
+  }
   .gs__riz { display: grid; gap: var(--space-4); max-width: 1240px; margin-top: clamp(80px, 10vw, 160px); padding-top: var(--space-7); border-top: var(--hairline) solid var(--brun-700); }
   .gs__riz-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h2); line-height: 1; letter-spacing: -0.02em; }
   .gs__riz-title :global(em) { color: var(--orange-500); }
