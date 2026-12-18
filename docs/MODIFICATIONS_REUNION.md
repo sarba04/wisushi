@@ -21,7 +21,7 @@ Légende : ✅ clair, prêt à faire · ❓ à confirmer · 📥 en attente d'un
 
 | # | Modification | État |
 |---|---|---|
-| 1.1 | **Remplacer la photo des mains.** Nouvelle image générée par IA, inspirée de la photo actuelle (l'attiéké étalé sur la nori, sur la natte), plus cinématographique, au format **16:9 horizontal**. **Mains d'une personne à la peau claire** (décision du client), sans visage ni signe distinctif. Prompt : `docs/PROMPTS_IA.md` § 10. | ✅ prompt prêt · 📥 image à générer |
+| 1.1 | **Remplacer la photo des mains.** Nouvelle image générée par IA, inspirée de la photo actuelle (l'attiéké étalé sur la nori, sur la natte), plus cinématographique, au format **16:9 horizontal**. On reprend la photo actuelle avec des **mains en gants noirs opaques** (décision du client) : aucune peau visible, sans visage ni signe distinctif. Prompt : `docs/PROMPTS_IA.md` § 10. | ✅ prompt prêt · 📥 image à générer |
 | 1.2 | **Retirer « Marrakech »** du hero (bandeau « Sushi au manioc · Marrakech » et ligne « Commande sur WhatsApp · Marrakech »). | ✅ |
 | 1.3 | Ajouter **« Sushi au manioc » en japonais** à côté du texte français, dès l'ouverture du site. Proposition : **キャッサバ寿司** (*kyassaba-zushi*, « sushi au manioc »). | ✅ (traduction à faire relire par un japonophone si possible) |
 | 1.4 | **Nouveau texte du hero** : le client l'enverra plus tard. | 📥 |
