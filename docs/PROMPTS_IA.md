@@ -491,53 +491,73 @@ NEGATIVE: no bare skin, no transparent or vinyl gloves, no white or blue gloves,
 
 ---
 
-## 11. Images d'ambiance : le savoir-faire, sans montrer de sushi (6 images)
+## 11. Images d'ambiance : savoir-faire et riz (6 images générées)
 
-But : montrer l'**expertise** (outils, précision, préparation, rigueur) sans représenter de pièces de sushi, dont la génération est trop délicate (décision du 18 déc. 2026). Ces images servent d'ambiance : aucune n'est présentée comme une création de la carte.
+Demande de la réunion : quelques images qui montrent le savoir-faire (précision, geste, dressage) et un bloc « Le riz », avec une courte légende chacune. Décision du 18 déc. 2026 : on les **génère**. Pour le dressage et la coupe, on part de la **pièce validée par le client** (`docs/images-reference/piece-validee-crunchy.webp`).
 
 **Règles communes (déjà incluses dans chaque prompt)**
-- Même lumière que la photo du hero : lumière chaude et rasante venant de la gauche, ombres douces, fond sombre (noyer, ardoise, lin brun), faible profondeur de champ.
-- Mains : toujours en **gants noirs opaques**, manches brunes. Jamais de peau, jamais de visage.
-- Photographie culinaire de magazine, grain argentique très fin, au moins 3000 px sur le grand côté.
+- La lumière et l'ambiance de la pièce validée : fond brun chaud, surface sombre texturée, lumière chaude latérale, faible profondeur de champ.
+- Mains **en gants noirs opaques**, manches brunes. Jamais de peau, jamais de visage.
+- Photographie culinaire de magazine, grain fin, au moins 3000 px sur le grand côté.
 
 **Prompt négatif commun**
 
 ```
-no sushi, no maki, no face, no person, no bare skin, no transparent or white or blue gloves, no text, no logo, no watermark, no cherry blossom, no kanji, no tribal pattern, no plastic look, no oversaturation, no HDR, no CGI render look, no extra fingers, no deformed hands, no messy background
+no face, no person, no bare skin, no transparent or white or blue gloves, no text, no logo, no watermark, no cherry blossom, no kanji, no tribal pattern, no plastic look, no oversaturation, no HDR, no CGI render look, no extra fingers, no deformed hands, no messy background
 ```
 
-### 11.1 L'affûtage (3:2) · « La lame, d'abord. »
+### 11.1 Le dressage (4:5) · « Chaque pièce est posée, pas servie. »
+Joindre : la pièce validée (image 1).
+
 ```
-Cinematic close-up photograph. Two hands in matte black opaque nitrile gloves, wrists covered by dark brown chef sleeves, sharpen a long Japanese yanagiba knife on a wet whetstone resting on a dark walnut board. A thin film of water and fine grey slurry on the stone, a bright line of light running along the satin steel edge, a few water droplets. Warm low side light from the left, deep soft shadows, shallow depth of field, ultra sharp on the blade edge, natural colours, fine film grain, premium editorial look. Horizontal 3:2, calm dark space on the left third. No face, no skin, no text.
+REFERENCE: image 1 = the exact sushi piece, background, surface, lighting and colours to keep. Do not change the piece: same golden crunchy crust, same grain ring around the nori, same salmon and avocado, same dot of white sauce and lemon zest.
+SCENE: a hand in a matte black opaque nitrile glove, wrist covered by a dark brown chef sleeve, enters the frame from the upper right and uses long fine steel plating tweezers to place a tiny sprig of fresh dill on top of the piece. The tweezer tips almost touch the crust.
+LOOK: same warm brown backdrop and textured dark surface as image 1, warm side light, gentle rim light on the crust and on the steel, very shallow depth of field, tack sharp on the tweezer tips and the piece, natural colours, fine film grain. Vertical 4:5. No face, no skin, no text.
 ```
 
-### 11.2 Les outils (4:5) · « Chaque outil a sa place. »
+### 11.2 La coupe (3:2) · « Une lame, une coupe nette. »
+Joindre : la pièce validée (image 1).
+
 ```
-Overhead cinematic still-life photograph of a chef's tools laid out with perfect precision on a dark walnut board: a Japanese yanagiba knife, a smaller petty knife, long fine steel plating tweezers, a rolled bamboo mat, a neatly folded dark linen cloth, a small ceramic bowl of water. Everything parallel and evenly spaced. Warm low side light from the left, long soft shadows, subtle reflections on the steel, ultra sharp, natural colours, fine film grain, minimal and luxurious. Vertical 4:5. No person, no hands, no text, no food.
+REFERENCE: image 1 = the sushi style to reproduce exactly: golden crunchy crust, ring of grains around black nori, salmon and avocado inside, warm brown background and textured dark surface.
+SCENE: on the same dark surface, a whole crunchy roll of this exact style has just been cut into four pieces with a long Japanese yanagiba knife; the pieces lean slightly, showing identical clean cross-sections like image 1. A hand in a matte black opaque nitrile glove holds the knife, blade resting next to the pieces, a thin line of light along the satin steel edge. The rest of the body is out of frame.
+LOOK: same lighting and colours as image 1, warm side light, deep soft shadows, shallow depth of field, ultra sharp on the cut faces and the blade, natural colours, fine film grain. Horizontal 3:2, calm dark space on the left third. No face, no skin, no text.
 ```
 
-### 11.3 La mise en place (3:2) · « Tout est prêt avant le premier geste. »
+### 11.3 Le roulage (3:2) · « Roulé à la main, serré, régulier. »
+Joindre : la photo du hero (image 1) pour les gants, la natte et la lumière.
+
 ```
-Overhead cinematic food photograph of a chef's mise en place on dark slate and walnut: small matte dark ceramic bowls neatly aligned, holding fresh cassava semolina, golden panko breadcrumbs, toasted sesame seeds, thin slices of ripe avocado fanned out, a stack of square nori sheets, a small dish of lime wedges. Clean, symmetrical, calm. Warm low side light from the left, soft shadows, shallow depth of field toward the back, natural colours, fine film grain, premium food-magazine look. Horizontal 3:2. No person, no hands, no sushi, no text.
+REFERENCE: image 1 = the gloves, bamboo mat, nori, grains, wood and lighting to keep.
+SCENE: the same two hands in matte black opaque nitrile gloves, wrists covered by dark brown sleeves, now firmly roll the bamboo mat forward into a tight roll, thumbs lifting the mat, fingers pressing the filling. At the open end we see the grains around the nori. Seen at a 45-degree angle.
+LOOK: same warm lighting and colours as image 1, warm side light from the left, soft shadows, shallow depth of field, sharp on the gloved fingertips and the mat, natural colours, fine film grain, premium food-magazine photography. Horizontal 3:2, calm dark space on the left. No face, no skin, no text.
 ```
 
-### 11.4 La coupe de l'avocat (4:5) · « Une épaisseur, toujours la même. »
+### 11.4 L'affûtage (3:2) · « La lame, d'abord. »
+Joindre (facultatif) : la pièce validée, comme référence de lumière seulement.
+
 ```
-Cinematic close-up photograph. One hand in a matte black opaque nitrile glove holds half a ripe avocado on a dark wooden board while a Japanese knife, held by the other gloved hand, cuts it into perfectly even thin slices fanning out. Vibrant natural green flesh, glossy cut surfaces, the knife edge catching the light. Warm low side light from the left, soft shadows, very shallow depth of field, tack sharp on the slices and the blade, natural colours, fine film grain. Vertical 4:5. No face, no skin, no text.
+Cinematic close-up photograph. Two hands in matte black opaque nitrile gloves, wrists covered by dark brown chef sleeves, sharpen a long Japanese yanagiba knife on a wet whetstone resting on a dark walnut board. A thin film of water and fine grey slurry on the stone, a bright line of light running along the satin steel edge, a few water droplets. Warm brown background, warm low side light from the left, deep soft shadows, shallow depth of field, ultra sharp on the blade edge, natural colours, fine film grain, premium editorial look. Horizontal 3:2. If a reference image is attached, match its lighting, colour grading and mood, not its content. No face, no skin, no text.
 ```
 
-### 11.5 Le manioc, épluché (3:2) · « Le manioc, travaillé à la main. »
+### 11.5 Le riz (3:2) · « Le riz, préparé avec le même soin. »
+Joindre (facultatif) : la pièce validée, comme référence de lumière seulement.
+
 ```
-Cinematic close-up photograph. Two hands in matte black opaque nitrile gloves peel a fresh cassava root with a small sharp knife over a dark walnut board: a long curl of rough brown bark lifting away, revealing dense ivory-white flesh. A second whole root and a few bark curls nearby. Warm low side light from the left, deep soft shadows, shallow depth of field, ultra sharp on the knife edge and the freshly peeled flesh, natural colours, fine film grain, quiet and elegant. Horizontal 3:2. No face, no skin, no text.
+Cinematic food photograph. Freshly cooked Japanese short-grain sushi rice in a round light hinoki wooden tub (hangiri), glossy separate white grains, a wooden rice paddle resting on the rim, soft steam rising. Dark textured surface and warm brown background like the reference. Warm low side light from the left, rich soft shadows, shallow depth of field, ultra sharp on the grains in the foreground, natural colours, fine film grain, premium food-magazine look. Horizontal 3:2, calm dark space on the right. Match the lighting, colour grading and mood of the reference image, not its content. No person, no text.
 ```
 
-### 11.6 Le poste de travail (16:9) · « La rigueur, avant tout. »
+### 11.6 Le sushi au riz (4:5) · « Le classique, à notre façon. »
+Joindre : la pièce validée (image 1), comme référence de style.
+
 ```
-Wide cinematic photograph of an immaculate chef's workstation at the end of preparation: a dark walnut cutting board wiped clean, a Japanese knife placed perfectly parallel to the board's edge on a folded dark linen cloth, a bamboo mat rolled tight, a stack of nori sheets, a small bowl of water. Dark warm background slightly out of focus, a faint wisp of steam from a bamboo steamer in the background. Warm low side light from the left, rich soft shadows, natural colours, fine film grain, calm and premium. Horizontal 16:9, calm dark space on the left. No person, no hands, no sushi, no text.
+REFERENCE: image 1 = the lighting, background, surface, framing and mood to reproduce exactly. Not its content.
+SCENE: a single classic maki piece made with glossy white Japanese sushi rice (no crust, no frying): a clean ring of white rice grains around black nori, salmon and avocado in the centre, standing on the same dark textured surface, a small dot of white sauce beside it.
+LOOK: same warm brown backdrop, warm side light and gentle rim light as image 1, very shallow depth of field, tack sharp on the rice grains and the cut face, natural colours, fine film grain. Vertical 4:5, the piece in the lower half, generous dark space above. No person, no text.
 ```
 
 ### 11.7 Pour une série cohérente
-- Générez les 6 images dans la même session et joignez la **photo du hero** comme référence de style (« match the lighting, colour grading and mood of the reference image, not its content »).
-- Faites 3 à 4 variantes par prompt. Vérifiez : cinq doigts par gant, aucune peau visible, lames droites et nettes, aucun texte parasite.
+- Générez dans la même session, avec la même référence de style.
+- Faites 3 à 4 variantes par prompt. Vérifiez : cinq doigts par gant, aucune peau visible, lames droites, pièce identique à la référence (11.1, 11.2).
 
-**Intégration** : envoyez-moi les images avec leur numéro dans le nom (par exemple `11-1-affutage.png`). Je les étalonne comme le reste du site et je les place dans le savoir-faire avec leur légende.
+**Intégration** : envoyez-moi les images avec leur numéro dans le nom (par exemple `11-1-dressage.png`). Je les étalonne et je les place : 11.1 à 11.4 dans le savoir-faire, 11.5 et 11.6 dans le bloc « Le riz », chacune avec sa légende.
