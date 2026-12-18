@@ -11,6 +11,7 @@ import { photoSrc, photoSrcset, photoSize } from '../lib/image';
 type Photo = { src: string; caption: string; alt: string; focal?: string };
 const photo = list<Photo[]>('geste.photos')[0];
 const ambiance = list<Photo[]>('geste.ambiance') ?? [];
+const rizPhotos = list<(Photo & { w: number; h: number })[]>('geste.riz.photos') ?? [];
 const figures = list<{ big: string; text: string }[]>('geste.figures');
 const s = photoSize(photo.src, 800);
 ---
@@ -55,14 +56,26 @@ const s = photoSize(photo.src, 800);
     </div>
   )}
 
-  {/* Deuxième temps : le riz, offre secondaire (réunion de déc. 2026). Texte à valider ; images d'ambiance à fournir. */}
+  {/* Deuxième temps : le riz, proposé aussi (réunion de déc. 2026), avec deux images IA. Texte à valider. */}
   <div class="container gs__riz" data-reveal>
     <p class="eyebrow gs__kicker"><span class="gs__chap" aria-hidden="true"></span>{t('geste.riz.eyebrow')}</p>
     <h3 class="gs__riz-title" {...d('geste.riz.title')}>{lines('geste.riz.title').map((l) => <span class="line"><span set:html={l} /></span>)}</h3>
     <div class="gs__riz-copy">
       <p class="gs__text" {...d('geste.riz.text')}>{t('geste.riz.text')}</p>
-      <p class="gs__small" {...d('geste.riz.note')}>{t('geste.riz.note')}</p>
     </div>
+    {rizPhotos.length > 0 && (
+      <div class="gs__riz-pics">
+        {rizPhotos.map((a, i) => (
+          <figure class="gs__amb-fig">
+            <div class="gs__amb-frame" style={`aspect-ratio:${a.w} / ${a.h}`}>
+              <img src={photoSrc(a.src, 800)} srcset={photoSrcset(a.src)} sizes="(min-width: 1024px) 40vw, 92vw" alt={a.alt}
+                width={a.w} height={a.h} loading="lazy" decoding="async" />
+            </div>
+            <figcaption {...d(`geste.riz.photos.${i}.caption`)}><span class="gs__dash" aria-hidden="true"></span>{clean(a.caption)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
   </div>
 </section>
 
@@ -107,6 +120,10 @@ const s = photoSize(photo.src, 800);
   .gs__riz-title :global(em) { color: var(--orange-500); }
   .gs__riz-title .line { display: block; }
   .gs__riz-copy { display: grid; gap: var(--space-3); }
+  .gs__riz-pics { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+  @media (min-width: 1024px) {
+    .gs__riz-pics { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--gutter); align-items: end; }
+  }
 
   @media (min-width: 1024px) {
     .gs__riz { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(48px, 7vw, 120px); align-items: end; }

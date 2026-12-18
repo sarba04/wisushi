@@ -531,7 +531,7 @@
     "copyFail": "Copiez ce lien : {url}",
     "menuLabel": "Le menu",
     "composition": "Composition :",
-    "menuMore": "[À VALIDER] Sélection du moment · d'autres créations arrivent"
+    "menuMore": "[À VALIDER] Sélection du moment · la carte complète, manioc et riz, sur WhatsApp"
   },
   "galerie": {
     "eyebrow": "En images",
@@ -595,10 +595,25 @@
       }
     ],
     "riz": {
-      "eyebrow": "Et le riz",
+      "eyebrow": "Et aussi, le riz",
       "title": "[À VALIDER] Le riz, pour le sushi *classique*.",
-      "text": "[À VALIDER] Le manioc reste notre signature. Pour ceux qui préfèrent le sushi traditionnel, nous préparons aussi des créations au riz, avec le même soin du produit et du geste.",
-      "note": "[À VALIDER] Les créations au riz arrivent bientôt sur la carte."
+      "text": "[À VALIDER] Le manioc est notre signature. Pour les amateurs de sushi traditionnel, nous proposons aussi des créations au riz, préparées avec le même soin du produit et du geste.",
+      "photos": [
+        {
+          "src": "riz-hangiri",
+          "caption": "[À VALIDER] Le riz, préparé avec le même soin.",
+          "alt": "Riz à sushi fumant dans un baquet en bois clair, avec une spatule en bois",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "riz-maki",
+          "caption": "[À VALIDER] Le classique, à notre façon.",
+          "alt": "Une pièce de maki au riz, saumon et avocat, sur un fond brun",
+          "w": 800,
+          "h": 1000
+        }
+      ]
     }
   },
   "manifeste": {

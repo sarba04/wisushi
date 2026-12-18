@@ -161,3 +161,5 @@ Reste à faire, ou en attente :
 - ~~1.1 Photo du hero avec gants noirs~~ : intégrée le 18 déc.
 - **1.4, 2.2, 3.2, 3.3, 3.5, 7.4** : éléments attendus du client.
 - **3.4, 7.2, 7.3** et les photos du § 5 marquées ❓ : réponses attendues du client.
+
+**Mise à jour du 18 déc. (soir)** : le riz est une **offre actuelle**, pas « à venir » (précision du client). Le bloc « Le riz » ne dit plus « arrivent bientôt » et montre deux images IA : le riz dans son baquet, une pièce de maki au riz. La mention de la carte devient « Sélection du moment · la carte complète, manioc et riz, sur WhatsApp » [À VALIDER].

@@ -92,6 +92,9 @@ export const PHOTOS: Record<string, { widths: number[]; ratio: [number, number] 
   /* Ambiance du savoir-faire (images IA, mains gantées) : le roulage et l'affûtage. */
   'geste-roulage': { widths: [480, 800, 1280], ratio: [3, 2] },
   'geste-affutage': { widths: [480, 800, 1280], ratio: [3, 2] },
+  /* Bloc « Le riz » (images IA). */
+  'riz-hangiri': { widths: [480, 800, 1280], ratio: [3, 2] },
+  'riz-maki': { widths: [480, 800, 1122], ratio: [1122, 1402] },
   'matiere-nori-attieke': { widths: [480, 800], ratio: [1024, 1536] },
   /* Vraie photo de manioc du hero : à déposer (480, 800, 1280, 1600) avec scripts/etalonner-photo.py */
   'manioc-hero': { widths: [480, 800, 1280, 1600], ratio: [3, 2] },
