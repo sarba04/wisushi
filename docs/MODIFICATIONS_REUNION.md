@@ -21,7 +21,7 @@ Légende : ✅ clair, prêt à faire · ❓ à confirmer · 📥 en attente d'un
 
 | # | Modification | État |
 |---|---|---|
-| 1.1 | **Remplacer la photo des mains.** Nouvelle image générée par IA, inspirée de la photo actuelle (l'attiéké étalé sur la nori, sur la natte), plus cinématographique, au format **16:9 horizontal**. On reprend la photo actuelle avec des **mains en gants noirs opaques** (décision du client) : aucune peau visible, sans visage ni signe distinctif. Prompt : `docs/PROMPTS_IA.md` § 10. | ✅ prompt prêt · 📥 image à générer |
+| 1.1 | **Remplacer la photo des mains.** Nouvelle image générée par IA, inspirée de la photo actuelle (l'attiéké étalé sur la nori, sur la natte), plus cinématographique, au format **16:9 horizontal**. On reprend la photo actuelle avec des **mains en gants noirs opaques** (décision du client) : aucune peau visible, sans visage ni signe distinctif. Prompt : `docs/PROMPTS_IA.md` § 10. | ✅ fait le 18 déc. (image avec gants intégrée) |
 | 1.2 | **Retirer « Marrakech »** du hero (bandeau « Sushi au manioc · Marrakech » et ligne « Commande sur WhatsApp · Marrakech »). | ✅ |
 | 1.3 | Ajouter **« Sushi au manioc » en japonais** à côté du texte français, dès l'ouverture du site. Proposition : **キャッサバ寿司** (*kyassaba-zushi*, « sushi au manioc »). | ✅ (traduction à faire relire par un japonophone si possible) |
 | 1.4 | **Nouveau texte du hero** : le client l'enverra plus tard. | 📥 |
@@ -158,6 +158,6 @@ Fait sur le site :
 
 Reste à faire, ou en attente :
 - **4.2 / 2.1** Images d'ambiance (stock) : le site d'Unsplash refuse les téléchargements automatiques depuis notre environnement. À choisir à la main (ou à fournir), puis à intégrer.
-- **1.1** Photo du hero avec gants noirs (prompt prêt, image à générer).
+- ~~1.1 Photo du hero avec gants noirs~~ : intégrée le 18 déc.
 - **1.4, 2.2, 3.2, 3.3, 3.5, 7.4** : éléments attendus du client.
 - **3.4, 7.2, 7.3** et les photos du § 5 marquées ❓ : réponses attendues du client.
