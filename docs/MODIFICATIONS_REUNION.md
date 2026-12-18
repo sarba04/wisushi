@@ -157,7 +157,7 @@ Fait sur le site :
 - Formulaire d'avis : consigne « Merci de ne citer aucun nom de personne dans votre avis. »
 
 Reste à faire, ou en attente :
-- **4.2 / 2.1** Images d'ambiance (stock) : le site d'Unsplash refuse les téléchargements automatiques depuis notre environnement. À choisir à la main (ou à fournir), puis à intégrer.
+- **4.2 / 2.1** Images d'ambiance : générées par IA, **matière seulement** (manioc, attiéké, riz), voir `PROMPTS_IA.md` § 11. La génération d'images de sushi est mise de côté (décision du 18 déc.). La remarque sur l'attiéké « grillé » (3.4) n'est pas prise en compte pour l'instant.
 - ~~1.1 Photo du hero avec gants noirs~~ : intégrée le 18 déc.
 - **1.4, 2.2, 3.2, 3.3, 3.5, 7.4** : éléments attendus du client.
 - **3.4, 7.2, 7.3** et les photos du § 5 marquées ❓ : réponses attendues du client.
