@@ -491,47 +491,53 @@ NEGATIVE: no bare skin, no transparent or vinyl gloves, no white or blue gloves,
 
 ---
 
-## 11. Images d'ambiance : matière (3 images, sans sushi)
+## 11. Images d'ambiance : le savoir-faire, sans montrer de sushi (6 images)
 
-Demande de la réunion de décembre 2026 : quelques images qui plongent le visiteur dans l'univers WITISUSHI, avec une courte légende chacune. Elles servent d'**ambiance** et ne sont jamais présentées comme une création de la carte.
-
-**Décision du 18 déc. 2026** : la génération d'images de sushi (roulage, coupe, dressage, pièces) est **mise de côté**, car elle est trop délicate à réussir. On ne génère que la **matière** : manioc, attiéké, riz.
+But : montrer l'**expertise** (outils, précision, préparation, rigueur) sans représenter de pièces de sushi, dont la génération est trop délicate (décision du 18 déc. 2026). Ces images servent d'ambiance : aucune n'est présentée comme une création de la carte.
 
 **Règles communes (déjà incluses dans chaque prompt)**
-- Même lumière que la photo du hero : lumière naturelle chaude et rasante venant de la gauche, ombres douces, fond sombre (noyer, ardoise, lin brun), faible profondeur de champ.
-- Palette de la marque : bruns profonds, ivoire, au plus une touche orange discrète.
-- Aucune personne, aucune main, aucun cliché (pas de cerisier, de kanji, de masque ni de pagne). Pas de texte, pas de logo.
-- Qualité : photographie culinaire de magazine, grain argentique très fin, netteté extrême sur la matière, au moins 3000 px sur le grand côté.
+- Même lumière que la photo du hero : lumière chaude et rasante venant de la gauche, ombres douces, fond sombre (noyer, ardoise, lin brun), faible profondeur de champ.
+- Mains : toujours en **gants noirs opaques**, manches brunes. Jamais de peau, jamais de visage.
+- Photographie culinaire de magazine, grain argentique très fin, au moins 3000 px sur le grand côté.
 
 **Prompt négatif commun**
 
 ```
-no person, no hands, no face, no text, no logo, no watermark, no sushi, no cherry blossom, no kanji, no tribal pattern, no plastic look, no oversaturation, no HDR, no CGI render look, no messy background
+no sushi, no maki, no face, no person, no bare skin, no transparent or white or blue gloves, no text, no logo, no watermark, no cherry blossom, no kanji, no tribal pattern, no plastic look, no oversaturation, no HDR, no CGI render look, no extra fingers, no deformed hands, no messy background
 ```
 
-### 11.1 Le manioc, la matière première (format 4:5 vertical)
-Légende proposée : « Le manioc, avant tout. » [À VALIDER]
-
+### 11.1 L'affûtage (3:2) · « La lame, d'abord. »
 ```
-Cinematic still-life food photograph. Three fresh cassava roots on a dark walnut table: rough brown bark, one root cut open in the middle, showing its dense ivory-white flesh with a clean, slightly moist cut surface; a few thin peeled curls of bark beside it. Low warm side light from the left, deep soft shadows, the cut face glowing. Shallow depth of field, ultra sharp on the cut flesh, natural colours, fine film grain, premium food-magazine look, quiet and elegant. Vertical 4:5, generous dark negative space at the top. No person, no hands, no text.
+Cinematic close-up photograph. Two hands in matte black opaque nitrile gloves, wrists covered by dark brown chef sleeves, sharpen a long Japanese yanagiba knife on a wet whetstone resting on a dark walnut board. A thin film of water and fine grey slurry on the stone, a bright line of light running along the satin steel edge, a few water droplets. Warm low side light from the left, deep soft shadows, shallow depth of field, ultra sharp on the blade edge, natural colours, fine film grain, premium editorial look. Horizontal 3:2, calm dark space on the left third. No face, no skin, no text.
 ```
 
-### 11.2 L'attiéké, en gros plan (format 1:1)
-Légende proposée : « L'attiéké, grain à grain. » [À VALIDER]
-
+### 11.2 Les outils (4:5) · « Chaque outil a sa place. »
 ```
-Extreme macro food photograph of freshly steamed attiéké (fermented cassava semolina) in a hand-thrown matte dark-brown ceramic bowl: small irregular grains, slightly clumped, matte and fluffy, a delicate wisp of steam rising and catching the light. Dark linen and walnut wood around. Warm low side light from the left, rich soft shadows, very shallow depth of field, tack sharp on the grains in the foreground. Natural colours, fine film grain, minimal and luxurious. Square 1:1. No person, no text.
+Overhead cinematic still-life photograph of a chef's tools laid out with perfect precision on a dark walnut board: a Japanese yanagiba knife, a smaller petty knife, long fine steel plating tweezers, a rolled bamboo mat, a neatly folded dark linen cloth, a small ceramic bowl of water. Everything parallel and evenly spaced. Warm low side light from the left, long soft shadows, subtle reflections on the steel, ultra sharp, natural colours, fine film grain, minimal and luxurious. Vertical 4:5. No person, no hands, no text, no food.
 ```
 
-### 11.3 Le riz (format 3:2 horizontal)
-Légende proposée : « Le riz, préparé avec le même soin. » [À VALIDER]
-
+### 11.3 La mise en place (3:2) · « Tout est prêt avant le premier geste. »
 ```
-Cinematic food photograph. Freshly cooked Japanese short-grain rice in a round light hinoki wooden tub (hangiri), glossy separate white grains, a wooden rice paddle resting on the rim, soft steam rising. Dark walnut table, a folded dark linen cloth, a small dark ceramic bowl. Warm low side light from the left, rich soft shadows, shallow depth of field, ultra sharp on the grains in the foreground, natural colours, fine film grain, premium food-magazine look. Horizontal 3:2, calm dark space on the right. No person, no text.
+Overhead cinematic food photograph of a chef's mise en place on dark slate and walnut: small matte dark ceramic bowls neatly aligned, holding fresh cassava semolina, golden panko breadcrumbs, toasted sesame seeds, thin slices of ripe avocado fanned out, a stack of square nori sheets, a small dish of lime wedges. Clean, symmetrical, calm. Warm low side light from the left, soft shadows, shallow depth of field toward the back, natural colours, fine film grain, premium food-magazine look. Horizontal 3:2. No person, no hands, no sushi, no text.
 ```
 
-### 11.4 Pour une série cohérente
-- Générez les 3 images dans la même session et, si l'outil le permet, joignez la **photo du hero** comme référence de style (« match the lighting, colour grading and mood of the reference image, not its content »).
-- Faites 3 à 4 variantes par prompt et gardez la plus naturelle (matière nette, pas de rendu plastique).
+### 11.4 La coupe de l'avocat (4:5) · « Une épaisseur, toujours la même. »
+```
+Cinematic close-up photograph. One hand in a matte black opaque nitrile glove holds half a ripe avocado on a dark wooden board while a Japanese knife, held by the other gloved hand, cuts it into perfectly even thin slices fanning out. Vibrant natural green flesh, glossy cut surfaces, the knife edge catching the light. Warm low side light from the left, soft shadows, very shallow depth of field, tack sharp on the slices and the blade, natural colours, fine film grain. Vertical 4:5. No face, no skin, no text.
+```
 
-**Intégration** : envoyez-moi les images avec le numéro du prompt dans le nom (par exemple `11-1-manioc.png`). Je les étalonne comme le reste du site et je les place avec leur légende : 11.1 et 11.2 dans le savoir-faire, 11.3 dans le bloc « Le riz ».
+### 11.5 Le manioc, épluché (3:2) · « Le manioc, travaillé à la main. »
+```
+Cinematic close-up photograph. Two hands in matte black opaque nitrile gloves peel a fresh cassava root with a small sharp knife over a dark walnut board: a long curl of rough brown bark lifting away, revealing dense ivory-white flesh. A second whole root and a few bark curls nearby. Warm low side light from the left, deep soft shadows, shallow depth of field, ultra sharp on the knife edge and the freshly peeled flesh, natural colours, fine film grain, quiet and elegant. Horizontal 3:2. No face, no skin, no text.
+```
+
+### 11.6 Le poste de travail (16:9) · « La rigueur, avant tout. »
+```
+Wide cinematic photograph of an immaculate chef's workstation at the end of preparation: a dark walnut cutting board wiped clean, a Japanese knife placed perfectly parallel to the board's edge on a folded dark linen cloth, a bamboo mat rolled tight, a stack of nori sheets, a small bowl of water. Dark warm background slightly out of focus, a faint wisp of steam from a bamboo steamer in the background. Warm low side light from the left, rich soft shadows, natural colours, fine film grain, calm and premium. Horizontal 16:9, calm dark space on the left. No person, no hands, no sushi, no text.
+```
+
+### 11.7 Pour une série cohérente
+- Générez les 6 images dans la même session et joignez la **photo du hero** comme référence de style (« match the lighting, colour grading and mood of the reference image, not its content »).
+- Faites 3 à 4 variantes par prompt. Vérifiez : cinq doigts par gant, aucune peau visible, lames droites et nettes, aucun texte parasite.
+
+**Intégration** : envoyez-moi les images avec leur numéro dans le nom (par exemple `11-1-affutage.png`). Je les étalonne comme le reste du site et je les place dans le savoir-faire avec leur légende.
