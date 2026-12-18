@@ -21,12 +21,10 @@ Légende : ✅ clair, prêt à faire · ❓ à confirmer · 📥 en attente d'un
 
 | # | Modification | État |
 |---|---|---|
-| 1.1 | **Remplacer la photo des mains.** Nouvelle image générée par IA, inspirée de la photo actuelle (l'attiéké étalé sur la nori, sur la natte), plus cinématographique, au format **16:9 horizontal**. Les mains ne doivent pas permettre de reconnaître le propriétaire. | ❓ voir ci-dessous |
+| 1.1 | **Remplacer la photo des mains.** Nouvelle image générée par IA, inspirée de la photo actuelle (l'attiéké étalé sur la nori, sur la natte), plus cinématographique, au format **16:9 horizontal**. **Mains d'une personne à la peau claire** (décision du client), sans visage ni signe distinctif. Prompt : `docs/PROMPTS_IA.md` § 10. | ✅ prompt prêt · 📥 image à générer |
 | 1.2 | **Retirer « Marrakech »** du hero (bandeau « Sushi au manioc · Marrakech » et ligne « Commande sur WhatsApp · Marrakech »). | ✅ |
 | 1.3 | Ajouter **« Sushi au manioc » en japonais** à côté du texte français, dès l'ouverture du site. Proposition : **キャッサバ寿司** (*kyassaba-zushi*, « sushi au manioc »). | ✅ (traduction à faire relire par un japonophone si possible) |
 | 1.4 | **Nouveau texte du hero** : le client l'enverra plus tard. | 📥 |
-
-❓ **1.1 — les mains** : deux options ont été évoquées. (a) des **gants noirs opaques** (pas de vinyle transparent) : aucune peau visible ; (b) les mains d'une autre personne. **Recommandation : gants noirs opaques**, c'est la seule option qui cache totalement l'identité et qui est déjà prévue dans le prompt (`docs/PROMPTS_IA.md` § 10, à passer en 16:9). Qui génère l'image : le client ou nous ?
 
 ---
 
@@ -137,5 +135,6 @@ Les pastilles retirées seront remplacées par les images des coffrets (IA), com
 2. Le **nouveau texte du hero**.
 3. La **composition** de chaque création et la **liste complète** (manioc et riz) avec les prix.
 4. Les **liens** Facebook, Instagram, TikTok.
-5. Ses réponses aux points ❓ : mains (gants noirs ?), photos à retirer, numéros affichés, Marrakech partout ou seulement dans le hero.
+5. Ses réponses aux points ❓ : photos à retirer, numéros affichés, Marrakech partout ou seulement dans le hero.
 6. L'image du maki crunchy (PDF) pour en isoler une pièce.
+7. La nouvelle photo du hero, générée avec le prompt du § 10 de `docs/PROMPTS_IA.md`.

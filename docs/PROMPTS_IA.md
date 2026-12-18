@@ -178,7 +178,7 @@ aucun aliment généré : seules les images fournies sont utilisées.
 ## 7. Ce que l'IA ne doit jamais faire (rappel)
 
 - Générer du manioc, des plats ou des sushis présentés comme réels.
-- Montrer le chef, un visage ou une personne. Seule exception, demandée par le client : des mains **gantées** (aucune peau visible), voir § 10.
+- Montrer le chef, un visage ou une personne. Seule exception, demandée par le client : des mains seules, non identifiables, pour la photo du hero (voir § 10).
 - Inventer des prix, des promotions, des horaires, une livraison ou des avis.
 - Redessiner, recolorer ou réécrire le logo WITISUSHI.
 - Mentionner la Côte d'Ivoire : l'accent porte sur le manioc et l'attiéké.
@@ -458,33 +458,34 @@ NEGATIVE: no white rice, no rice grains, no panko crumbs, no several pieces, no 
 
 ---
 
-## 10. Photo du hero : les mains gantées sur l'attiéké (format horizontal)
+## 10. Photo du hero : des mains étalent l'attiéké sur la nori (16:9)
 
-Demande du client (13 déc. 2026) : la photo du hero passe à l'**horizontale** et plein cadre ; les mains du créateur doivent **porter des gants**, pour qu'aucun indice ne permette de reconnaître le propriétaire. Aucune peau visible : gants noirs en nitrile, poignets couverts par des manches sombres. Jamais de visage.
+Décision du client (réunion de décembre 2026) : la photo du hero est **régénérée par IA**, inspirée de la photo actuelle, plus cinématographique, au format **16:9 horizontal**, avec les **mains d'une personne à la peau claire** (pour qu'aucun indice ne renvoie au propriétaire). Mains seules : jamais de visage, de corps, de bijou ni de tatouage.
 
 **Références à joindre**
-- **image 1** : l'ancienne photo du hero (les mains qui étalent l'attiéké sur la nori). Elle sert pour la composition, le geste et la natte en bambou, **pas** pour les mains.
+- **image 1** : la photo actuelle du hero (les mains qui étalent l'attiéké sur la nori). Elle sert pour la composition, le geste, la natte et la lumière. **Ne pas** reprendre ses mains.
 - **image 2** : votre photo d'attiéké (la même que pour les créations).
 
 **Prompt (anglais, à copier tel quel)**
 
 ```
-REFERENCES: image 1 = composition and gesture reference (two hands spreading attiéké on a nori sheet on a bamboo mat). image 2 = exact look of the attiéké (fermented cassava semolina).
+REFERENCES: image 1 = composition, gesture and set reference (two hands spreading attiéké on a nori sheet laid on a bamboo sushi mat, seen from above). Do NOT copy the hands of image 1. image 2 = exact look of the attiéké (fermented cassava semolina).
 
-SUBJECT: Top-down three-quarter view of two hands wearing matte BLACK nitrile food-safe gloves, spreading a layer of attiéké evenly with the fingertips over a full sheet of dark green nori, laid on a light bamboo sushi mat. The gloves cover the hands completely; the wrists are covered by the dark brown sleeves of a chef jacket. No skin is visible anywhere. No face, no body, no jewellery, no tattoo, no watch.
+SUBJECT: Cinematic overhead three-quarter shot of two clean, well-groomed hands with fair, light skin, short natural nails, gently spreading a layer of attiéké with the fingertips over a full sheet of dark green nori, laid on a light bamboo sushi mat. Only the hands and the beginning of the forearms are visible, the forearms covered by the dark brown sleeves of a chef jacket. No face, no body, no jewellery, no ring, no watch, no tattoo.
 
-ATTIÉKÉ: Reproduce EXACTLY the attiéké of image 2: small irregular ivory-to-pale-yellow grains, slightly clumped, matte, never smooth like rice and never yellow like couscous. A few grains stick to the glove fingertips.
+ATTIÉKÉ: Reproduce EXACTLY the attiéké of image 2: small irregular ivory-white grains, slightly clumped, matte, never smooth like rice, never yellow like couscous, never toasted or golden. A few grains stick to the fingertips.
 
-SET AND LIGHT: dark walnut wooden worktop, warm soft key light from the upper left, gentle shadows, shallow depth of field, premium food-magazine photography, natural colours, sharp focus on the grains and the gloved fingertips.
+SET AND LIGHT: dark walnut wooden worktop around the mat, warm soft key light from the upper left, gentle natural shadows, shallow depth of field, premium food-magazine photography, natural colours, ultra sharp on the grains and the fingertips, subtle film-like grain.
 
-COMPOSITION: horizontal 3:2 (or 16:9), 3000 px wide minimum. The nori and the hands occupy the RIGHT two thirds of the frame; the LEFT third stays calm and dark (wood, out of focus) so that the website title can sit on it.
+COMPOSITION: horizontal 16:9, at least 3000 px wide. The nori and the hands occupy the RIGHT two thirds of the frame; the LEFT third stays calm and darker (wood, softly out of focus) so that the website title can sit on it.
 
-NEGATIVE: no bare skin, no white gloves, no blue gloves, no face, no person, no text, no logo, no watermark, no rice, no extra fingers, no deformed hands, no plastic look, no oversaturation.
+NEGATIVE: no face, no person, no dark skin, no gloves, no text, no logo, no watermark, no rice, no extra or missing fingers, no deformed hands, no plastic skin, no oversaturation, no toasted attiéké.
 ```
 
 **Checklist avant de l'envoyer**
-- [ ] Aucune peau visible, même au poignet ; cinq doigts par main, gants sans déformation.
-- [ ] L'attiéké ressemble à la référence (pas du riz, pas du couscous).
-- [ ] Format horizontal, au moins 3000 px de large, zone calme à gauche.
+- [ ] Cinq doigts par main, articulations naturelles, peau réaliste (pas plastique).
+- [ ] L'attiéké ressemble à la référence : blanc ivoire, en grains, ni riz, ni couscous, ni grillé.
+- [ ] Format 16:9, au moins 3000 px de large, zone calme et sombre à gauche.
+- [ ] Rien qui permette d'identifier une personne (bijou, tatouage, montre, visage).
 
-**Intégration** : `python3 scripts/harmoniser-photos.py <photo> hero 480 800 1280 1600 --force 0.45 --q 76` (même nom `hero`, ajouter 1600 dans `PHOTOS.hero` de `src/lib/image.ts`), puis `photoAlt` dans `src/content/fr.json`.
+**Intégration** : `python3 scripts/harmoniser-photos.py <photo> hero 480 800 1280 1600 --force 0.6 --q 66`, mettre `ratio: [16, 9]` dans `PHOTOS.hero` de `src/lib/image.ts`, puis `photoAlt` dans `src/content/fr.json`.
