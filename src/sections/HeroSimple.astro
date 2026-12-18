@@ -15,7 +15,7 @@ import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
 import { t, lines, d } from '../content/i18n';
-import { photoSrc, photoSrcset, photoSize, productSrc, productSrcset } from '../lib/image';
+import { photoSrc, photoSrcset, photoSize } from '../lib/image';
 import { getAvailableProducts } from '../lib/products';
 import { site } from '../config/site';
 
@@ -25,9 +25,8 @@ const hero = 'hero';
 const size = photoSize(hero, 800);
 const from = Math.min(...live.map((p) => p.price));
 const samePieces = live.every((p) => p.pieces === live[0]?.pieces) ? live[0]?.pieces : null;
-/* Faits vérifiables, tirés des données : nombre de créations, pièces, prix d'entrée, mode de commande. */
+/* Faits vérifiables, tirés des données (sans nombre de créations : la carte s'étoffe) : pièces, prix d'entrée, mode de commande. */
 const facts = [
-  t('hero.menuCount', { n: live.length }),
   ...(samePieces ? [`${samePieces} pièces`] : []),
   `dès ${from} DH`,
   t('hero.factOrder', { city: site.city }),
@@ -48,7 +47,7 @@ const facts = [
     </figure>
 
     <div class="hx__copy" data-hero-content>
-      <p class="eyebrow hx__eyebrow"><span class="hx__rule" aria-hidden="true"></span>{t('hero.eyebrow')}</p>
+      <p class="eyebrow hx__eyebrow"><span class="hx__rule" aria-hidden="true"></span>{t('hero.eyebrow')}<span class="hx__ja" lang="ja" title={t('hero.eyebrowJaLabel')}>{t('hero.eyebrowJa')}</span></p>
       <h1 class="hx__title" id="hero-title" {...d('hero.title')}>
         {lines('hero.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}
       </h1>
@@ -72,10 +71,6 @@ const facts = [
             <div class="hx__slide" data-slide {...(i === 0 ? { 'data-active': '' } : { inert: true })}
               role="group" aria-roledescription="diapositive" aria-label={t('hero.slideLabel', { n: i + 1, total: shown.length })}>
             <a class="hx__link" href={`#creation-${p.id}`}>
-              <span class="hx__thumb">
-                <img src={productSrc(p.image, 480)} srcset={productSrcset(p.image)} sizes="160px" alt={p.imageAlt || p.name}
-                  width="480" height="600" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" style={`object-position:${p.focalPoint}`} />
-              </span>
               <span class="hx__info">
                 <span class="hx__cap-text">{p.pieces} pièces</span>
                 <span class="hx__cap-name">{p.name}</span>
@@ -216,6 +211,8 @@ const facts = [
   .hx__copy { position: relative; z-index: 3; grid-row: 2; display: grid; gap: var(--space-5);
     margin-top: -2.4rem; padding: 0 var(--page-margin) var(--space-4); }
   .hx__eyebrow { display: flex; align-items: center; gap: var(--space-3); color: var(--sable-200); }
+  /* Le nom en japonais, demandé par le client : même ligne, sans majuscules ni interlettrage (inutiles en kana). */
+  .hx__ja { font-family: var(--font-sans); letter-spacing: 0.08em; text-transform: none; font-weight: 400; color: var(--sable-300); padding-left: var(--space-3); border-left: var(--hairline) solid currentColor; }
   .hx__rule { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); transform-origin: left; }
   .hx__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(3.1rem, 14vw, 5rem); line-height: 0.92;
     letter-spacing: -0.03em; text-wrap: balance; text-shadow: 0 1px 14px rgb(38 20 10 / 0.5); }
@@ -230,7 +227,7 @@ const facts = [
   /* Phrase d'accroche (quoi / comment / pourquoi nous) et faits */
   .hx__lede { max-width: 34em; margin: 0; font-size: var(--fs-body); line-height: 1.55; color: var(--sable-200); text-wrap: pretty; }
   .hx__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-6) var(--page-margin) 0; list-style: none;
-    font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sable-300); }
+    font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sable-300); }
   .hx__facts li { display: flex; align-items: center; gap: var(--space-4); }
   .hx__facts li + li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--orange-500); }
 
@@ -238,22 +235,20 @@ const facts = [
   .hx__menu { position: relative; z-index: 3; margin: var(--space-5) var(--page-margin) var(--space-8); padding: var(--space-4);
     border: var(--hairline) solid rgb(214 180 138 / 0.28); border-radius: var(--radius-card);
     background: linear-gradient(160deg, rgb(58 31 15 / 0.92), rgb(38 20 10 / 0.92)); }
-  .hx__menu-head { display: flex; justify-content: space-between; margin: 0 0 var(--space-3); font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sable-300); }
+  .hx__menu-head { display: flex; justify-content: space-between; margin: 0 0 var(--space-3); font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sable-300); }
   .hx__menu-head span:first-child { color: var(--ivoire-100); }
   .hx__track { display: grid; }
   .hx__slide { grid-area: 1 / 1; }
-  .hx__link { display: grid; grid-template-columns: 104px 1fr; gap: var(--space-4); align-items: center; color: inherit; text-decoration: none; }
+  /* Texte seul (demande du client) : aucune photo n'est rattachée au nom d'une création. */
+  .hx__link { display: grid; color: inherit; text-decoration: none; }
   .hx__slide:not([data-active]):not([data-prev]) { visibility: hidden; }
   .hx__slide[data-active] { z-index: 2; }
-  .hx__thumb { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--brun-900); }
-  .hx__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-out); }
   .hx__info { display: grid; gap: 2px; justify-items: start; }
-  .hx__cap-text { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sable-300); }
-  .hx__cap-name { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 1.05; }
+  .hx__cap-text { font-size: var(--fs-eyebrow); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sable-300); }
+  .hx__cap-name { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.05; }
   .hx__cap-price { margin-top: 2px; font-weight: 600; color: var(--ivoire-100); }
   .hx__cap-go { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; font-size: var(--fs-small); color: var(--sable-200); }
   .hx__cap-go :global(svg) { transition: transform var(--dur-micro) var(--ease-out); }
-  .hx__link:hover .hx__thumb img { transform: scale(1.05); }
   .hx__link:hover .hx__cap-go :global(svg) { transform: translateX(4px); }
   .hx__link:hover .hx__cap-name { text-decoration: underline; text-decoration-color: var(--orange-500); text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
   .hx__link:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 4px; border-radius: 4px; }
@@ -312,8 +307,7 @@ const facts = [
     .hx__menu { grid-column: 9 / 13; grid-row: 1; align-self: end; justify-self: end; width: min(100%, 340px); margin: 0 0 var(--space-8); padding: var(--space-4);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgb(38 20 10 / 0.7);
       box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55); }
-    .hx__link { grid-template-columns: 92px 1fr; gap: var(--space-3); }
-    .hx__cap-name { font-size: 1.3rem; }
+    .hx__cap-name { font-size: 1.9rem; }
   }
 
   /* ———————————————— Mouvement ———————————————— */
@@ -331,7 +325,6 @@ const facts = [
     animation-play-state: paused; }
 
   /* Carte du moment : l'image se dévoile en volet, le texte monte. */
-  .hx__menu[data-ready] .hx__slide[data-active] .hx__thumb { animation: hx-wipe 0.9s var(--ease-in-out) both; }
   .hx__menu[data-ready] .hx__slide[data-active] .hx__info > * { animation: hx-fade 0.6s var(--ease-out) both; animation-delay: calc(0.15s + var(--k, 0) * 0.06s); }
   .hx__menu[data-ready] .hx__slide[data-prev] { animation: hx-out 0.5s var(--ease-out) both; }
   .hx__info > :nth-child(2) { --k: 1; } .hx__info > :nth-child(3) { --k: 2; } .hx__info > :nth-child(4) { --k: 3; }
@@ -344,11 +337,10 @@ const facts = [
   @keyframes hx-rise { from { opacity: 0; transform: translateY(40px); } }
   @keyframes hx-drop { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
   @keyframes hx-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  @keyframes hx-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
   @keyframes hx-out { to { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(html) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__facts, .hx__menu, .hx__thumb, .hx__info > *) { animation: none !important; }
+    :global(html) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__facts, .hx__menu, .hx__info > *) { animation: none !important; }
     .hx__menu[data-ready] .hx__slide[data-active] { animation: hx-cross 0.2s linear both; }
     .hx__frame, .hx__pic { transform: none; }
     @keyframes hx-cross { from { opacity: 0; } }

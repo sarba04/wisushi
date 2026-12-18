@@ -2,8 +2,8 @@
 /**
  * S4 — Savoir-faire (03), section brune et anonyme : la matière et le geste, sans visage, sans nom.
  * Ordinateur : grande planche photo à gauche (vraie photo : poisson et avocat posés sur l'attiéké), le sceau officiel
- * sur l'angle (il tourne au scroll), le texte à droite, puis les trois repères autorisés par le brief en grands mots
- * (diplômé · plus de trois ans · fondateur), qui apparaissent l'un après l'autre avec le filet orange.
+ * sur l'angle (il tourne au scroll), le texte à droite, puis les repères autorisés en grands mots
+ * (diplômé · fondateur), qui apparaissent l'un après l'autre avec le filet orange.
  * Mobile : la photo, puis le texte et les repères. Ni nom, ni photo du chef, ni employeur.
  */
 import { t, d, lines, list } from '../content/i18n';
@@ -38,6 +38,16 @@ const s = photoSize(photo.src, 800);
       </ul>
     </div>
   </div>
+
+  {/* Deuxième temps : le riz, offre secondaire (réunion de déc. 2026). Texte à valider ; images d'ambiance à fournir. */}
+  <div class="container gs__riz" data-reveal>
+    <p class="eyebrow gs__kicker"><span class="gs__chap" aria-hidden="true"></span>{t('geste.riz.eyebrow')}</p>
+    <h3 class="gs__riz-title" {...d('geste.riz.title')}>{lines('geste.riz.title').map((l) => <span class="line"><span set:html={l} /></span>)}</h3>
+    <div class="gs__riz-copy">
+      <p class="gs__text" {...d('geste.riz.text')}>{t('geste.riz.text')}</p>
+      <p class="gs__small" {...d('geste.riz.note')}>{t('geste.riz.note')}</p>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -66,7 +76,15 @@ const s = photoSize(photo.src, 800);
   .gs__big { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(2.25rem, 4.2vw, 3.5rem); line-height: 1; color: var(--ivoire-100); }
   .gs__small { font-size: var(--fs-small); color: var(--sable-300); }
 
+  .gs__riz { display: grid; gap: var(--space-4); max-width: 1240px; margin-top: clamp(80px, 10vw, 160px); padding-top: var(--space-7); border-top: var(--hairline) solid var(--brun-700); }
+  .gs__riz-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h2); line-height: 1; letter-spacing: -0.02em; }
+  .gs__riz-title :global(em) { color: var(--orange-500); }
+  .gs__riz-title .line { display: block; }
+  .gs__riz-copy { display: grid; gap: var(--space-3); }
+
   @media (min-width: 1024px) {
+    .gs__riz { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(48px, 7vw, 120px); align-items: end; }
+    .gs__riz .gs__kicker { grid-column: 1 / -1; }
     .gs__wrap { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(48px, 7vw, 120px); align-items: center; }
     .gs__frame { aspect-ratio: 3 / 4; }
     .gs__figure { grid-template-columns: 14rem minmax(0, 1fr); align-items: baseline; gap: var(--space-5); }

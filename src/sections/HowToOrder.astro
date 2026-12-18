@@ -27,6 +27,7 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
       {steps.map((s, i) => (
         <li class="od__step rv-child" style={`--i:${i}`}>
           <span class="od__dot" aria-hidden="true"></span>
+          <span class="od__pic" aria-hidden="true"><Icon name={(['bag', 'whatsapp', 'check'] as const)[i] ?? 'check'} size={30} /></span>
           <h3 class="od__step-title"><span class="sr-only">Étape {i + 1} : </span>{clean(s.title)}</h3>
           {clean(s.text) && <p class="od__step-text" {...d(`order.steps.${i}.text`)}>{clean(s.text)}</p>}
         </li>
@@ -61,10 +62,14 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
 
   /* Jalons : mobile, colonne avec filet vertical ; ordinateur, rangée avec filet horizontal. */
   .od__steps { position: relative; display: grid; gap: var(--space-7); margin: 0; padding: 0 0 0 calc(16px + var(--space-5)); list-style: none; }
-  .od__line { position: absolute; left: 7px; top: 0.6rem; bottom: 0.6rem; width: var(--rule-weight); background: var(--sable-300); }
+  .od__line { position: absolute; left: 7px; top: 32px; bottom: 32px; width: var(--rule-weight); background: var(--sable-300); }
   .od__line-fill { position: absolute; inset: 0; background: var(--orange-500); transform-origin: top; transform: scaleY(var(--p, 1)); }
   .od__step { position: relative; display: grid; gap: var(--space-3); max-width: 34ch; }
-  .od__dot { position: absolute; left: calc(-16px - var(--space-5)); top: 0.55rem; width: 16px; height: 16px; border-radius: 50%; background: var(--ivoire-50); border: var(--rule-weight) solid var(--brun-900); }
+  .od__dot { position: absolute; left: calc(-16px - var(--space-5)); top: 24px; width: 16px; height: 16px; border-radius: 50%; background: var(--ivoire-50); border: var(--rule-weight) solid var(--brun-900); }
+  /* Pictogramme par étape (demande du client) : ajouter, envoyer, confirmer. */
+  .od__pic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: var(--hairline) solid var(--brun-900); color: var(--brun-900);
+    background: var(--ivoire-100); transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+  .od__step:hover .od__pic { background: var(--brun-900); color: var(--ivoire-100); }
   .od__step-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h3); line-height: 1.1; letter-spacing: -0.01em; }
   .od__step-text { margin: 0; color: var(--fg-muted); font-size: var(--fs-body); }
 
@@ -79,11 +84,11 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
   @media (max-width: 639px) { .od__actions > :global(*) { flex: 1 1 100%; justify-content: center; } }
 
   @media (min-width: 1024px) {
-    .od__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--space-8); row-gap: 0; padding: calc(16px + var(--space-6)) 0 0; }
+    .od__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: var(--space-8); row-gap: 0; padding: calc(16px + var(--space-6)) 0 0; }
     .od__line { left: 0; right: 0; top: 7px; bottom: auto; width: auto; height: var(--rule-weight); }
     .od__line-fill { transform-origin: left; transform: scaleX(var(--p, 1)); }
     /* Sous-grille : titres et textes alignés d'un jalon à l'autre, quelle que soit la longueur des titres. */
-    .od__step { grid-row: span 2; grid-template-rows: subgrid; }
+    .od__step { grid-row: span 3; grid-template-rows: subgrid; }
     .od__dot { left: 0; top: calc(-16px - var(--space-6)); }
     .od__cta { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
     .od__actions { width: auto; justify-content: flex-end; }

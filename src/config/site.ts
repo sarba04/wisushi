@@ -20,7 +20,6 @@ export const site = {
   /** Autres numéros de contact (fournis par le client). Les commandes WhatsApp restent sur whatsappNumber. */
   extraContacts: [
     { country: 'Belgique', display: '+32 465 83 64 41', tel: '+32465836441' },
-    { country: 'Maroc', display: '+212 6 19 48 43 81', tel: '+212619484381' },
   ],
   /** Ville de la marque (fournie par le client). Aucune adresse précise ni zone de livraison. */
   city: 'Marrakech',

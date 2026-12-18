@@ -37,7 +37,7 @@
     "messageCartLine": "• {qty} × {name} ({pieces} pièces)"
   },
   "hero": {
-    "eyebrow": "Sushi au manioc · Marrakech",
+    "eyebrow": "Sushi au manioc",
     "title": "[À VALIDER] Le sushi,\nroulé *au manioc*.",
     "subtitle": "[À VALIDER] Ici, l'attiéké, le manioc en semoule, remplace le riz : étalé à la main sur la nori, puis roulé avec précision par un chef diplômé. Vous choisissez, vous commandez en un message.",
     "ctaSecondary": "Découvrir la carte",
@@ -46,8 +46,8 @@
     "videoLabel": "Vidéo de présentation d'une création WITISUSHI",
     "priceFrom": "À partir de",
     "factWhat": "Sushi au manioc",
-    "factMenu": "{n} créations · {pieces} pièces · dès {price} DH",
-    "factOrder": "Commande sur WhatsApp · {city}",
+    "factMenu": "{pieces} pièces par création · dès {price} DH",
+    "factOrder": "Commande sur WhatsApp",
     "factsLabel": "En bref",
     "noteMatter": "La matière",
     "noteMatterText": "le manioc",
@@ -69,8 +69,10 @@
     "photoAlt": "Deux mains étalent de l'attiéké, une semoule de manioc, sur une feuille de nori posée sur une natte en bambou",
     "gesteCaption": "L'attiéké, étalé à la main sur la nori",
     "menuLabel": "À la carte",
-    "menuCount": "{n} créations",
-    "edge": "Sushi au manioc — Marrakech"
+    "menuCount": "En ce moment",
+    "edge": "Sushi au manioc",
+    "eyebrowJa": "キャッサバ寿司",
+    "eyebrowJaLabel": "Sushi au manioc, en japonais"
   },
   "concept": {
     "number": "02",
@@ -127,7 +129,7 @@
     "number": "01",
     "eyebrow": "La carte",
     "title": "[À VALIDER] Nos créations *signatures*.",
-    "intro": "[À VALIDER] Quatre créations de 6 pièces. Ajoutez celles qui vous font envie à votre commande, puis envoyez-la en un seul message WhatsApp.",
+    "intro": "[À VALIDER] Une sélection de nos créations, de 6 pièces chacune. Ajoutez celles qui vous font envie à votre commande, puis envoyez-la en un seul message WhatsApp.",
     "plate": "Planche",
     "pieces": "{n} pièces",
     "order": "Commander directement sur WhatsApp",
@@ -163,10 +165,6 @@
       {
         "value": "Diplômé",
         "label": "Une cuisine signée par un chef diplômé."
-      },
-      {
-        "value": "3 ans +",
-        "label": "Plus de trois ans d'expérience professionnelle."
       },
       {
         "value": "Fondateur",
@@ -268,6 +266,7 @@
     "productNone": "Je préfère ne pas préciser",
     "optional": "facultatif",
     "comment": "Votre commentaire",
+    "commentHint": "Merci de ne citer aucun nom de personne dans votre avis.",
     "commentError": "Écrivez quelques mots sur votre expérience (500 caractères maximum).",
     "counter": "{n} / 500",
     "photo": "Photo",
@@ -511,7 +510,7 @@
   },
   "carte": {
     "eyebrow": "La carte",
-    "title": "Quatre *créations*.",
+    "title": "Nos *créations*.",
     "meta": "{pieces} pièces par création\n{min} à {max} DH",
     "metaMixed": "De {min} à {max} DH",
     "intro": "Choisissez vos créations, ajoutez-les à votre commande, puis envoyez-la en un seul message WhatsApp.",
@@ -526,10 +525,13 @@
     "shareOne": "Partager",
     "shareOneAria": "Partager {name}",
     "shareTitle": "La carte WITISUSHI",
-    "shareText": "Découvrez la carte WITISUSHI : {n} créations, dès {price} DH.",
+    "shareText": "Découvrez la carte WITISUSHI : nos créations, dès {price} DH.",
     "shareOneText": "{name} chez WITISUSHI : {pieces} pièces, {price} DH.",
     "copied": "Lien copié : vous pouvez le coller où vous voulez.",
-    "copyFail": "Copiez ce lien : {url}"
+    "copyFail": "Copiez ce lien : {url}",
+    "menuLabel": "Le menu",
+    "composition": "Composition :",
+    "menuMore": "[À VALIDER] Sélection du moment · d'autres créations arrivent"
   },
   "galerie": {
     "eyebrow": "En images",
@@ -566,7 +568,6 @@
     ],
     "markers": [
       "Une cuisine signée par un chef diplômé",
-      "Plus de trois ans d'expérience professionnelle",
       "Le chef à l'origine de WITISUSHI"
     ],
     "figures": [
@@ -575,30 +576,32 @@
         "text": "Une cuisine signée par un chef diplômé"
       },
       {
-        "big": "3 ans +",
-        "text": "Plus de trois ans d'expérience professionnelle"
-      },
-      {
         "big": "Fondateur",
         "text": "Le chef à l'origine de WITISUSHI"
       }
-    ]
+    ],
+    "riz": {
+      "eyebrow": "Et le riz",
+      "title": "[À VALIDER] Le riz, pour le sushi *classique*.",
+      "text": "[À VALIDER] Le manioc reste notre signature. Pour ceux qui préfèrent le sushi traditionnel, nous préparons aussi des créations au riz, avec le même soin du produit et du geste.",
+      "note": "[À VALIDER] Les créations au riz arrivent bientôt sur la carte."
+    }
   },
   "manifeste": {
     "text": "[À VALIDER] Une autre lecture du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*.",
     "eyebrow": "Manifeste",
     "pills": {
-      "ingrédients": "nori-attieke-avocat",
+      "ingrédients": "coffret-makis",
       "roulage": "rolls-gambas",
-      "dressage": "rolls-coulis-rouge"
+      "dressage": "coffret-rolls-frits"
     }
   },
   "menuPage": {
     "title": "La carte — WITISUSHI",
-    "description": "La carte WITISUSHI : {n} créations de {pieces} pièces, de {min} à {max} DH. Commande sur WhatsApp.",
+    "description": "La carte WITISUSHI : nos créations de {pieces} pièces, de {min} à {max} DH. Commande sur WhatsApp.",
     "eyebrow": "Menu digital · {city}",
     "heading": "La *carte*.",
-    "meta": "{n} créations · {pieces} pièces · {min} à {max} DH",
+    "meta": "{pieces} pièces par création · {min} à {max} DH",
     "howto": "Ajoutez vos créations, puis envoyez votre commande en un seul message WhatsApp.",
     "note": "[À VALIDER] Livraison, retrait et paiement se confirment avec vous au moment de la commande, sur WhatsApp.",
     "site": "Découvrir le site WITISUSHI",

@@ -138,3 +138,26 @@ Les pastilles retirées seront remplacées par les images des coffrets (IA), com
 5. Ses réponses aux points ❓ : photos à retirer, numéros affichés, Marrakech partout ou seulement dans le hero.
 6. L'image du maki crunchy (PDF) pour en isoler une pièce.
 7. La nouvelle photo du hero, générée avec le prompt du § 10 de `docs/PROMPTS_IA.md`.
+
+---
+
+## Avancement au 18 décembre 2026
+
+Fait sur le site :
+- **1.2** « Marrakech » retiré du hero (bandeau et ligne de faits).
+- **1.3** « キャッサバ寿司 » affiché à côté de « Sushi au manioc », en tête du hero.
+- **3.1** Carte refaite : galerie d'aperçus **sans nom**, puis le menu en liste (nom … prix, pièces, composition si renseignée, « Ajouter » et « Commander »). La fiche d'une création n'a plus de photo. Le petit encart « À la carte » du hero et la page `/menu` n'associent plus aucune photo à un nom.
+- **Nombre de créations** : le site ne dit plus « Quatre créations » ni « 4 créations » (la gamme est plus large). Titre : « Nos créations. » ; mention « Sélection du moment · d'autres créations arrivent » [À VALIDER].
+- **4.1** « 3 ans + / Plus de trois ans d'expérience » supprimé partout.
+- **4.3** Bloc « Le riz » ajouté au savoir-faire (texte [À VALIDER], sans photo pour l'instant).
+- **5** Manifeste : 1re et 3e pastilles remplacées par les deux coffrets ; les gambas restent au milieu.
+- **6.1** Un pictogramme par étape (ajouter, WhatsApp, confirmation).
+- **7.1** Numéro marocain retiré.
+- **8.1** Textes agrandis (corps 18–19 px, petits textes 16 px, étiquettes 13–14 px).
+- Formulaire d'avis : consigne « Merci de ne citer aucun nom de personne dans votre avis. »
+
+Reste à faire, ou en attente :
+- **4.2 / 2.1** Images d'ambiance (stock) : le site d'Unsplash refuse les téléchargements automatiques depuis notre environnement. À choisir à la main (ou à fournir), puis à intégrer.
+- **1.1** Photo du hero avec gants noirs (prompt prêt, image à générer).
+- **1.4, 2.2, 3.2, 3.3, 3.5, 7.4** : éléments attendus du client.
+- **3.4, 7.2, 7.3** et les photos du § 5 marquées ❓ : réponses attendues du client.
