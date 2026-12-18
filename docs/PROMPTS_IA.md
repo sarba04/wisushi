@@ -488,3 +488,79 @@ NEGATIVE: no bare skin, no transparent or vinyl gloves, no white or blue gloves,
 - [ ] Format 16:9, au moins 3000 px de large, zone calme et sombre à gauche.
 
 **Intégration** : `python3 scripts/harmoniser-photos.py <photo> hero 480 800 1280 1600 --force 0.6 --q 66`, mettre `ratio: [16, 9]` dans `PHOTOS.hero` de `src/lib/image.ts`, puis `photoAlt` dans `src/content/fr.json`.
+
+---
+
+## 11. Images d'ambiance : savoir-faire et riz (7 images)
+
+Demande de la réunion de décembre 2026 : quelques images qui plongent le visiteur dans l'univers WITISUSHI (matière, geste, précision), avec une courte légende chacune. Elles servent d'**ambiance** : aucune n'est présentée comme une création de la carte.
+
+**Règles communes (déjà incluses dans chaque prompt)**
+- Même lumière que la photo du hero : lumière naturelle chaude et rasante venant de la gauche, ombres douces, fond sombre (noyer, ardoise, lin brun), faible profondeur de champ.
+- Palette de la marque : bruns profonds, ivoire, une seule touche orange discrète (agrume, piment, bord de céramique) au maximum.
+- Mains : **toujours gantées de noir opaque**, manches brunes. Jamais de peau, jamais de visage, jamais de silhouette.
+- **L'attiéké est blanc ivoire, en grains**, jamais grillé, jamais jaune. Le poisson des pièces frites est **cuit / pané**, pas cru.
+- Aucun cliché : pas de cerisier, pas de kanji, pas de masque, pas de pagne, pas de décor « exotique ». Pas de texte, pas de logo.
+- Qualité : photographie culinaire de magazine, rendu argentique naturel (grain très fin), netteté extrême sur la matière, au moins 3000 px sur le grand côté.
+
+**Prompt négatif commun** (champ « negative prompt », ou à ajouter à la fin de chaque prompt)
+
+```
+no face, no person, no bare skin, no transparent or white or blue gloves, no text, no logo, no watermark, no cherry blossom, no kanji, no tribal pattern, no plastic look, no oversaturation, no HDR, no CGI render look, no extra fingers, no deformed hands, no toasted or yellow attiéké, no messy background, no stock-photo smile
+```
+
+### 11.1 Le manioc, la matière première — format 4:5 vertical
+Légende proposée : « Le manioc, avant tout. » [À VALIDER]
+
+```
+Cinematic still-life food photograph. Three fresh cassava roots on a dark walnut table: rough brown bark, one root cut open in the middle, showing its dense ivory-white flesh with a clean, slightly moist cut surface; a few thin peeled curls of bark beside it. Low warm side light from the left, deep soft shadows, the cut face glowing. Shallow depth of field, ultra sharp on the cut flesh, natural colours, fine film grain, premium food-magazine look, quiet and elegant. Vertical 4:5, generous dark negative space at the top. No person, no hands, no text.
+```
+
+### 11.2 L'attiéké, en gros plan — format 1:1
+Légende proposée : « L'attiéké, grain à grain. » [À VALIDER]
+
+```
+Extreme macro food photograph of freshly steamed attiéké (fermented cassava semolina) in a hand-thrown matte dark-brown ceramic bowl: small irregular ivory-white grains, slightly clumped, matte, fluffy, a delicate wisp of steam rising and catching the light. Dark linen and walnut wood around. Warm low side light from the left, rich soft shadows, very shallow depth of field, tack sharp on the grains in the foreground. Natural colours, fine film grain, minimal and luxurious. Square 1:1. The attiéké is pure ivory white, never yellow, never toasted, never rice, never couscous. No person, no text.
+```
+
+### 11.3 Le geste : rouler — format 3:2 horizontal
+Légende proposée : « Roulé à la main, serré, régulier. » [À VALIDER]
+
+```
+Cinematic overhead-angled food photograph, 45 degrees. Two hands in matte black opaque nitrile gloves, wrists covered by dark brown chef sleeves, firmly rolling a bamboo sushi mat into a tight maki roll on a dark walnut board. At the open end of the roll we see ivory-white attiéké grains around nori. Motion is still but intentional, focus on the gloved fingertips pressing the bamboo. Warm low side light from the left, soft shadows, shallow depth of field, natural colours, fine film grain, premium food-magazine photography. Horizontal 3:2, calm empty dark space on the left third. No face, no skin, no text.
+```
+
+### 11.4 La précision : la coupe — format 3:2 horizontal
+Légende proposée : « Une lame, une coupe nette. » [À VALIDER]
+
+```
+Cinematic close-up food photograph. A long Japanese sushi knife (yanagiba, satin steel blade, dark wooden handle) has just sliced a crunchy maki roll on a dark slate board: the clean cross-sections show an ivory-white attiéké ring, black nori, a golden panko-fried piece of fish and a bright green slice of avocado, with a light golden crunchy crumb coating outside. One black-gloved hand holds the knife, the rest of the body out of frame. A thin line of light runs along the blade edge. Warm low side light from the left, deep soft shadows, shallow depth of field, ultra sharp on the cut faces, natural colours, fine film grain. Horizontal 3:2. No face, no skin, no text.
+```
+
+### 11.5 Le soin : le dressage — format 4:5 vertical
+Légende proposée : « Chaque pièce est posée, pas servie. » [À VALIDER]
+
+```
+Cinematic macro food photograph. A black-gloved hand uses long fine steel plating tweezers to place a tiny sprig of fresh dill on top of a single crunchy sushi piece (ivory-white attiéké ring, nori, golden panko crust) standing on a matte dark ceramic plate. A small dot of white sauce beside it. Background: deep warm brown, softly out of focus. Warm side light from the left, gentle rim light on the crust, very shallow depth of field, tack sharp on the tweezer tips and the piece, natural colours, fine film grain, luxurious and calm. Vertical 4:5. No face, no skin, no text.
+```
+
+### 11.6 Le riz, pour le sushi classique — format 3:2 horizontal
+Légende proposée : « Le riz, préparé avec le même soin. » [À VALIDER]
+
+```
+Cinematic food photograph. Freshly cooked Japanese short-grain sushi rice in a round light hinoki wooden tub (hangiri), glossy separate white grains, a wooden rice paddle resting on the rim, soft steam rising. Dark walnut table, a folded dark linen cloth, a small dark ceramic bowl of rice vinegar. Warm low side light from the left, rich soft shadows, shallow depth of field, ultra sharp on the grains in the foreground, natural colours, fine film grain, premium food-magazine look. Horizontal 3:2, calm dark space on the right. No person, no text.
+```
+
+### 11.7 Le riz, le geste — format 4:5 vertical
+Légende proposée : « Le classique, à notre façon. » [À VALIDER]
+
+```
+Cinematic close-up food photograph. Two hands in matte black opaque nitrile gloves, wrists covered by dark brown chef sleeves, gently spreading glossy white sushi rice over a sheet of nori on a bamboo mat, seen at a 60-degree angle. A few rice grains stick to the gloved fingertips. Dark walnut wood around. Warm low side light from the left, soft shadows, shallow depth of field, tack sharp on the rice and fingertips, natural colours, fine film grain, premium and calm. Vertical 4:5. No face, no skin, no text.
+```
+
+### 11.8 Pour une série cohérente
+- Générez les 7 images **dans la même session** et, si l'outil le permet, joignez la **photo actuelle du hero** comme référence de style (« match the lighting, colour grading and mood of the reference image, not its content »).
+- Faites 3 à 4 variantes par prompt et gardez la plus naturelle : pas de reflets plastiques, grains bien distincts, gants sans déformation.
+- Vérifiez chaque image : cinq doigts par gant, aucune peau visible, attiéké blanc, poisson pané (11.4, 11.5), pas de texte parasite.
+
+**Intégration** : envoyez-moi les images (le numéro du prompt dans le nom, par ex. `11-3-rouler.png`). Je les étalonne comme le reste (`scripts/harmoniser-photos.py`, teinte seule), je les place dans le savoir-faire (11.1 à 11.5) et dans le bloc « Le riz » (11.6 et 11.7), avec leur légende.
