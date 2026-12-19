@@ -456,7 +456,9 @@
     "galleryAdded": "Photos ajoutées. Pensez à publier.",
     "galleryRemoved": "Photo retirée. Pensez à publier.",
     "galleryAlt": "Photo {n} de la galerie",
-    "menuTitle": "Le menu"
+    "menuTitle": "Le menu",
+    "piecesShort": "pièces",
+    "menuHelp": "Touchez une création pour l'ouvrir et la modifier."
   },
   "cart": {
     "title": "Ma commande",

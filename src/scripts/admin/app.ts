@@ -361,6 +361,7 @@ export async function initAdmin() {
     return i < 0 ? [] : PRODUCT_WIDTHS.map((w) => `${image.slice(i + marker.length)}-${w}.webp`);
   };
 
+  const openIds = new Set<string>();
   function productEl(p: Prod, index: number) {
     const li = ($<HTMLTemplateElement>('[data-tpl-product]').content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
     const f = $<HTMLFormElement>('form', li);
@@ -378,6 +379,21 @@ export async function initAdmin() {
     field<HTMLInputElement>('image_alt').value = p.image_alt;
     const focal = field<HTMLInputElement>('focal_point');
     focal.value = p.focal_point || '50% 50%';
+
+    // Menu déroulant : une ligne résumée (nom, prix, pièces), la fiche s'ouvre au clic.
+    const det = $<HTMLDetailsElement>('[data-p-det]', li);
+    det.open = openIds.has(p.id || '_new') || !!p._new;
+    det.addEventListener('toggle', () => { const k = p.id || '_new'; if (det.open) openIds.add(k); else openIds.delete(k); });
+    const paintSum = () => {
+      const n = field<HTMLInputElement>('name').value.trim();
+      $('[data-p-sum-name]', li).textContent = n || tx.newProduct;
+      const price = field<HTMLInputElement>('price').value, pieces = field<HTMLInputElement>('pieces').value;
+      $('[data-p-sum-meta]', li).textContent = [pieces && `${pieces} ${tx.piecesShort ?? 'pièces'}`, price && price !== '0' && `${price} DH`].filter(Boolean).join(' · ');
+      $('[data-p-sum-off]', li).hidden = field<HTMLInputElement>('available').checked;
+    };
+    f.addEventListener('input', paintSum);
+    f.addEventListener('change', paintSum);
+    paintSum();
     li.toggleAttribute('data-off', !p.available);
     field<HTMLInputElement>('available').addEventListener('change', (e) => li.toggleAttribute('data-off', !(e.target as HTMLInputElement).checked));
 
@@ -461,7 +477,7 @@ export async function initAdmin() {
     products.push({ id: '', name: '', pieces: 6, price: 0, currency: 'DH', description: '', image: '', image_alt: '', focal_point: '50% 50%', badge: '', available: true, sort_order: next, _new: true });
     renderProducts();
     const last = plist.lastElementChild as HTMLElement;
-    $<HTMLDetailsElement>('details', last).open = true;
+    $<HTMLDetailsElement>('[data-p-det]', last).open = true;
     $<HTMLInputElement>('input[name=name]', last).focus();
   });
 

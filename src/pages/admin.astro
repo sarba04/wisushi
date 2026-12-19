@@ -122,6 +122,7 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
           </div>
         </section>
         <h2 class="h3 gal__title">{a.menuTitle}</h2>
+        <p class="small muted">{a.menuHelp}</p>
         <ol class="plist" role="list" data-plist></ol>
         <button type="button" class="abtn abtn--secondary" data-padd><Icon name="plus" size={18} /> {a.addProduct}</button>
       </section>
@@ -179,6 +180,13 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
 
   <template data-tpl-product>
     <li class="pcard">
+      <details class="pcard__det" data-p-det>
+      <summary class="pcard__sum">
+        <span class="pcard__sum-name" data-p-sum-name></span>
+        <span class="pcard__sum-meta small muted tabular" data-p-sum-meta></span>
+        <span class="pcard__sum-off small" data-p-sum-off hidden>{a.hidden}</span>
+        <Icon name="arrow-down" size={18} class="pcard__chev" />
+      </summary>
       <form class="pcard__form" novalidate>
         <div class="pcard__top">
           <div class="pcard__main">
@@ -207,6 +215,7 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
           </span>
         </div>
       </form>
+      </details>
     </li>
   </template>
 
@@ -299,9 +308,19 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
   .pub__state:empty { display: none; }
   .pub .abtn { justify-self: start; }
   .plist { display: grid; gap: var(--space-4); }
-  .pcard { padding: var(--space-5); background: var(--ivoire-50); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); }
+  .pcard { background: var(--ivoire-50); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); }
   .pcard[data-off] { background: var(--ivoire-200); }
-  .pcard__form { display: grid; gap: var(--space-4); }
+  .pcard__form { display: grid; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); }
+  .pcard__sum { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); padding: var(--space-4) var(--space-5); cursor: pointer; list-style: none; }
+  .pcard__sum::-webkit-details-marker { display: none; }
+  .pcard__sum:focus-visible { outline: 2px solid var(--orange-500); outline-offset: -2px; border-radius: var(--radius-card); }
+  .pcard__sum-name { font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+  .pcard__sum-meta { margin-left: auto; white-space: nowrap; }
+  .pcard__sum-off { padding: 2px 8px; border: var(--hairline) solid currentColor; border-radius: var(--radius-btn); white-space: nowrap; }
+  .pcard__chev { flex: none; transition: transform 0.2s var(--ease-out); }
+  .pcard__det[open] .pcard__chev { transform: rotate(180deg); }
+  .pcard__det[open] > .pcard__sum { padding-bottom: var(--space-3); }
+  @media (max-width: 479px) { .pcard__sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: 2px; } .pcard__sum-meta, .pcard__sum-off { grid-column: 1; margin-left: 0; justify-self: start; } .pcard__chev { grid-column: 2; grid-row: 1; } }
   .pcard__top { display: grid; gap: var(--space-4); }
   .pcard__main { display: grid; gap: var(--space-3); align-content: start; }
   .pcard__nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
@@ -311,7 +330,7 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
   .account { max-width: 460px; }
   .gal { display: grid; gap: var(--space-3); padding-bottom: var(--space-5); border-bottom: var(--hairline, 1px) solid var(--sable-300); }
   .gal__title { margin: var(--space-3) 0 0; }
-  .gal__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .gal__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
   .gal__item { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-card); overflow: hidden; background: var(--brun-900); }
   .gal__item img { width: 100%; height: 100%; object-fit: cover; }
   .gal__item .adm__icon { position: absolute; top: 6px; right: 6px; background: var(--ivoire-100); border-radius: 50%; }
