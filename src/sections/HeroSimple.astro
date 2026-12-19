@@ -20,7 +20,7 @@ import { getAvailableProducts } from '../lib/products';
 import { site } from '../config/site';
 
 const live = (await getAvailableProducts()).sort((a, b) => a.order - b.order);
-const shown = live.filter((p) => p.image);
+const shown = live; // texte seul : la photo n'est plus requise
 const hero = 'hero';
 const size = photoSize(hero, 800);
 const from = Math.min(...live.map((p) => p.price));

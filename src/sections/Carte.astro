@@ -1,7 +1,7 @@
 ---
 /**
  * S2 — La carte, en deux temps (demande du client, réunion de déc. 2026) :
- * 1) une galerie d'aperçus, SANS nom : les visuels donnent l'envie mais ne sont rattachés à aucune création précise ;
+ * 1) une galerie d'aperçus, SANS nom, gérée à part dans /admin (src/lib/gallery.ts) : aucune photo n'est rattachée à une création ;
  * 2) le menu, en liste : nom, pièces, prix, composition (si renseignée), « Ajouter » et « Commander ».
  * Le nom ouvre la fiche de la création (texte seul). Sans JS : seul le lien WhatsApp direct est présent.
  * Données : products.json (ou back office).
@@ -13,7 +13,9 @@ import { t, d, lines } from '../content/i18n';
 import { hasWhatsApp, site } from '../config/site';
 import { productSrc, productSrcset } from '../lib/image';
 import { getAvailableProducts } from '../lib/products';
+import { getGallery } from '../lib/gallery';
 const items = await getAvailableProducts();
+const gallery = await getGallery();
 const prices = items.map((p) => p.price);
 const min = Math.min(...prices), max = Math.max(...prices);
 const samePieces = items.every((p) => p.pieces === items[0]?.pieces);
@@ -42,10 +44,10 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     </div>
 
     <div class="ct__gallery" aria-hidden="true" data-reveal="open">
-      {items.filter((p) => p.image).map((p, i) => (
+      {gallery.map((g, i) => (
         <figure class="ct__shot rv-child" style={`--i:${i}`}>
-          <img src={productSrc(p.image, 800)} srcset={productSrcset(p.image)} sizes="(min-width: 1024px) 24vw, (min-width: 768px) 40vw, 72vw"
-            alt="" width="800" height="1000" loading="lazy" decoding="async" style={`--fp:${p.focalPoint ?? '50% 50%'}`} />
+          <img src={productSrc(g.src, 800)} srcset={productSrcset(g.src)} sizes="(min-width: 1024px) 24vw, (min-width: 768px) 40vw, 72vw"
+            alt="" width="800" height="1000" loading="lazy" decoding="async" style={`--fp:${g.focal}`} />
         </figure>
       ))}
     </div>

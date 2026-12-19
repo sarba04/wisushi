@@ -6,6 +6,7 @@
  */
 import { Sb, ApiError } from './sb';
 import { PRODUCT_WIDTHS, productSrc, resizeToWidth } from '../../lib/image';
+import { GALLERY_PREFIX, galleryBases } from '../../lib/gallery-paths';
 
 type Dict = Record<string, string>;
 type Status = 'pending' | 'approved' | 'rejected';
@@ -140,6 +141,7 @@ export async function initAdmin() {
     initTabs();
     initShare();
     await loadProducts();
+    await loadGallery();
     await loadReviews(true);
   }
 
@@ -273,6 +275,71 @@ export async function initAdmin() {
     pubState.textContent = on ? tx.unpublished : '';
   };
 
+  /* — Galerie de la carte : photos sans nom, dans product-photos/galerie/, en 3 largeurs — */
+  const glist = $('[data-glist]');
+  const gstate = $('[data-gstate]');
+  let gallery: string[] = [];
+  const stamp = () => Date.now().toString(36);
+
+  async function loadGallery() {
+    try {
+      gallery = galleryBases((await sb.list(PHOTO_BUCKET, GALLERY_PREFIX)).map((f) => f.name));
+      renderGallery();
+    } catch (e) { fail(e); }
+  }
+
+  function renderGallery() {
+    glist.textContent = '';
+    gallery.forEach((base, i) => {
+      const li = document.createElement('li');
+      li.className = 'gal__item';
+      const img = document.createElement('img');
+      img.src = productSrc(sb.publicUrl(PHOTO_BUCKET, GALLERY_PREFIX + base), 480);
+      img.alt = fill(tx.galleryAlt, { n: i + 1 });
+      img.loading = 'lazy';
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'adm__icon adm__icon--danger';
+      del.setAttribute('aria-label', `${tx.galleryRemove} (${i + 1})`);
+      del.title = tx.galleryRemove;
+      del.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      del.addEventListener('click', async () => {
+        if (!confirm(tx.galleryConfirm)) return;
+        try {
+          await sb.remove(PHOTO_BUCKET, PRODUCT_WIDTHS.map((w) => `${GALLERY_PREFIX}${base}-${w}.webp`));
+          gallery = gallery.filter((b) => b !== base);
+          renderGallery();
+          setDirty(true);
+          toast(tx.galleryRemoved);
+        } catch (ex) { fail(ex); }
+      });
+      li.append(img, del);
+      glist.append(li);
+    });
+    $('[data-gempty]').hidden = gallery.length > 0;
+  }
+
+  $<HTMLInputElement>('[data-gfile]').addEventListener('change', async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    if (!files.length) return;
+    input.disabled = true;
+    try {
+      for (const [i, file] of files.entries()) {
+        gstate.textContent = fill(tx.galleryUploading, { n: i + 1, total: files.length });
+        const base = stamp();
+        for (const w of PRODUCT_WIDTHS) await sb.upload(PHOTO_BUCKET, `${GALLERY_PREFIX}${base}-${w}.webp`, await resizeToWidth(file, w));
+        gallery.push(base);
+        renderGallery();
+        await new Promise((r) => setTimeout(r, 5)); // noms distincts et ordonnés
+      }
+      gstate.textContent = '';
+      setDirty(true);
+      toast(tx.galleryAdded);
+    } catch (ex) { gstate.textContent = ''; fail(ex); } finally { input.disabled = false; }
+  });
+
   async function loadProducts() {
     try {
       products = await sb.rest<Prod[]>('products?select=*&order=sort_order.asc');
@@ -309,35 +376,12 @@ export async function initAdmin() {
     count();
     field<HTMLInputElement>('badge').value = p.badge;
     field<HTMLInputElement>('image_alt').value = p.image_alt;
-    const focal = field<HTMLSelectElement>('focal_point');
-    focal.value = [...focal.options].some((o) => o.value === p.focal_point) ? p.focal_point : '50% 50%';
+    const focal = field<HTMLInputElement>('focal_point');
+    focal.value = p.focal_point || '50% 50%';
     li.toggleAttribute('data-off', !p.available);
     field<HTMLInputElement>('available').addEventListener('change', (e) => li.toggleAttribute('data-off', !(e.target as HTMLInputElement).checked));
 
-    // Aperçu photo
-    const box = $('[data-p-photo]', li);
-    const paintPhoto = () => {
-      box.textContent = '';
-      if (p.image) {
-        const img = document.createElement('img');
-        img.src = productSrc(p.image, 480);
-        img.alt = p.image_alt || p.name;
-        img.style.objectPosition = p.focal_point;
-        box.append(img);
-      } else {
-        const s = document.createElement('span');
-        s.textContent = tx.photoSoon;
-        box.append(s);
-      }
-      $('[data-p-photo-remove]', li).hidden = !p.image;
-      $('[data-p-file-label]', li).textContent = p.image ? tx.photoReplace : tx.photoAdd;
-    };
-    paintPhoto();
-    focal.addEventListener('change', () => { const img = $<HTMLImageElement>('img', box); if (img) img.style.objectPosition = focal.value; });
-
     const state = $('[data-p-state]', li);
-    const fileInput = $<HTMLInputElement>('[data-p-file]', li);
-    fileInput.disabled = !!p._new; // une nouvelle création doit être enregistrée avant d'ajouter sa photo
 
     // Enregistrer
     f.addEventListener('submit', async (e) => {
@@ -367,42 +411,9 @@ export async function initAdmin() {
         }
         if (!row.length) throw new ApiError(403, 'refusé');
         Object.assign(p, row[0], { _new: false });
-        fileInput.disabled = false;
         state.textContent = tx.saved;
         setDirty(true);
       } catch (ex) { state.textContent = ''; fail(ex); } finally { save.disabled = false; }
-    });
-
-    // Photo : 3 largeurs WebP générées dans le navigateur, puis envoyées dans product-photos
-    fileInput.addEventListener('change', async () => {
-      const file = fileInput.files?.[0];
-      fileInput.value = '';
-      if (!file || p._new) return;
-      state.textContent = tx.photoUploading;
-      try {
-        const base = `${p.id}-${Date.now().toString(36)}`;
-        for (const w of PRODUCT_WIDTHS) await sb.upload(PHOTO_BUCKET, `${base}-${w}.webp`, await resizeToWidth(file, w));
-        const old = photoPaths(p.image);
-        const image = sb.publicUrl(PHOTO_BUCKET, base);
-        const row = await sb.rest<Prod[]>(`products?id=eq.${encodeURIComponent(p.id)}`, { method: 'PATCH', body: JSON.stringify({ image }), prefer: 'return=representation' });
-        if (!row.length) throw new ApiError(403, 'refusé');
-        p.image = image;
-        await sb.remove(PHOTO_BUCKET, old).catch(() => {});
-        paintPhoto();
-        state.textContent = tx.saved;
-        setDirty(true);
-      } catch (ex) { state.textContent = ''; fail(ex); }
-    });
-
-    $('[data-p-photo-remove]', li).addEventListener('click', async () => {
-      try {
-        const old = photoPaths(p.image);
-        await sb.rest(`products?id=eq.${encodeURIComponent(p.id)}`, { method: 'PATCH', body: JSON.stringify({ image: '' }), prefer: 'return=minimal' });
-        p.image = '';
-        await sb.remove(PHOTO_BUCKET, old).catch(() => {});
-        paintPhoto();
-        setDirty(true);
-      } catch (ex) { fail(ex); }
     });
 
     // Ordre

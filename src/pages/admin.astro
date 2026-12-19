@@ -1,7 +1,8 @@
 ---
 /**
  * /admin — back office WITISUSHI (hors index, hors sitemap).
- * Avis : publier / refuser / supprimer. Carte : noms, prix, compositions, photos de galerie, ordre, visibilité,
+ * Avis : publier / refuser / supprimer. Carte : galerie de photos (sans nom, indépendante des créations),
+ * puis le menu : noms, prix, pièces, compositions, ordre, visibilité ;
  * puis « Publier sur le site » (relance le build Netlify). Partage : lien d'avis, message WhatsApp, QR code.
  * Mon compte : changement du mot de passe (le mot de passe actuel est vérifié d'abord).
  * Sécurité : connexion Supabase Auth (inscriptions fermées) ; toutes les écritures sont contrôlées
@@ -110,6 +111,17 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
           <p class="pub__state small" data-pub-state role="status"></p>
           <button type="button" class="abtn abtn--primary" data-publish>{a.publish}</button>
         </div>
+        <section class="gal" aria-labelledby="gal-title">
+          <h2 class="h3 gal__title" id="gal-title">{a.galleryTitle}</h2>
+          <p class="small muted">{a.galleryIntro}</p>
+          <ul class="gal__grid" role="list" data-glist></ul>
+          <p class="small muted" data-gempty hidden>{a.galleryEmpty}</p>
+          <div class="gal__actions">
+            <label class="abtn abtn--secondary abtn--file"><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" multiple data-gfile /><Icon name="plus" size={18} /> {a.galleryAdd}</label>
+            <span class="small muted" data-gstate role="status"></span>
+          </div>
+        </section>
+        <h2 class="h3 gal__title">{a.menuTitle}</h2>
         <ol class="plist" role="list" data-plist></ol>
         <button type="button" class="abtn abtn--secondary" data-padd><Icon name="plus" size={18} /> {a.addProduct}</button>
       </section>
@@ -169,7 +181,6 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
     <li class="pcard">
       <form class="pcard__form" novalidate>
         <div class="pcard__top">
-          <div class="pcard__photo" data-p-photo></div>
           <div class="pcard__main">
             <label class="fld"><span>{a.name}</span><input name="name" required maxlength="60" /></label>
             <div class="pcard__nums">
@@ -184,24 +195,8 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
           <span class="small muted pcard__compo-help"><span>{a.descriptionHelp}</span><span class="tabular" data-p-count>0 / 240</span></span>
         </label>
         <input type="hidden" name="badge" />
-        <details class="pcard__more">
-          <summary>{a.photoSummary}</summary>
-          <div class="fld"><span>{a.photoLabel}</span>
-            <p class="small muted">{a.photoHelp}</p>
-            <div class="pcard__photo-actions">
-              <label class="abtn abtn--secondary abtn--file"><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" data-p-file /><span data-p-file-label>{a.photoAdd}</span></label>
-              <button type="button" class="abtn abtn--ghost" data-p-photo-remove hidden>{a.photoRemove}</button>
-            </div>
-          </div>
-          <label class="fld"><span>{a.imageAlt}</span><input name="image_alt" maxlength="160" /></label>
-          <label class="fld"><span>{a.focal}</span>
-            <select name="focal_point">
-              <option value="50% 25%">{a.focalTop}</option>
-              <option value="50% 50%">{a.focalCenter}</option>
-              <option value="50% 75%">{a.focalBottom}</option>
-            </select>
-          </label>
-        </details>
+        <input type="hidden" name="image_alt" />
+        <input type="hidden" name="focal_point" />
         <div class="pcard__actions">
           <button type="submit" class="abtn abtn--primary" data-p-save>{a.save}</button>
           <span class="small muted pcard__state" data-p-state role="status"></span>
@@ -307,25 +302,23 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
   .pcard { padding: var(--space-5); background: var(--ivoire-50); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-card); }
   .pcard[data-off] { background: var(--ivoire-200); }
   .pcard__form { display: grid; gap: var(--space-4); }
-  .pcard__top { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); }
-  .pcard__photo { aspect-ratio: 4 / 5; border-radius: var(--radius-card); overflow: hidden; background: var(--brun-900); display: grid; place-items: center; }
-  .pcard__photo img { width: 100%; height: 100%; object-fit: cover; }
-  .pcard__photo span { color: var(--sable-300); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; padding: 6px; }
+  .pcard__top { display: grid; gap: var(--space-4); }
   .pcard__main { display: grid; gap: var(--space-3); align-content: start; }
   .pcard__nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-  .pcard__more { display: grid; gap: var(--space-4); }
   .pcard__compo textarea { min-height: 88px; }
   .pcard__compo-help { display: flex; justify-content: space-between; gap: var(--space-4); font-weight: 400; }
   .pcard__compo-help .tabular { white-space: nowrap; }
   .account { max-width: 460px; }
-  .pcard__more > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 0.2em; }
-  .pcard__more[open] > summary { margin-bottom: var(--space-3); }
-  .pcard__more > :not(summary) + * { margin-top: var(--space-4); }
-  .pcard__photo-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .gal { display: grid; gap: var(--space-3); padding-bottom: var(--space-5); border-bottom: var(--hairline, 1px) solid var(--sable-300); }
+  .gal__title { margin: var(--space-3) 0 0; }
+  .gal__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .gal__item { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-card); overflow: hidden; background: var(--brun-900); }
+  .gal__item img { width: 100%; height: 100%; object-fit: cover; }
+  .gal__item .adm__icon { position: absolute; top: 6px; right: 6px; background: var(--ivoire-100); border-radius: 50%; }
+  .gal__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
   .pcard__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
   .pcard__state { flex: 1; }
   .pcard__order { display: flex; gap: var(--space-1); margin-left: auto; }
-  @media (min-width: 640px) { .pcard__top { grid-template-columns: 128px minmax(0, 1fr); } }
 
   /* Interrupteur « Visible » */
   .switch { position: relative; display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--tap); font-size: var(--fs-small); font-weight: 500; cursor: pointer; }

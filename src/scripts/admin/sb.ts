@@ -122,6 +122,17 @@ export class Sb {
     });
   }
 
+  /** Fichiers d'un dossier du stockage (noms relatifs au dossier). */
+  async list(bucket: string, prefix: string): Promise<{ name: string }[]> {
+    const res = await fetch(`${this.url}/storage/v1/object/list/${bucket}`, {
+      method: 'POST',
+      headers: { apikey: this.anon, Authorization: `Bearer ${await this.token()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefix, limit: 500, sortBy: { column: 'name', order: 'asc' } }),
+    });
+    if (!res.ok) throw new ApiError(res.status, `Liste refusée (${res.status})`);
+    return res.json();
+  }
+
   publicUrl(bucket: string, path: string) {
     return `${this.url}/storage/v1/object/public/${bucket}/${path}`;
   }
