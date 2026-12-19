@@ -96,12 +96,39 @@ export async function initAdmin() {
     show('login');
   });
 
+  /* Mon compte : changer le mot de passe. Le mot de passe actuel est d'abord vérifié par une reconnexion. */
+  $<HTMLFormElement>('[data-account]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.currentTarget as HTMLFormElement;
+    const err = $('[data-err]', f);
+    const btn = $<HTMLButtonElement>('button[type="submit"]', f);
+    const current = String(f.current.value), pw = String(f.password.value), confirm = String(f.confirm.value);
+    if (pw.length < 8) { err.textContent = tx.pwTooShort; return; }
+    if (pw !== confirm) { err.textContent = tx.pwMismatch; return; }
+    if (pw === current) { err.textContent = tx.pwSame; return; }
+    const email = sb.session?.user.email ?? '';
+    btn.disabled = true;
+    err.textContent = tx.pwChanging;
+    try {
+      try { await sb.signIn(email, current); } catch { err.textContent = tx.badCurrentPw; return; }
+      await sb.setPassword(pw);
+      f.reset();
+      err.textContent = tx.pwChanged;
+      toast(tx.pwChanged);
+    } catch (ex) {
+      err.textContent = ex instanceof Error ? ex.message : tx.network;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   let started = false;
   async function enter() {
     try {
       const me = await sb.rest<{ user_id: string }[]>(`admins?select=user_id&user_id=eq.${sb.session!.user.id}`);
       $('[data-who]').hidden = false;
       $('[data-email]').textContent = sb.session!.user.email ?? '';
+      $<HTMLInputElement>('[data-account-email]').value = sb.session!.user.email ?? '';
       if (!me.length) return show('denied');
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) return show('login');
@@ -275,7 +302,11 @@ export async function initAdmin() {
     field<HTMLInputElement>('price').value = String(p.price);
     field<HTMLInputElement>('pieces').value = String(p.pieces);
     field<HTMLInputElement>('available').checked = p.available;
-    field<HTMLTextAreaElement>('description').value = p.description;
+    const compo = field<HTMLTextAreaElement>('description');
+    compo.value = p.description;
+    const count = () => ($('[data-p-count]', li).textContent = `${compo.value.length} / ${compo.maxLength}`);
+    compo.addEventListener('input', count);
+    count();
     field<HTMLInputElement>('badge').value = p.badge;
     field<HTMLInputElement>('image_alt').value = p.image_alt;
     const focal = field<HTMLSelectElement>('focal_point');

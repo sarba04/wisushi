@@ -16,8 +16,9 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Toutes les modifications se 
 Ouvrez **https://<votre-site>/admin** et connectez-vous avec votre e-mail et votre mot de passe.
 
 - **Avis** : les nouveaux avis arrivent dans « En attente ». Touchez **Publier** pour les afficher sur le site, **Retirer du site** pour les masquer, ou **Supprimer**.
-- **Carte** : modifiez un prix, un nom, une description ou une photo, puis **Enregistrer**. Vous pouvez aussi ajouter, masquer, réordonner ou supprimer une création. Quand vous avez fini, touchez **Publier le site** : vos changements sont en ligne 1 à 2 minutes plus tard.
+- **Carte** : modifiez un nom, un prix, le nombre de pièces ou la **composition** (ce que contient la création : poisson, préparation, sauces ; 240 caractères maximum), puis **Enregistrer**. Sur le site, le menu affiche le nom, les pièces, le prix et la composition. La **photo de galerie** (volet « Photo de galerie (sans nom) et cadrage ») apparaît dans la galerie d'aperçus de la carte, sans le nom de la création. Vous pouvez aussi ajouter, masquer, réordonner ou supprimer une création. Quand vous avez fini, touchez **Publier sur le site** : vos changements sont en ligne 1 à 2 minutes plus tard.
 - **Partager** : copiez le lien d'avis et le message WhatsApp à envoyer après une commande.
+- **Mon compte** : pour changer de mot de passe, saisissez le mot de passe actuel, puis deux fois le nouveau (8 caractères minimum), et touchez **Changer le mot de passe**.
 - Mot de passe oublié : lien « Mot de passe oublié ? » sur l'écran de connexion.
 
 Les méthodes ci-dessous (fichiers du dépôt) restent valables si le back office n'est pas configuré.

@@ -1,8 +1,9 @@
 ---
 /**
  * /admin — back office WITISUSHI (hors index, hors sitemap).
- * Avis : publier / refuser / supprimer. Carte : prix, noms, descriptions, photos, ordre, visibilité,
+ * Avis : publier / refuser / supprimer. Carte : noms, prix, compositions, photos de galerie, ordre, visibilité,
  * puis « Publier sur le site » (relance le build Netlify). Partage : lien d'avis, message WhatsApp, QR code.
+ * Mon compte : changement du mot de passe (le mot de passe actuel est vérifié d'abord).
  * Sécurité : connexion Supabase Auth (inscriptions fermées) ; toutes les écritures sont contrôlées
  * côté base par RLS + public.is_admin(). Cette page ne contient aucun secret.
  */
@@ -84,6 +85,7 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
         <button type="button" role="tab" class="tab" id="tab-reviews" aria-controls="p-reviews" aria-selected="true" data-tab="reviews">{a.tabReviews}<span class="tab__count tabular" data-count-pending hidden></span></button>
         <button type="button" role="tab" class="tab" id="tab-menu" aria-controls="p-menu" aria-selected="false" tabindex="-1" data-tab="menu">{a.tabMenu}</button>
         <button type="button" role="tab" class="tab" id="tab-share" aria-controls="p-share" aria-selected="false" tabindex="-1" data-tab="share">{a.tabShare}</button>
+        <button type="button" role="tab" class="tab" id="tab-account" aria-controls="p-account" aria-selected="false" tabindex="-1" data-tab="account">{a.tabAccount}</button>
       </nav>
 
       <!-- Avis -->
@@ -129,6 +131,20 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
           <a class="abtn abtn--ghost" href="/assets/qr-avis.svg" download="witisushi-qr-avis.svg">{a.qrDownload}</a>
         </div>
       </section>
+
+      <!-- Mon compte -->
+      <section class="panel account" id="p-account" role="tabpanel" aria-labelledby="tab-account" data-panel="account" hidden>
+        <p class="body">{a.accountIntro}</p>
+        <form class="adm__form" data-account novalidate>
+          <input type="email" name="email" autocomplete="username" hidden data-account-email />
+          <label class="fld"><span>{a.currentPw}</span><input type="password" name="current" autocomplete="current-password" required /></label>
+          <label class="fld"><span>{a.newPw}</span><input type="password" name="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-rule" /></label>
+          <p class="small muted" id="pw-rule">{a.pwTooShort}</p>
+          <label class="fld"><span>{a.newPwConfirm}</span><input type="password" name="confirm" autocomplete="new-password" minlength="8" required /></label>
+          <p class="adm__err small" role="status" data-err></p>
+          <button class="abtn abtn--primary" type="submit">{a.pwChange}</button>
+        </form>
+      </section>
     </div>
   </main>
 
@@ -163,10 +179,13 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
             <label class="switch"><input type="checkbox" name="available" /><span class="switch__ui" aria-hidden="true"></span><span>{a.available}</span></label>
           </div>
         </div>
+        <label class="fld pcard__compo"><span>{a.description}</span>
+          <textarea name="description" rows="3" maxlength="240"></textarea>
+          <span class="small muted pcard__compo-help"><span>{a.descriptionHelp}</span><span class="tabular" data-p-count>0 / 240</span></span>
+        </label>
+        <input type="hidden" name="badge" />
         <details class="pcard__more">
-          <summary>{a.description} · {a.badge.split(' (')[0]} · {a.photoLabel}</summary>
-          <label class="fld"><span>{a.description}</span><textarea name="description" rows="2" maxlength="240"></textarea></label>
-          <label class="fld"><span>{a.badge}</span><input name="badge" maxlength="24" /></label>
+          <summary>{a.photoSummary}</summary>
           <div class="fld"><span>{a.photoLabel}</span>
             <p class="small muted">{a.photoHelp}</p>
             <div class="pcard__photo-actions">
@@ -295,6 +314,10 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
   .pcard__main { display: grid; gap: var(--space-3); align-content: start; }
   .pcard__nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
   .pcard__more { display: grid; gap: var(--space-4); }
+  .pcard__compo textarea { min-height: 88px; }
+  .pcard__compo-help { display: flex; justify-content: space-between; gap: var(--space-4); font-weight: 400; }
+  .pcard__compo-help .tabular { white-space: nowrap; }
+  .account { max-width: 460px; }
   .pcard__more > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 0.2em; }
   .pcard__more[open] > summary { margin-bottom: var(--space-3); }
   .pcard__more > :not(summary) + * { margin-top: var(--space-4); }
