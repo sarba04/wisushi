@@ -509,7 +509,10 @@ export async function initAdmin() {
       const res = await fetch('/.netlify/functions/publish-site', { method: 'POST', headers: { Authorization: `Bearer ${await sb.token()}` } });
       const data = await res.json().catch(() => ({}));
       if (res.ok) { localStorage.removeItem(DIRTY); pubState.textContent = tx.published; }
-      else pubState.textContent = data.error === 'no_build_hook' ? tx.publishNoHook : tx.publishFailed;
+      else {
+        const msg: Record<string, string> = { no_build_hook: tx.publishNoHook, not_configured: tx.publishNoKey, auth: tx.publishAuth, forbidden: tx.publishAuth, hook: tx.publishHookFailed };
+        pubState.textContent = msg[data.error] ?? tx.publishFailed;
+      }
     } catch { pubState.textContent = tx.publishFailed; } finally { btn.disabled = false; }
   });
 

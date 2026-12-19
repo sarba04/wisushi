@@ -404,7 +404,7 @@
     "publish": "Publier sur le site",
     "publishing": "Publication en cours…",
     "published": "C'est parti : le site sera à jour dans 1 à 2 minutes.",
-    "publishNoHook": "Publication automatique non configurée (NETLIFY_BUILD_HOOK). Les modifications sont enregistrées.",
+    "publishNoHook": "Publication automatique pas encore configurée sur Netlify (variable NETLIFY_BUILD_HOOK manquante). Vos modifications sont bien enregistrées.",
     "publishFailed": "La publication a échoué. Réessayez dans un instant.",
     "unpublished": "Modifications enregistrées, pas encore en ligne.",
     "addProduct": "Ajouter une création",
@@ -459,7 +459,10 @@
     "menuTitle": "Le menu",
     "piecesShort": "pièces",
     "menuHelp": "Touchez une création pour l'ouvrir et la modifier.",
-    "sectionLabel": "Rubrique"
+    "sectionLabel": "Rubrique",
+    "publishNoKey": "Publication pas encore configurée sur Netlify (variable SUPABASE_SERVICE_ROLE_KEY manquante). Vos modifications sont bien enregistrées.",
+    "publishAuth": "Votre session a expiré. Déconnectez-vous, reconnectez-vous, puis publiez à nouveau.",
+    "publishHookFailed": "Netlify a refusé de lancer la mise en ligne : vérifiez l'adresse du build hook dans NETLIFY_BUILD_HOOK."
   },
   "cart": {
     "title": "Ma commande",
