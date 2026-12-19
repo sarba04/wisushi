@@ -148,7 +148,20 @@ export async function initAdmin() {
   /* — Onglets (clavier : flèches gauche / droite) — */
   function initTabs() {
     const tabs = $$<HTMLButtonElement>('[data-tab]');
+    // Menu déroulant (mobile et tablette) : bouton qui affiche la rubrique en cours et ouvre la liste.
+    const dd = $('[data-navdd]');
+    const ddBtn = $<HTMLButtonElement>('[data-navdd-btn]');
+    const isDropdown = () => getComputedStyle(ddBtn).display !== 'none';
+    const setOpen = (on: boolean, focusSel = false) => {
+      dd.toggleAttribute('data-open', on);
+      ddBtn.setAttribute('aria-expanded', String(on));
+      if (on && focusSel) tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.focus();
+    };
+    ddBtn.addEventListener('click', () => setOpen(!dd.hasAttribute('data-open'), true));
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target as Node)) setOpen(false); });
+    dd.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dd.hasAttribute('data-open')) { setOpen(false); ddBtn.focus(); } });
     const select = (tab: HTMLButtonElement, focus = false) => {
+      $('[data-navdd-current]').textContent = tab.firstChild?.textContent?.trim() ?? '';
       tabs.forEach((t) => {
         const on = t === tab;
         t.setAttribute('aria-selected', String(on));
@@ -158,9 +171,12 @@ export async function initAdmin() {
       if (focus) tab.focus();
     };
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
+      t.addEventListener('click', () => {
+        select(t);
+        if (isDropdown()) { setOpen(false); ddBtn.focus(); window.scrollTo({ top: 0 }); }
+      });
       t.addEventListener('keydown', (e) => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
         if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
       });
     });
@@ -189,6 +205,9 @@ export async function initAdmin() {
     const badge = $('[data-count-pending]');
     badge.textContent = String(counts[0]);
     badge.hidden = counts[0] === 0;
+    const badge2 = $('[data-count-pending-btn]');
+    badge2.textContent = String(counts[0]);
+    badge2.hidden = counts[0] === 0;
   }
 
   async function loadReviews(reset: boolean) {

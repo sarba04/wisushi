@@ -458,7 +458,8 @@
     "galleryAlt": "Photo {n} de la galerie",
     "menuTitle": "Le menu",
     "piecesShort": "pièces",
-    "menuHelp": "Touchez une création pour l'ouvrir et la modifier."
+    "menuHelp": "Touchez une création pour l'ouvrir et la modifier.",
+    "sectionLabel": "Rubrique"
   },
   "cart": {
     "title": "Ma commande",
