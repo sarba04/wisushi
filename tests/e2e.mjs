@@ -4,6 +4,12 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const [base = 'http://localhost:4321', exifPhoto] = process.argv.slice(2);
 const b = await chromium.launch();
 let fails = 0;
+// Créations en ligne : lues dans Supabase comme au build (le client peut en ajouter depuis l'admin), sinon products.json.
+const SB = 'https://qzyqwhrdqgrphjaonqjn.supabase.co';
+const ANON = (await import('node:fs')).readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8').match(/eyJ[\w.-]+/)[0];
+const products = await fetch(`${SB}/rest/v1/products?select=id,name,pieces,available&available=eq.true&order=sort_order`, { headers: { apikey: ANON } })
+  .then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => createRequire(import.meta.url)('../src/data/products.json').filter((x) => x.available));
+const N = products.length;
 const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'} ${label} ${extra}`); if (!cond) fails++; };
 
 // 1. Liens WhatsApp
@@ -12,16 +18,11 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.goto(base + '/');
   const links = await p.$$eval('a[data-track="whatsapp_click"][href^="https://wa.me"]', (as) => as.map((a) => ({ href: a.href, product: a.dataset.product, placement: a.dataset.placement })));
   const decode = (h) => decodeURIComponent(new URL(h).searchParams.get('text'));
-  const expected = {
-    'crunchy-truite-avocat': 'Bonjour WITISUSHI, je souhaite commander 6 pièces de Crunchy Truite Avocat.',
-    'crunchy-thon-avocat': 'Bonjour WITISUSHI, je souhaite commander 6 pièces de Crunchy Thon Avocat.',
-    'makis-thon-frit-avocat': 'Bonjour WITISUSHI, je souhaite commander 6 pièces de Makis Thon Frit Avocat.',
-    'makis-truite-frite-avocat': 'Bonjour WITISUSHI, je souhaite commander 6 pièces de Makis Truite Frite Avocat.',
-    general: 'Bonjour WITISUSHI, je souhaite passer une commande.',
-  };
+  const expected = Object.fromEntries(products.map((x) => [x.id, `Bonjour WITISUSHI, je souhaite commander ${x.pieces} pièces de ${x.name}.`]));
+  expected.general = 'Bonjour WITISUSHI, je souhaite passer une commande.';
   for (const l of links) ok(l.href.startsWith('https://wa.me/33679746018?text=') && decode(l.href) === expected[l.product], `WhatsApp ${l.placement}/${l.product}`, `→ « ${decode(l.href)} »`);
-  ok(links.filter((l) => l.placement === 'card').length === 4, 'WhatsApp : 4 cartes produit');
-  ok(links.filter((l) => l.placement === 'sheet').length === 4, 'WhatsApp : 4 fiches produit');
+  ok(links.filter((l) => l.placement === 'card').length === N, `WhatsApp : ${N} cartes produit`);
+  ok(links.filter((l) => l.placement === 'sheet').length === N, `WhatsApp : ${N} fiches produit`);
   for (const pl of ['hero', 'steps', 'floating', 'footer', 'header']) ok(links.some((l) => l.placement === pl), `WhatsApp placement ${pl}`);
   await p.close();
 }
@@ -161,7 +162,7 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.reload();
   ok(!(await p.evaluate(() => document.documentElement.classList.contains('has-intro'))), 'Ouverture : une seule fois par session');
   const n = await p.$$eval('[data-slide]', (s) => s.length);
-  ok(n === 4, `Hero : carte du moment, 4 créations — ${n}`);
+  ok(n === N, `Hero : carte du moment, ${N} créations — ${n}`);
   await p.waitForTimeout(5600);
   const idx = await p.$$eval('[data-slide]', (s) => s.findIndex((x) => x.hasAttribute('data-active')));
   ok(idx === 1, 'Hero : passage automatique à la diapositive suivante');
@@ -238,9 +239,9 @@ for (const w of [375, 393, 412, 768]) {
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(base + '/menu', { waitUntil: 'networkidle' });
-  ok((await p.$$('.mn__item')).length === 4, 'Menu digital : 4 créations');
+  ok((await p.$$('.mn__item')).length === N, `Menu digital : ${N} créations`);
   const wa = await p.$$eval('.mn__item a[href^="https://wa.me"]', (as) => as.length);
-  ok(wa === 4, 'Menu digital : un lien WhatsApp par création');
+  ok(wa === N, 'Menu digital : un lien WhatsApp par création');
   await p.click('#m-crunchy-thon-avocat [data-cart-add]');
   ok(await p.isVisible('.mn__cart'), 'Menu digital : barre « Ma commande » après ajout');
   ok((await p.getAttribute('.mn__credit a', 'href')) === 'https://agencemeem.com/', 'Menu digital : signature Meem');
