@@ -1,9 +1,9 @@
 {
   "_lisezmoi": "Tous les textes du site. Un texte qui commence par « [À VALIDER] » est provisoire : il s'affiche sans ce préfixe, et il est surligné en jaune avec ?draft=1. Une fois validé, supprimez simplement le préfixe. *mot* = mot en italique. Un retour à la ligne (\\n) = nouvelle ligne de titre.",
   "meta": {
-    "title": "[À VALIDER] WITISUSHI — Sushi au manioc, à Marrakech",
-    "description": "[À VALIDER] Des sushis où l'attiéké, semoule de manioc, remplace le riz. Découvrez la carte, puis commandez en un message WhatsApp.",
-    "ogAlt": "WITISUSHI : « Le sushi, roulé au manioc. » Un plateau de rolls et de nigiris, à côté d’une pièce de Crunchy Truite Avocat."
+    "title": "[À VALIDER] WITISUSHI — Le sushi, roulé au manioc",
+    "description": "[À VALIDER] Des sushis où l'attiéké, semoule de manioc, remplace le riz, et des créations au riz. Découvrez la carte, puis commandez sur WhatsApp.",
+    "ogAlt": "WITISUSHI : « Le sushi, roulé au manioc. » Des mains gantées étalent l'attiéké sur une feuille de nori, à côté d'une pièce de Crunchy Truite Avocat."
   },
   "a11y": {
     "skip": "Aller au contenu",
