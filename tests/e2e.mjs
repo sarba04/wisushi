@@ -183,6 +183,8 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
 // 6. Production : ni avis fictifs, ni mode relecture, ni erreurs de formulaire affichées d'office
 {
   const p = await b.newPage();
+  // L'ouverture animée (WebGL) n'est pas l'objet de ce test ; en rendu logiciel elle peut durer, et masquer le bouton.
+  await p.addInitScript(() => sessionStorage.setItem('wt-intro', '1'));
   await p.goto(base + '/?demo=1&draft=1');
   await p.waitForTimeout(600);
   ok(!(await p.$('[data-demo], .rc__example')), 'Aucun avis fictif, même avec ?demo=1');
