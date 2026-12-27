@@ -192,7 +192,11 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
       <summary class="pcard__sum">
         <span class="pcard__sum-name" data-p-sum-name></span>
         <span class="pcard__sum-meta small muted tabular" data-p-sum-meta></span>
-        <span class="pcard__sum-off small" data-p-sum-off hidden>{a.hidden}</span>
+        <span class="pcard__tags">
+          <span class="pcard__tag pcard__tag--feat small" data-p-sum-feat hidden>{a.tagFeatured}</span>
+          <span class="pcard__tag small" data-p-sum-out hidden>{a.tagSoldOut}</span>
+          <span class="pcard__sum-off small" data-p-sum-off hidden>{a.hidden}</span>
+        </span>
         <Icon name="arrow-down" size={18} class="pcard__chev" />
       </summary>
       <form class="pcard__form" novalidate>
@@ -210,7 +214,18 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
           <textarea name="description" rows="3" maxlength="240"></textarea>
           <span class="small muted pcard__compo-help"><span>{a.descriptionHelp}</span><span class="tabular" data-p-count>0 / 240</span></span>
         </label>
-        <input type="hidden" name="badge" />
+        <fieldset class="pcard__state-set">
+          <legend>{a.stockLabel}</legend>
+          <div class="pcard__radios">
+            <label class="pcard__radio"><input type="radio" name="stock" value="in" /><span>{a.stockIn}</span></label>
+            <label class="pcard__radio"><input type="radio" name="stock" value="out" /><span>{a.stockOut}</span></label>
+          </div>
+          <p class="small muted">{a.stockHelp}</p>
+        </fieldset>
+        <div class="pcard__feat">
+          <label class="switch"><input type="checkbox" name="featured" /><span class="switch__ui" aria-hidden="true"></span><span>{a.featuredLabel}</span></label>
+          <p class="small muted">{a.featuredHelp}</p>
+        </div>
         <input type="hidden" name="image_alt" />
         <input type="hidden" name="focal_point" />
         <div class="pcard__actions">
@@ -344,10 +359,22 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
   .pcard__sum-name { font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
   .pcard__sum-meta { margin-left: auto; white-space: nowrap; }
   .pcard__sum-off { padding: 2px 8px; border: var(--hairline) solid currentColor; border-radius: var(--radius-btn); white-space: nowrap; }
+  .pcard__tags { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pcard__tags:not(:has(:not([hidden]))) { display: none; }
+  .pcard__tag { padding: 2px 8px; border: var(--hairline) dashed var(--brun-700); border-radius: var(--radius-btn); white-space: nowrap; color: var(--brun-700); }
+  .pcard__tag--feat { border: 0; background: var(--orange-500); color: var(--brun-900); font-weight: 600; }
+  .pcard__state-set { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .pcard__state-set legend { padding: 0; margin-bottom: var(--space-2); font-weight: 500; }
+  .pcard__radios { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pcard__radio { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: var(--hairline) solid var(--sable-300); border-radius: var(--radius-btn); cursor: pointer; }
+  .pcard__radio input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .pcard__radio:has(input:checked) { background: var(--brun-900); border-color: var(--brun-900); color: var(--ivoire-100); }
+  .pcard__radio:has(input:focus-visible) { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+  .pcard__feat { display: grid; gap: var(--space-2); }
   .pcard__chev { flex: none; transition: transform 0.2s var(--ease-out); }
   .pcard__det[open] .pcard__chev { transform: rotate(180deg); }
   .pcard__det[open] > .pcard__sum { padding-bottom: var(--space-3); }
-  @media (max-width: 479px) { .pcard__sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: 2px; } .pcard__sum-meta, .pcard__sum-off { grid-column: 1; margin-left: 0; justify-self: start; } .pcard__chev { grid-column: 2; grid-row: 1; } }
+  @media (max-width: 479px) { .pcard__sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: 2px; } .pcard__sum-meta, .pcard__tags { grid-column: 1; margin-left: 0; justify-self: start; } .pcard__chev { grid-column: 2; grid-row: 1; } }
   .pcard__top { display: grid; gap: var(--space-4); }
   .pcard__main { display: grid; gap: var(--space-3); align-content: start; }
   .pcard__nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }

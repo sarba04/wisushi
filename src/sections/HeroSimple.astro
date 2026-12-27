@@ -16,10 +16,10 @@ import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
 import { t, lines, d } from '../content/i18n';
 import { photoSrc, photoSrcset, photoSize } from '../lib/image';
-import { getAvailableProducts } from '../lib/products';
+import { getOrderableProducts } from '../lib/products';
 import { site } from '../config/site';
 
-const live = (await getAvailableProducts()).sort((a, b) => a.order - b.order);
+const live = await getOrderableProducts(); // épuisés exclus, vedettes en premier
 const shown = live; // texte seul : la photo n'est plus requise
 const hero = 'hero';
 const size = photoSize(hero, 800);
@@ -72,7 +72,7 @@ const facts = [
               role="group" aria-roledescription="diapositive" aria-label={t('hero.slideLabel', { n: i + 1, total: shown.length })}>
             <a class="hx__link" href={`#creation-${p.id}`}>
               <span class="hx__info">
-                <span class="hx__cap-text">{p.pieces} pièces</span>
+                <span class="hx__cap-text">{p.featured ? `${t('carte.featured')} · ` : ''}{p.pieces} pièces</span>
                 <span class="hx__cap-name">{p.name}</span>
                 <span class="hx__cap-price tabular">{p.price} {p.currency}</span>
                 <span class="hx__cap-go">{t('hero.productView')}<Icon name="arrow" size={16} /></span>

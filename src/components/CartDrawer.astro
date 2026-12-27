@@ -10,9 +10,9 @@ import Drawer from './Drawer.astro';
 import Icon from './Icon.astro';
 import { t, list, raw, clean } from '../content/i18n';
 import { site, hasWhatsApp } from '../config/site';
-import { getAvailableProducts } from '../lib/products';
+import { getOrderableProducts } from '../lib/products';
 import { productSrc } from '../lib/image';
-const products = await getAvailableProducts();
+const products = await getOrderableProducts();
 const items = products.map(({ id, name, pieces, price }) => ({ id, name, pieces, price }));
 const steps = list<string[]>('cart.steps');
 const tpl = {

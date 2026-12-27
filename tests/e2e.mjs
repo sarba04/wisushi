@@ -7,9 +7,10 @@ let fails = 0;
 // Créations en ligne : lues dans Supabase comme au build (le client peut en ajouter depuis l'admin), sinon products.json.
 const SB = 'https://qzyqwhrdqgrphjaonqjn.supabase.co';
 const ANON = (await import('node:fs')).readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8').match(/eyJ[\w.-]+/)[0];
-const products = await fetch(`${SB}/rest/v1/products?select=id,name,pieces,available&available=eq.true&order=sort_order`, { headers: { apikey: ANON } })
+const products = await fetch(`${SB}/rest/v1/products?select=id,name,pieces,available,badge&available=eq.true&order=sort_order`, { headers: { apikey: ANON } })
   .then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => createRequire(import.meta.url)('../src/data/products.json').filter((x) => x.available));
-const N = products.length;
+const N = products.filter((x) => !/epuise/.test(x.badge || '')).length; // commandables
+const NV = products.length; // visibles (épuisés compris)
 const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'} ${label} ${extra}`); if (!cond) fails++; };
 
 // 1. Liens WhatsApp
@@ -239,7 +240,7 @@ for (const w of [375, 393, 412, 768]) {
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(base + '/menu', { waitUntil: 'networkidle' });
-  ok((await p.$$('.mn__item')).length === N, `Menu digital : ${N} créations`);
+  ok((await p.$$('.mn__item')).length === NV, `Menu digital : ${NV} créations`);
   const wa = await p.$$eval('.mn__item a[href^="https://wa.me"]', (as) => as.length);
   ok(wa === N, 'Menu digital : un lien WhatsApp par création');
   await p.click('#m-crunchy-thon-avocat [data-cart-add]');

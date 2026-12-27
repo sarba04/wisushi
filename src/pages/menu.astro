@@ -43,18 +43,21 @@ const shareTpl = JSON.stringify({ copied: t('carte.copied'), fail: t('carte.copy
 
       <ol class="mn__list" role="list">
         {items.map((p) => (
-          <li class="mn__item" id={`m-${p.id}`} aria-labelledby={`mn-${p.id}`}>
+          <li class="mn__item" id={`m-${p.id}`} aria-labelledby={`mn-${p.id}`} data-sold-out={p.soldOut ? '' : undefined}>
             <div class="mn__body">
+              {p.featured && <p class="mn__flag eyebrow">{t('carte.featured')}</p>}
               <div class="mn__line">
                 <h2 class="mn__name" id={`mn-${p.id}`}>{p.name}</h2>
                 <p class="mn__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
               </div>
               <p class="mn__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
               {p.description && <p class="mn__desc">{p.description}</p>}
+              {p.soldOut ? <p class="mn__out">{t('carte.soldOutNote')}</p> : (
               <div class="mn__actions">
                 {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
                 <WhatsAppButton product={p} placement="menu" variant="secondary" label={t('carte.order')} ariaLabel={t('signatures.orderAria', { name: p.name })} class="mn__wa" />
               </div>
+              )}
             </div>
           </li>
         ))}
@@ -109,6 +112,10 @@ const shareTpl = JSON.stringify({ copied: t('carte.copied'), fail: t('carte.copy
 </script>
 
 <style>
+  .mn__flag { margin: 0 0 var(--space-2); color: var(--orange-text); }
+  .mn__item[data-sold-out] .mn__name, .mn__item[data-sold-out] .mn__price { color: var(--brun-700); }
+  .mn__out { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-3); padding: 0 var(--space-4); border: var(--hairline) dashed var(--sable-300);
+    border-radius: var(--radius-btn); font-size: var(--fs-small); font-weight: 500; color: var(--brun-700); }
   .mn { --mn-pad: max(var(--page-margin), calc((100% - 980px) / 2 + var(--page-margin))); min-height: 100dvh; background: var(--ivoire-100); color: var(--brun-900); padding-bottom: 96px; }
   .mn__top { position: sticky; top: 0; z-index: var(--z-header); display: flex; align-items: center; justify-content: space-between;
     padding: var(--space-3) var(--mn-pad); background: var(--brun-900); border-bottom: var(--hairline) solid var(--brun-700); }

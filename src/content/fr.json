@@ -462,7 +462,15 @@
     "sectionLabel": "Rubrique",
     "publishNoKey": "Publication pas encore configurée sur Netlify (variable SUPABASE_SERVICE_ROLE_KEY manquante). Vos modifications sont bien enregistrées.",
     "publishAuth": "Votre session a expiré. Déconnectez-vous, reconnectez-vous, puis publiez à nouveau.",
-    "publishHookFailed": "Netlify a refusé de lancer la mise en ligne : vérifiez l'adresse du build hook dans NETLIFY_BUILD_HOOK."
+    "publishHookFailed": "Netlify a refusé de lancer la mise en ligne : vérifiez l'adresse du build hook dans NETLIFY_BUILD_HOOK.",
+    "stockLabel": "Disponibilité",
+    "stockIn": "En stock",
+    "stockOut": "Épuisé",
+    "stockHelp": "Épuisé : la création reste sur la carte avec la mention « Épuisé », mais ne peut pas être commandée.",
+    "featuredLabel": "Mettre en vedette",
+    "featuredHelp": "Présentée en premier sur la carte et dans le hero, avec la mention « En vedette ».",
+    "tagSoldOut": "Épuisé",
+    "tagFeatured": "En vedette"
   },
   "cart": {
     "title": "Ma commande",
@@ -547,7 +555,10 @@
     "copyFail": "Copiez ce lien : {url}",
     "menuLabel": "Le menu",
     "composition": "Composition :",
-    "menuMore": "[À VALIDER] Sélection du moment · la carte complète, manioc et riz, sur WhatsApp"
+    "menuMore": "[À VALIDER] Sélection du moment · la carte complète, manioc et riz, sur WhatsApp",
+    "soldOut": "Épuisé",
+    "soldOutNote": "Épuisé pour le moment",
+    "featured": "En vedette"
   },
   "galerie": {
     "eyebrow": "En images",

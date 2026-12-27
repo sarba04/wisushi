@@ -12,7 +12,21 @@ import local from '../data/products.json';
 export interface Product {
   id: string; name: string; pieces: number; price: number; currency: string; description?: string;
   image?: string; imageAlt?: string; focalPoint?: string; badge?: string; available: boolean; order: number;
+  /** Épuisé : reste affiché sur la carte, sans pouvoir être commandé. */
+  soldOut?: boolean;
+  /** En vedette : présenté en premier, avec la mention « En vedette ». */
+  featured?: boolean;
 }
+
+/**
+ * États d'une création, stockés dans la colonne « badge » (mots-clés séparés par un espace) :
+ * « epuise » et/ou « vedette ». Aucun changement de schéma nécessaire.
+ */
+export const parseBadge = (badge = '') => {
+  const k = badge.toLowerCase().split(/[\s,]+/);
+  return { soldOut: k.includes('epuise'), featured: k.includes('vedette') };
+};
+export const makeBadge = (s: { soldOut?: boolean; featured?: boolean }) => [s.featured && 'vedette', s.soldOut && 'epuise'].filter(Boolean).join(' ');
 
 interface Row {
   id: string; name: string; pieces: number; price: number; currency: string; description: string; image: string;
@@ -22,7 +36,7 @@ interface Row {
 export const fromRow = (r: Row): Product => ({
   id: r.id, name: r.name, pieces: r.pieces, price: r.price, currency: r.currency || 'DH', description: r.description ?? '',
   image: r.image ?? '', imageAlt: r.image_alt ?? '', focalPoint: r.focal_point || '50% 50%', badge: r.badge ?? '',
-  available: r.available, order: r.sort_order,
+  available: r.available, order: r.sort_order, ...parseBadge(r.badge ?? ''),
 });
 
 let cache: Promise<Product[]> | null = null;
@@ -30,14 +44,18 @@ let cache: Promise<Product[]> | null = null;
 /** Tous les produits (disponibles ou non), triés par ordre d'affichage. */
 export const getProducts = () => (cache ??= load());
 
-/** Produits visibles sur le site. */
-export const getAvailableProducts = async () => (await getProducts()).filter((p) => p.available);
+/** Produits visibles sur le site : en vedette d'abord, puis dans l'ordre choisi. */
+export const getAvailableProducts = async () =>
+  (await getProducts()).filter((p) => p.available).sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || a.order - b.order);
+
+/** Produits qu'on peut commander (visibles et non épuisés). */
+export const getOrderableProducts = async () => (await getAvailableProducts()).filter((p) => !p.soldOut);
 
 async function load(): Promise<Product[]> {
   const url = site.supabase.url;
   const key = site.supabase.anonKey;
   const sorted = (list: Product[]) => [...list].sort((a, b) => a.order - b.order);
-  if (!url || !key) return sorted(local as Product[]);
+  if (!url || !key) return sorted((local as Product[]).map((p) => ({ ...p, ...parseBadge(p.badge) })));
   const res = await fetch(`${url.replace(/\/$/, '')}/rest/v1/products?select=*&order=sort_order.asc`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
   }).catch((e) => { throw new Error(`Carte : Supabase injoignable (${e}). Build interrompu.`); });

@@ -6,6 +6,7 @@
  */
 import { Sb, ApiError } from './sb';
 import { PRODUCT_WIDTHS, productSrc, resizeToWidth } from '../../lib/image';
+import { parseBadge, makeBadge } from '../../lib/products';
 import { GALLERY_PREFIX, galleryBases } from '../../lib/gallery-paths';
 
 type Dict = Record<string, string>;
@@ -394,7 +395,11 @@ export async function initAdmin() {
     const count = () => ($('[data-p-count]', li).textContent = `${compo.value.length} / ${compo.maxLength}`);
     compo.addEventListener('input', count);
     count();
-    field<HTMLInputElement>('badge').value = p.badge;
+    // État : épuisé / en vedette, stockés dans la colonne badge (voir lib/products.ts)
+    const st = parseBadge(p.badge);
+    ($<HTMLInputElement>(`input[name=stock][value=${st.soldOut ? 'out' : 'in'}]`, li)).checked = true;
+    field<HTMLInputElement>('featured').checked = st.featured;
+    const soldOut = () => $<HTMLInputElement>('input[name=stock][value=out]', li).checked;
     field<HTMLInputElement>('image_alt').value = p.image_alt;
     const focal = field<HTMLInputElement>('focal_point');
     focal.value = p.focal_point || '50% 50%';
@@ -409,6 +414,8 @@ export async function initAdmin() {
       const price = field<HTMLInputElement>('price').value, pieces = field<HTMLInputElement>('pieces').value;
       $('[data-p-sum-meta]', li).textContent = [pieces && `${pieces} ${tx.piecesShort ?? 'pièces'}`, price && price !== '0' && `${price} DH`].filter(Boolean).join(' · ');
       $('[data-p-sum-off]', li).hidden = field<HTMLInputElement>('available').checked;
+      $('[data-p-sum-out]', li).hidden = !soldOut();
+      $('[data-p-sum-feat]', li).hidden = !field<HTMLInputElement>('featured').checked;
     };
     f.addEventListener('input', paintSum);
     f.addEventListener('change', paintSum);
@@ -429,7 +436,7 @@ export async function initAdmin() {
         name, price, pieces,
         available: field<HTMLInputElement>('available').checked,
         description: field<HTMLTextAreaElement>('description').value.trim(),
-        badge: field<HTMLInputElement>('badge').value.trim(),
+        badge: makeBadge({ soldOut: soldOut(), featured: field<HTMLInputElement>('featured').checked }),
         image_alt: field<HTMLInputElement>('image_alt').value.trim(),
         focal_point: focal.value,
       };
