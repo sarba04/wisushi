@@ -3,7 +3,7 @@
  * S2 — La carte, en deux temps :
  * 1) l'ouverture : le titre géant traverse la première photo de la galerie, les autres sont composées autour ;
  *    photos SANS nom, gérées à part dans /admin (src/lib/gallery.ts), aucune n'est rattachée à une création ;
- * 2) la carte typographique : sommaire des rubriques, puis nom, prix, pièces, composition, « Ajouter » et « Commander ».
+ * 2) la carte typographique : sommaire des rubriques, puis nom, prix, pièces, composition repliée sur une ligne, « Ajouter » et « Commander ».
  * Le nom ouvre la fiche de la création (texte seul). Sans JS : seul le lien WhatsApp direct est présent.
  * Données : back office (ou products.json).
  */
@@ -135,7 +135,15 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
                     <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span><span class="ct__price-in">{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></span></p>
                     <div class="ct__info">
                       <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
-                      {p.description && <p class="ct__desc">{p.description}</p>}
+                      {p.description && (
+                        <div class="ct__compo" data-compo>
+                          <p class="ct__desc" id={`desc-${p.id}`} data-compo-body>{p.description}</p>
+                          <button type="button" class="ct__more" data-compo-toggle aria-controls={`desc-${p.id}`} aria-expanded="false"
+                            aria-label={`${t('carte.compoMore')} : ${p.name}`} data-more={t('carte.compoMore')} data-less={t('carte.compoLess')} data-name={p.name} hidden>
+                            <span data-compo-label>{t('carte.compoMore')}</span><span class="ct__more-ico" aria-hidden="true"></span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                     {p.soldOut ? (
                       <p class="ct__out">{t('carte.soldOutNote')}</p>
@@ -269,7 +277,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   @media (min-width: 900px) {
     .ct__stage { aspect-ratio: 100 / 89.75; margin-top: var(--space-7); }
     .ct__stage[data-shots='0'] { aspect-ratio: 100 / 44; } .ct__stage[data-shots='1'] { aspect-ratio: 100 / 55; } .ct__stage[data-shots='2'] { aspect-ratio: 100 / 55; }
-    .ct__stage[data-shots='3'] { aspect-ratio: 100 / 84; } .ct__stage[data-shots='4'] { aspect-ratio: 100 / 89.75; }
+    .ct__stage[data-shots='3'] { aspect-ratio: 100 / 80.5; } .ct__stage[data-shots='4'] { aspect-ratio: 100 / 84; }
     .ct__title { font-size: 25cqw; }
     .ct__strip { display: contents; }
     .ct__gal-bar { display: none; }
@@ -281,6 +289,9 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .ct__stage .ct__shot--4 { left: 80cqw; top: 64.75cqw; width: 20cqw; }
     .ct__stage .ct__shot--5 { left: 33cqw; top: 56.75cqw; width: 19cqw; }
     .ct__stage .ct__shot--6 { left: 0; top: 56.75cqw; width: 29cqw; }
+    /* Quatre photos ou moins : les petites se suivent sous le titre, en escalier. */
+    .ct__stage:is([data-shots='3'], [data-shots='4']) .ct__shot--3 { left: 33cqw; top: 56.75cqw; width: 19cqw; }
+    .ct__stage[data-shots='4'] .ct__shot--4 { left: 56cqw; top: 59cqw; width: 20cqw; }
     .ct__facts { top: 29cqw; width: 29cqw; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); transform: none; }
     .ct__facts li + li { margin-top: 0; }
     .ct__lead { position: absolute; left: 0; top: calc(29cqw + 72px); width: 29cqw; margin: 0; }
@@ -341,7 +352,17 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .ct__price small { font: 500 0.75rem / 1 var(--font-text); letter-spacing: 0.06em; }
   .ct__info { grid-area: info; display: grid; gap: var(--space-2); }
   .ct__pieces { margin: 0; font: 500 0.9375rem / 1.6 var(--font-text); color: var(--fg); }
-  .ct__desc { max-width: 52ch; margin: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; }
+  .ct__desc { max-width: 52ch; margin: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; overflow: hidden; }
+  /* Composition repliée : une seule ligne, le reste se déroule à la demande. Sans JS, le texte est entier. */
+  .ct__compo[data-clamped]:not([data-open]) .ct__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
+  .ct__more { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--fg); font: 500 0.9375rem / 1 var(--font-text); }
+  .ct__more-ico { position: relative; width: 11px; height: 11px; }
+  .ct__more-ico::before, .ct__more-ico::after { content: ''; position: absolute; left: 0; top: 5px; width: 11px; height: 1.5px; background: var(--orange-500);
+    transition: transform var(--dur-ui) var(--ease-out); }
+  .ct__more-ico::after { transform: rotate(90deg); }
+  .ct__more[aria-expanded='true'] .ct__more-ico::after { transform: none; }
+  .ct__more:hover [data-compo-label] { text-decoration: underline; text-decoration-color: var(--orange-500); text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
 
   /* Actions. « Ajouter » : une touche biseautée, comme celle du monogramme ; elle devient − n + une fois la création choisie. */
   .ct__actions { --bevel: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); grid-area: act; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); min-height: 48px; }
@@ -468,6 +489,32 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 </style>
 
 <script>
+  /* Composition : une ligne, puis le texte entier. Le bouton n'apparaît que si le texte dépasse. */
+  const compos = [...document.querySelectorAll<HTMLElement>('[data-compo]')].map((c) => ({
+    c, body: c.querySelector<HTMLElement>('[data-compo-body]')!, btn: c.querySelector<HTMLButtonElement>('[data-compo-toggle]')! }));
+  const measure = () => compos.forEach(({ c, body, btn }) => {
+    if (c.hasAttribute('data-open')) return;
+    c.setAttribute('data-clamped', '');
+    const over = body.scrollHeight > body.clientHeight + 2;
+    c.toggleAttribute('data-clamped', over);
+    btn.hidden = !over;
+  });
+  compos.forEach(({ c, body, btn }) => btn.addEventListener('click', () => {
+    const open = !c.hasAttribute('data-open');
+    const from = body.offsetHeight;
+    c.toggleAttribute('data-open', open);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      body.animate([{ height: `${from}px` }, { height: `${body.offsetHeight}px` }], { duration: open ? 500 : 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    const label = open ? btn.dataset.less! : btn.dataset.more!;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', `${label} : ${btn.dataset.name}`);
+    btn.querySelector('[data-compo-label]')!.textContent = label;
+  }));
+  measure();
+  let rz = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(measure); }, { passive: true });
+  document.fonts?.ready.then(measure);
+
   /* Sommaire : la rubrique lue est soulignée ; sur mobile, son lien reste dans le champ. */
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-cat-link]')];
   if (links.length) {

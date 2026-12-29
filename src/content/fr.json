@@ -559,7 +559,9 @@
     "menuIntro": "[À VALIDER] Nos créations du moment, à réunir en une seule commande.",
     "menuWa": "[À VALIDER] La carte complète, manioc et riz, sur WhatsApp",
     "catNav": "Rubriques de la carte",
-    "others": "Et aussi"
+    "others": "Et aussi",
+    "compoMore": "Voir la composition",
+    "compoLess": "Réduire"
   },
   "galerie": {
     "eyebrow": "En images",
