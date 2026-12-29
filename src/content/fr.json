@@ -558,7 +558,9 @@
     "menuMore": "[À VALIDER] Sélection du moment · la carte complète, manioc et riz, sur WhatsApp",
     "soldOut": "Épuisé",
     "soldOutNote": "Épuisé pour le moment",
-    "featured": "En vedette"
+    "featured": "En vedette",
+    "compoMore": "Composition complète",
+    "compoLess": "Réduire"
   },
   "galerie": {
     "eyebrow": "En images",

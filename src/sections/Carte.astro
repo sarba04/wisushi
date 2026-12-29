@@ -44,13 +44,16 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
       </button>
     </div>
 
-    <div class="ct__gallery" aria-hidden="true" data-reveal="open">
-      {gallery.map((g, i) => (
+    <div class="ct__gal" data-gal>
+    <div class="ct__gallery" aria-hidden="true" data-reveal="open" data-shots={Math.min(gallery.length, 6)}>
+      {gallery.slice(0, 6).map((g, i) => (
         <figure class="ct__shot rv-child" style={`--i:${i}`}>
           <img src={productSrc(g.src, 800)} srcset={productSrcset(g.src)} sizes="(min-width: 1024px) 24vw, (min-width: 768px) 40vw, 72vw"
             alt="" width="800" height="1000" loading="lazy" decoding="async" style={`--fp:${g.focal}`} />
         </figure>
       ))}
+    </div>
+    {gallery.length > 1 && <div class="ct__gal-bar" aria-hidden="true"><span data-gal-bar></span></div>}
     </div>
 
     <div class="ct__menu">
@@ -73,7 +76,13 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
           </div>
           <div class="ct__info">
             <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
-            {p.description && <p class="ct__desc"><span class="ct__desc-label">{t('carte.composition')}</span> {p.description}</p>}
+            {p.description && (
+              <div class="ct__compo" data-compo>
+                <p class="ct__desc" id={`desc-${p.id}`}><span class="ct__desc-label">{t('carte.composition')}</span> {p.description}</p>
+                <button type="button" class="ct__more" data-compo-toggle aria-controls={`desc-${p.id}`} aria-expanded="false" hidden
+                  data-more={t('carte.compoMore')} data-less={t('carte.compoLess')}>{t('carte.compoMore')}</button>
+              </div>
+            )}
           </div>
           {p.soldOut ? (
             <p class="ct__out">{t('carte.soldOutNote')}</p>
@@ -183,18 +192,39 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .pd__share { justify-self: start; }
   @media (hover: hover) { .ct__share:hover, .pd__share:hover { border-color: var(--orange-500); background: var(--ivoire-100); } }
 
-  /* Galerie d'aperçus : sans nom, à titre d'ambiance. Mobile : défilement latéral ; ordinateur : quatre colonnes décalées. */
-  .ct__gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 72%; gap: var(--space-4); margin: var(--space-8) calc(-1 * var(--page-margin)) 0;
-    padding: 0 var(--page-margin); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-margin); scrollbar-width: none; }
+  /* Galerie : sans nom, sans texte. Mobile : bande défilante aux formats alternés + filet de progression.
+     Ordinateur : composition de magazine sur 12 colonnes, formats et hauteurs volontairement inégaux. */
+  .ct__gal { margin-top: var(--space-8); }
+  .ct__gallery { display: flex; align-items: flex-end; gap: var(--space-3); margin: 0 calc(-1 * var(--page-margin)); padding: 0 var(--page-margin);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-margin); scrollbar-width: none; overscroll-behavior-x: contain; }
   .ct__gallery::-webkit-scrollbar { display: none; }
-  .ct__shot { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card); background: var(--brun-900); scroll-snap-align: start; }
-  .ct__shot > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform-origin: var(--fp); transform: scale(1.18);
+  .ct__shot { position: relative; flex: none; width: 76%; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card);
+    background: var(--brun-900); scroll-snap-align: start; }
+  .ct__shot:nth-child(3n + 2) { width: 64%; aspect-ratio: 1; }
+  .ct__shot:nth-child(3n) { width: 86%; aspect-ratio: 4 / 3; }
+  .ct__shot > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform-origin: var(--fp);
     transition: transform 1.4s var(--ease-out); }
-  @media (hover: hover) { .ct__shot:hover > img:first-child { transform: scale(1.24); } }
-  @media (min-width: 768px) { .ct__gallery { grid-auto-columns: 40%; } }
+  @media (hover: hover) { .ct__shot:hover > img:first-child { transform: scale(1.04); } }
+  .ct__gal-bar { position: relative; height: 2px; margin-top: var(--space-5); background: var(--rule); overflow: hidden; }
+  .ct__gal-bar span { position: absolute; inset: 0; background: var(--orange-500); transform-origin: left; transform: scaleX(var(--p, 0.2)); transition: transform 0.2s linear; }
+  @media (min-width: 768px) { .ct__shot { width: 46%; } .ct__shot:nth-child(3n + 2) { width: 38%; } .ct__shot:nth-child(3n) { width: 56%; } }
   @media (min-width: 1024px) {
-    .ct__gallery { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; }
-    .ct__shot:nth-child(even) { transform: translateY(clamp(32px, 4vw, 64px)); }
+    .ct__gal-bar { display: none; }
+    .ct__gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: clamp(88px, 8.4vw, 124px); gap: var(--gutter);
+      margin: 0; padding: 0; overflow: visible; align-items: stretch; }
+    .ct__shot, .ct__shot:nth-child(n) { width: auto; aspect-ratio: auto; min-height: 0; }
+    .ct__shot > img:first-child { position: absolute; inset: 0; }
+    .ct__shot:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 5; }
+    .ct__shot:nth-child(2) { grid-column: 6 / 10; grid-row: 1 / 3; }
+    .ct__shot:nth-child(3) { grid-column: 10 / 13; grid-row: 2 / 5; }
+    .ct__shot:nth-child(4) { grid-column: 6 / 10; grid-row: 3 / 5; }
+    .ct__shot:nth-child(5) { grid-column: 2 / 6; grid-row: 5 / 8; }
+    .ct__shot:nth-child(6) { grid-column: 7 / 13; grid-row: 5 / 7; }
+    /* Moins de 4 photos : simple rangée décalée. */
+    .ct__gallery[data-shots='1'], .ct__gallery[data-shots='2'], .ct__gallery[data-shots='3'] { grid-auto-rows: auto; }
+    .ct__gallery:is([data-shots='1'], [data-shots='2'], [data-shots='3']) .ct__shot { grid-row: auto; grid-column: span 4; aspect-ratio: 4 / 5; }
+    /* Cinq photos : la dernière occupe toute la bande basse, décalée. */
+    .ct__gallery[data-shots='5'] .ct__shot:nth-child(5) { grid-column: 3 / 11; grid-row: 5 / 7; }
   }
 
   /* Le menu, en liste : nom … prix, puis pièces / composition et actions. */
@@ -215,14 +245,22 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .ct__price small { font-family: var(--font-text); font-size: var(--fs-eyebrow); font-weight: 600; letter-spacing: 0.08em; color: var(--orange-text); }
   .ct__info { grid-area: info; display: grid; gap: var(--space-2); }
   .ct__pieces, .ct__desc { font-size: var(--fs-small); color: var(--fg-muted); }
-  .ct__desc { max-width: 60ch; }
+  .ct__desc { max-width: 60ch; margin: 0; }
+  .ct__compo { display: grid; justify-items: start; gap: var(--space-1); }
+  .ct__more { min-height: 32px; padding: 0; border: 0; background: none; color: var(--fg); font: 600 var(--fs-small) / 1 var(--font-text);
+    text-decoration: underline; text-decoration-color: var(--orange-500); text-underline-offset: 0.3em; text-decoration-thickness: 1px; cursor: pointer; }
+  .ct__more::after { content: ' +'; }
+  .ct__more[aria-expanded='true']::after { content: ' –'; }
+  @media (max-width: 767px) {
+    :global(html.motion) .ct__compo:not([data-open]) .ct__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  }
+  @media (min-width: 768px) { .ct__more { display: none; } }
   .ct__desc-label { font-weight: 600; color: var(--fg); }
-  .ct__actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-  .ct__actions:not(:has(:global(.cc:not([hidden])))) { grid-template-columns: 1fr; }
-  .ct__actions :global(.ct__wa) { width: 100%; min-height: 48px; padding-inline: var(--space-4); }
+  .ct__actions { grid-area: actions; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-2); }
+  .ct__actions :global(.ct__wa) { min-height: 44px; padding-inline: var(--space-4); }
   @media (min-width: 768px) {
     .ct__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'line line' 'info actions'; align-items: center; }
-    .ct__actions { grid-template-columns: auto auto; }
+    .ct__actions { justify-content: flex-end; }
     .ct__meta { display: grid; justify-items: end; text-align: right; }
     .ct__meta span + span::before { content: none; }
   }
@@ -299,6 +337,40 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 </style>
 
 <script>
+  /* Composition : repliée à deux lignes sur mobile, dépliable (le bouton n'apparaît que si le texte dépasse). */
+  const fitCompo = () => document.querySelectorAll<HTMLElement>('[data-compo]').forEach((c) => {
+    const btn = c.querySelector<HTMLButtonElement>('[data-compo-toggle]')!;
+    const p = c.querySelector<HTMLElement>('.ct__desc')!;
+    if (c.hasAttribute('data-open')) return;
+    btn.hidden = p.scrollHeight <= p.clientHeight + 1;
+  });
+  document.querySelectorAll<HTMLElement>('[data-compo]').forEach((c) => {
+    const btn = c.querySelector<HTMLButtonElement>('[data-compo-toggle]')!;
+    btn.addEventListener('click', () => {
+      const open = !c.hasAttribute('data-open');
+      c.toggleAttribute('data-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? btn.dataset.less! : btn.dataset.more!;
+    });
+  });
+  fitCompo();
+  addEventListener('resize', fitCompo, { passive: true });
+  document.fonts?.ready.then(fitCompo);
+
+  /* Galerie mobile : le filet orange suit le défilement. */
+  const gal = document.querySelector<HTMLElement>('[data-gal] .ct__gallery');
+  const bar = document.querySelector<HTMLElement>('[data-gal-bar]');
+  if (gal && bar) {
+    const upd = () => {
+      const max = gal.scrollWidth - gal.clientWidth;
+      const view = gal.clientWidth / gal.scrollWidth;
+      bar.style.setProperty('--p', String(max > 0 ? view + (1 - view) * (gal.scrollLeft / max) : 1));
+    };
+    gal.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd, { passive: true });
+    upd();
+  }
+
   /* Fiche produit : ouverture animée, fermeture (bouton, Échap, clic hors fiche, glisser vers le bas sur mobile),
      passage à la création précédente / suivante, retour du focus au déclencheur. */
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
