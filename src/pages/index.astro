@@ -15,8 +15,8 @@ import Social from '../sections/Social.astro';
 import Infos from '../sections/Infos.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import { site } from '../config/site';
-// « Suivez-nous » n'apparaît qu'une fois au moins un lien Instagram / TikTok renseigné.
-const hasSocial = Boolean(site.instagramUrl || site.tiktokUrl);
+// « Suivez-nous » : à activer dans site.ts (showSocialSection), avec au moins un lien Instagram / TikTok.
+const hasSocial = site.showSocialSection && Boolean(site.instagramUrl || site.tiktokUrl);
 ---
 <BaseLayout home intro path="/">
   <!-- Seule transition conservée : la carte recouvre l'accueil (motion uniquement). -->

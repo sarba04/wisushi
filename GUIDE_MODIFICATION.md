@@ -130,7 +130,9 @@ whatsappDisplay: '+33 6 79 74 60 18',
 - Le second est celui qui s'affiche dans le footer.
 - Si une variable `PUBLIC_WHATSAPP_NUMBER` existe dans Netlify, c'est elle qui est utilisée.
 
-## Renseigner Instagram et TikTok
+## Renseigner Instagram, TikTok et Facebook
+
+Le lien Instagram est déjà en place. Pour le changer ou ajouter les autres :
 
 Dans Netlify → *Environment variables* : `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL` et `PUBLIC_FACEBOOK_URL`, avec l'adresse complète (`https://…`). Relancez ensuite un déploiement (*Deploys → Trigger deploy*).
 

@@ -25,12 +25,14 @@ export const site = {
   city: 'Marrakech',
   country: 'Maroc',
   countryCode: 'MA',
-  /** [À FOURNIR] */
-  instagramUrl: env.PUBLIC_INSTAGRAM_URL || '',
+  /** Page Instagram (fournie par le client). Une variable Netlify PUBLIC_INSTAGRAM_URL la remplace si elle est définie. */
+  instagramUrl: env.PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/witisushi',
   /** [À FOURNIR] */
   tiktokUrl: env.PUBLIC_TIKTOK_URL || '',
   /** [À FOURNIR] */
   facebookUrl: env.PUBLIC_FACEBOOK_URL || '',
+  /** Grande section « Suivez-nous » de l'accueil : masquée tant que ses visuels ne sont pas revus (les icônes, elles, sont actives). */
+  showSocialSection: false,
   /** Staging : bannières de configuration visibles + noindex. */
   isStaging: (env.PUBLIC_STAGING ?? 'true') !== 'false',
   locale: 'fr',

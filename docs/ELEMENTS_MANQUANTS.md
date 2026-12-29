@@ -11,7 +11,7 @@ Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant valida
 
 ## Refonte « manioc » (5 déc. 2026) : ce qui reste à fournir
 - ⚠️ **Photo réelle de manioc pour le hero.** Le téléchargement depuis les banques d'images est bloqué dans l'environnement de développement. Le hero est horizontal et plein cadre (voir demandes du 13 déc.) ; l'ouverture dessine une racine en grains (illustration, pas une photo). Dès que `public/assets/photos/manioc-hero-*.webp` existe (`python3 scripts/etalonner-photo.py <photo> manioc-hero`), l'ouverture l'utilise automatiquement. Pas de manioc généré. Voir `docs/PROMPTS_IA.md`.
-- ⚠️ **Liens Instagram, TikTok, Facebook** : `PUBLIC_INSTAGRAM_URL`, `PUBLIC_TIKTOK_URL`, `PUBLIC_FACEBOOK_URL`. Les icônes sont déjà affichées (pied de page, menu digital), inactives tant que le lien manque.
+- ⚠️ **Liens TikTok et Facebook** : `PUBLIC_TIKTOK_URL`, `PUBLIC_FACEBOOK_URL` (Instagram : reçu et en place). Les icônes sont déjà affichées (pied de page, menu digital), inactives tant que le lien manque.
 - ⚠️ Accroche du hero et ses trois repères (quoi / comment / pourquoi) : [À VALIDER], voir § 5.
 - ℹ️ Les vraies photos de `public/assets/photos/` ont été étalonnées (lumière studio chaude, fonds neutralisés) sans modifier le contenu des assiettes. Originaux dans l'historique git (commit précédant « Hero manioc »).
 
@@ -53,7 +53,7 @@ Généré vers `https://witisushi.netlify.app/avis` (domaine provisoire). **À r
 
 ## 3. Informations
 - ⛔ Nom de domaine (canonical, sitemap, Open Graph, QR code).
-- ⚠️ URL Instagram, URL TikTok (vides = section « Suivez-nous » et liens du pied de page masqués).
+- ⚠️ URL TikTok et Facebook (icônes inactives d'ici là). Instagram : reçu. Section « Suivez-nous » de l'accueil masquée (`showSocialSection` dans `src/config/site.ts`), visuels à revoir.
 - ⚠️ Livraison ou retrait, zones, horaires, moyens de paiement, frais éventuels : **non publiés** (non confirmés). Le site dit qu'ils sont précisés sur WhatsApp (section « Bon à savoir » et tiroir « Ma commande »).
 - ⚠️ Orthographe officielle : WITISUSHI ou WITI SUSHI (WITISUSHI utilisé, comme sur le logo).
 - ⚠️ Validation finale du logo (charte « pour validation »).
