@@ -1,41 +1,28 @@
 ---
 /**
- * Pastilles d'état d'une création : « En vedette » (orange, étoile) et « Épuisé » (brun).
- * Texte brun sur orange (4,9:1) et ivoire sur brun (12,7:1) : lisibles, conformes au §3.1.
+ * Étiquettes d'état d'une création, dessinées d'après le logo : la touche orange en biseau du monogramme,
+ * et le serif italique du wordmark. « En vedette » : orange, texte brun (4,9:1). « Épuisé » : brun, texte ivoire (12,7:1).
  * Rien n'est rendu si la création n'a aucun état.
  */
 import { t } from '../content/i18n';
-interface Props { featured?: boolean; soldOut?: boolean; size?: 'md' | 'sm'; class?: string }
-const { featured, soldOut, size = 'md', class: cls = '' } = Astro.props;
+interface Props { featured?: boolean; soldOut?: boolean; size?: 'md' | 'sm'; tone?: 'light' | 'dark'; class?: string }
+const { featured, soldOut, size = 'md', tone = 'light', class: cls = '' } = Astro.props;
 ---
 {(featured || soldOut) && (
-  <p class:list={['sb', `sb--${size}`, cls]}>
-    {featured && (
-      <span class="sb__pill sb__pill--feat">
-        <svg class="sb__star" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92z" fill="currentColor" /></svg>
-        {t('carte.featured')}
-      </span>
-    )}
-    {soldOut && (
-      <span class="sb__pill sb__pill--out">
-        <span class="sb__dot" aria-hidden="true"></span>{t('carte.soldOut')}
-      </span>
-    )}
+  <p class:list={['sb', `sb--${size}`, `sb--${tone}`, cls]}>
+    {featured && <span class="sb__tag sb__tag--feat">{t('carte.featured')}</span>}
+    {soldOut && <span class="sb__tag sb__tag--out">{t('carte.soldOut')}</span>}
   </p>
 )}
 
 <style>
-  .sb { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
-  .sb__pill { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px 0 10px;
-    border-radius: 999px; font: 600 12px/1 var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
-  .sb--sm .sb__pill { min-height: 24px; padding: 0 10px 0 8px; font-size: 11px; letter-spacing: 0.12em; }
-  .sb__pill--feat { background: var(--orange-500); color: var(--brun-900); box-shadow: 0 6px 18px -8px rgb(241 105 3 / 0.7); }
-  .sb__star { flex: none; }
-  /* Reflet qui traverse la pastille, en boucle lente : attire l'œil sans clignoter. */
-  .sb__pill--feat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
-    transform: translateX(-120%); animation: sb-sheen 4.5s var(--ease-in-out) 1s infinite; }
-  @keyframes sb-sheen { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
-  .sb__pill--out { background: var(--brun-900); color: var(--ivoire-100); }
-  .sb__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sable-300); }
-  @media (prefers-reduced-motion: reduce) { .sb__pill--feat::after { animation: none; display: none; } }
+  .sb { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+  /* Biseau à droite, comme la touche orange du monogramme WT. */
+  .sb__tag { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 22px 3px 12px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.1875rem; line-height: 1; letter-spacing: 0.005em; white-space: nowrap; }
+  .sb--sm .sb__tag { min-height: 26px; padding: 2px 18px 3px 10px; font-size: 1.0625rem; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  .sb__tag--feat { background: var(--orange-500); color: var(--brun-900); }
+  .sb__tag--out { background: var(--brun-900); color: var(--ivoire-100); }
+  .sb--dark .sb__tag--out { background: var(--ivoire-100); color: var(--brun-900); }
 </style>

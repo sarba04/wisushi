@@ -114,11 +114,12 @@ const shareTpl = JSON.stringify({ copied: t('carte.copied'), fail: t('carte.copy
 
 <style>
   .mn__item :global(.mn__flag) { margin: 0 0 var(--space-3); }
-  .mn__item[data-featured] { border: 2px solid var(--orange-500); background: linear-gradient(160deg, var(--ivoire-100), var(--ivoire-50) 60%); }
-  .mn__item[data-sold-out] { background: repeating-linear-gradient(135deg, var(--ivoire-50) 0 14px, rgb(214 180 138 / 0.14) 14px 15px); }
+  .mn__item[data-featured] { border-color: var(--orange-500); box-shadow: inset 4px 0 0 var(--orange-500); }
+  .mn__item[data-sold-out] .mn__pieces, .mn__item[data-sold-out] .mn__desc { color: var(--brun-700); }
   .mn__item[data-sold-out] .mn__name, .mn__item[data-sold-out] .mn__price { color: var(--brun-700); }
-  .mn__out { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-3); padding: 0 var(--space-4); border: var(--hairline) solid var(--brun-900);
-    border-radius: var(--radius-btn); font-size: var(--fs-small); font-weight: 600; color: var(--brun-900); }
+  .mn__out { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; margin: var(--space-3) 0 0;
+    font-family: var(--font-display); font-style: italic; font-size: 1.25rem; color: var(--brun-700); }
+  .mn__out::before { content: ''; width: 28px; height: var(--hairline); background: var(--brun-700); }
   .mn { --mn-pad: max(var(--page-margin), calc((100% - 980px) / 2 + var(--page-margin))); min-height: 100dvh; background: var(--ivoire-100); color: var(--brun-900); padding-bottom: 96px; }
   .mn__top { position: sticky; top: 0; z-index: var(--z-header); display: flex; align-items: center; justify-content: space-between;
     padding: var(--space-3) var(--mn-pad); background: var(--brun-900); border-bottom: var(--hairline) solid var(--brun-700); }
