@@ -8,45 +8,70 @@
 import { t, d, clean } from '../content/i18n';
 import { photoSrc } from '../lib/image';
 import fr from '../content/fr.json';
+import { getAvailableProducts } from '../lib/products';
 
 const pills = (fr.manifeste as { pills?: Record<string, string> }).pills ?? {};
 // Mots du texte (sans le marqueur [À VALIDER]) ; *mot* = emphase italique orange.
 const words = clean(t('manifeste.text')).replace(/\n/g, ' ').split(/\s+/).filter(Boolean);
-const bare = (w: string) => w.replace(/[*.,:;!?«»]/g, '').toLowerCase();
+// Repères factuels (inspiration « étiquettes » de carte) : tirés des données quand c'est possible.
+const prods = await getAvailableProducts();
+const pieces = prods.length && prods.every((p) => p.pieces === prods[0].pieces) ? prods[0].pieces : null;
+const tags = [...(pieces ? [t('signatures.pieces', { n: pieces })] : []), ...(fr.manifeste as { tags?: string[] }).tags ?? []];
+const bare = (w: string) => w.replace(/[*_.,:;!?«»]/g, '').toLowerCase();
 ---
 <section class="mf" data-theme="light" aria-labelledby="mf-label">
   <div class="container mf__wrap">
     <p class="eyebrow mf__kicker" id="mf-label" data-reveal><span class="mf__rule rule-draw" data-reveal-rule aria-hidden="true"></span>{t('manifeste.eyebrow')}</p>
+    {tags.length > 0 && (
+      <ul class="mf__tags" role="list" data-reveal>
+        {tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    )}
     <p class="mf__text" data-words {...d('manifeste.text')}>
       {words.map((w) => {
         const em = /\*/.test(w);
+        const soft = /_/.test(w);
         const pill = pills[bare(w)];
-        const word = w.replace(/\*/g, '');
+        const word = w.replace(/[*_]/g, '');
         return (
           <Fragment>
-            {/* Le mot en emphase reste pleinement encré : c'est l'accent de la phrase (et son contraste reste conforme). */}
-            {em ? <span class="mf__em"><em>{word}</em></span> : <span class="w">{word}</span>}{' '}
+            {/* *mot* : accent orange ; _mot_ : italique sable, plus doux (comme une voix basse). */}
+            {em ? <span class="mf__em"><em>{word}</em></span> : soft ? <span class="w mf__soft"><em>{word}</em></span> : <span class="w">{word}</span>}{' '}
             {pill && <span class="mf__pill w" aria-hidden="true"><img src={photoSrc(pill, 480)} alt="" width="480" height="360" loading="lazy" decoding="async" /></span>}{pill && ' '}
           </Fragment>
         );
       })}
     </p>
+    <p class="mf__note" data-reveal {...d('manifeste.note')}>{t('manifeste.note')}</p>
   </div>
 </section>
 
 <style>
+  /* Composition éditoriale : le label à gauche, la phrase en grand, une note courte dessous, des étiquettes factuelles. */
   .mf { background: var(--ivoire-100); padding-block: clamp(96px, 14vw, 200px); }
   .mf__wrap { display: grid; gap: var(--space-6); max-width: 1320px; }
-  .mf__kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--orange-text); }
+  .mf__kicker { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--orange-text); }
   .mf__rule { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); }
-  .mf__text { margin: 0; max-width: none; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.25rem, 6.6vw, 6.25rem);
-    line-height: 1.04; letter-spacing: -0.025em; text-indent: 1.6em; color: var(--brun-900); }
+  .mf__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .mf__tags li { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border: var(--hairline) solid var(--sable-300); border-radius: 999px;
+    font: 500 0.6875rem / 1 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--brun-900); }
+  .mf__text { margin: 0; max-width: none; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.25rem, 5.4vw, 5.25rem);
+    line-height: 1.04; letter-spacing: -0.025em; color: var(--brun-900); text-wrap: pretty; }
   .mf__text :global(em) { color: var(--orange-text); }
+  .mf__text .mf__soft :global(em) { color: var(--brun-700); font-weight: 400; }
   .mf__text .w { display: inline; }
+  .mf__note { max-width: 44ch; margin: 0; font-size: var(--fs-body); line-height: 1.6; color: var(--fg-muted); }
   /* Vignette en pilule, à la hauteur des minuscules, qui s'élargit au survol */
   .mf__pill { display: inline-block !important; vertical-align: -0.06em; width: 1.9em; height: 0.82em; margin-inline: 0.04em; overflow: hidden;
     border-radius: 999px; background: var(--brun-900); text-indent: 0; transition: width 0.7s var(--ease-out); }
   .mf__pill img { width: 100%; height: 100%; object-fit: cover; }
   @media (hover: hover) { .mf__pill:hover { width: 2.6em; } }
+  @media (min-width: 1024px) {
+    .mf__wrap { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--space-7); align-items: start; }
+    .mf__kicker { grid-column: 1 / 4; grid-row: 1; padding-top: 0.9em; }
+    .mf__tags { grid-column: 4 / 13; grid-row: 1; justify-content: flex-end; }
+    .mf__text { grid-column: 1 / 13; grid-row: 2; text-indent: 2.2em; }
+    .mf__note { grid-column: 7 / 12; grid-row: 3; padding-top: var(--space-5); border-top: var(--hairline) solid var(--brun-900); }
+  }
   @media (prefers-reduced-motion: reduce) { .mf__pill { transition: none; } }
 </style>

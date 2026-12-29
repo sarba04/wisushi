@@ -34,7 +34,7 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
       ))}
     </ol>
 
-    <div class="od__cta" data-reveal>
+    <div class="od__cta print-frame" data-reveal>
       <p class="od__text" {...d('order.ctaText')}>{t('order.ctaText')}</p>
       <div class="od__actions">
         {hasWhatsApp && (
@@ -73,7 +73,7 @@ const steps = list<{ title: string; text: string }[]>('order.steps');
   .od__step-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h3); line-height: 1.1; letter-spacing: -0.01em; }
   .od__step-text { margin: 0; color: var(--fg-muted); font-size: var(--fs-body); }
 
-  .od__cta { display: grid; gap: var(--space-5); justify-items: start; padding-top: var(--space-7); border-top: 1px solid var(--rule); }
+  .od__cta { display: grid; gap: var(--space-5); justify-items: start; background: var(--ivoire-50); }
   .od__text { margin: 0; max-width: 28ch; font-family: var(--font-display); font-style: italic; font-size: var(--fs-lead); line-height: 1.15; }
   .od__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); width: 100%; }
   .od__actions [hidden] { display: none; }

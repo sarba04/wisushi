@@ -72,7 +72,10 @@
     "menuCount": "En ce moment",
     "edge": "Sushi au manioc",
     "eyebrowJa": "キャッサバ寿司",
-    "eyebrowJaLabel": "Sushi au manioc, en japonais"
+    "eyebrowJaLabel": "Sushi au manioc, en japonais",
+    "bandLabel": "La carte en un coup d'œil",
+    "bandTitle": "La carte, <em>en un coup d'œil</em>",
+    "bandAll": "Toute <em>la carte</em>"
   },
   "concept": {
     "number": "02",
@@ -651,13 +654,19 @@
     }
   },
   "manifeste": {
-    "text": "[À VALIDER] Une autre lecture du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*.",
+    "text": "[À VALIDER] Une autre _lecture_ du sushi : des ingrédients choisis, un roulage précis, un dressage *soigné*.",
     "eyebrow": "Manifeste",
     "pills": {
       "ingrédients": "coffret-makis",
       "roulage": "rolls-gambas",
       "dressage": "coffret-rolls-frits"
-    }
+    },
+    "note": "[À VALIDER] Ici, le manioc en semoule prend la place du riz, étalé à la main sur la nori. Le riz reste à la carte pour le sushi classique. Vous choisissez, nous préparons, tout se commande en un message.",
+    "tags": [
+      "Manioc ou riz",
+      "Fait à la main",
+      "Commande sur WhatsApp"
+    ]
   },
   "menuPage": {
     "title": "La carte — WITISUSHI",
