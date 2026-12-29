@@ -1,7 +1,7 @@
 ---
 /**
  * Étiquettes d'état d'une création, dessinées d'après le logo : la touche orange en biseau du monogramme,
- * et le serif italique du wordmark. « En vedette » : orange, texte brun (4,9:1). « Épuisé » : brun, texte ivoire (12,7:1).
+ * et le serif italique du wordmark. « En vedette » : orange, texte brun (4,9:1). « Épuisé » : indicateur discret, texte brun sur fond clair.
  * Rien n'est rendu si la création n'a aucun état.
  */
 import { t } from '../content/i18n';
@@ -23,6 +23,8 @@ const { featured, soldOut, size = 'md', tone = 'light', class: cls = '' } = Astr
     font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.1875rem; line-height: 1; letter-spacing: 0.005em; white-space: nowrap; }
   .sb--sm .sb__tag { min-height: 26px; padding: 2px 18px 3px 10px; font-size: 1.0625rem; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
   .sb__tag--feat { background: var(--orange-500); color: var(--brun-900); }
-  .sb__tag--out { background: var(--brun-900); color: var(--ivoire-100); }
-  .sb--dark .sb__tag--out { background: var(--ivoire-100); color: var(--brun-900); }
+  /* Épuisé : indicateur discret, sans aplat — filet sable, texte brun. */
+  .sb .sb__tag--out { clip-path: none; min-height: 24px; padding: 0 10px; border: var(--hairline) solid var(--sable-300); border-radius: 999px;
+    font: 600 0.6875rem / 1 var(--font-text); font-style: normal; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brun-700); background: transparent; }
+  .sb--dark .sb__tag--out { color: var(--sable-300); border-color: color-mix(in srgb, var(--sable-300) 50%, transparent); }
 </style>

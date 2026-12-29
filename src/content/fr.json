@@ -559,8 +559,13 @@
     "soldOut": "Épuisé",
     "soldOutNote": "Épuisé pour le moment",
     "featured": "En vedette",
-    "compoMore": "Composition complète",
-    "compoLess": "Réduire"
+    "compoMore": "Composition",
+    "compoLess": "Réduire",
+    "menuKicker": "[À VALIDER] Sélection du moment",
+    "menuTitle": "Le <em>menu</em>",
+    "menuIntro": "[À VALIDER] Nos créations du moment, à réunir en une seule commande.",
+    "menuWa": "[À VALIDER] La carte complète, manioc et riz, sur WhatsApp",
+    "orderShort": "Commander"
   },
   "galerie": {
     "eyebrow": "En images",
