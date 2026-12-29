@@ -16,6 +16,8 @@ export interface Product {
   soldOut?: boolean;
   /** En vedette : présenté en premier, avec la mention « En vedette ». */
   featured?: boolean;
+  /** Rubrique de la carte (ex. « Crunchy Selection »), saisie dans /admin. Vide : pas de rubrique. */
+  category?: string;
 }
 
 /**
@@ -23,10 +25,20 @@ export interface Product {
  * « epuise » et/ou « vedette ». Aucun changement de schéma nécessaire.
  */
 export const parseBadge = (badge = '') => {
-  const k = badge.toLowerCase().split(/[\s,]+/);
-  return { soldOut: k.includes('epuise'), featured: k.includes('vedette') };
+  const k = badge.split(/[\s,]+/).filter(Boolean);
+  const low = k.map((x) => x.toLowerCase());
+  const cat = k.find((x) => x.toLowerCase().startsWith('rubrique:'));
+  return {
+    soldOut: low.includes('epuise'),
+    featured: low.includes('vedette'),
+    category: cat ? cat.slice(9).replace(/_/g, ' ').trim() : '',
+  };
 };
-export const makeBadge = (s: { soldOut?: boolean; featured?: boolean }) => [s.featured && 'vedette', s.soldOut && 'epuise'].filter(Boolean).join(' ');
+/** La rubrique est stockée comme « rubrique:Crunchy_Selection » (espaces → « _ ») à côté des états. */
+export const makeBadge = (s: { soldOut?: boolean; featured?: boolean; category?: string }) => {
+  const cat = (s.category ?? '').trim().replace(/[\s,]+/g, '_').slice(0, 40);
+  return [s.featured && 'vedette', s.soldOut && 'epuise', cat && `rubrique:${cat}`].filter(Boolean).join(' ');
+};
 
 interface Row {
   id: string; name: string; pieces: number; price: number; currency: string; description: string; image: string;

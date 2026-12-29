@@ -186,7 +186,8 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
     </li>
   </template>
 
-  <template data-tpl-product>
+  <datalist id="cat-list" data-cat-list></datalist>
+      <template data-tpl-product>
     <li class="pcard">
       <details class="pcard__det" data-p-det>
       <summary class="pcard__sum">
@@ -222,6 +223,10 @@ const cfg = { url: site.supabase.url, anon: site.supabase.anonKey, reviewUrl, bu
           </div>
           <p class="small muted">{a.stockHelp}</p>
         </fieldset>
+        <label class="fld pcard__cat"><span>{a.categoryLabel}</span>
+          <input name="category" maxlength="40" list="cat-list" autocomplete="off" />
+          <span class="small muted">{a.categoryHelp}</span>
+        </label>
         <div class="pcard__feat">
           <label class="switch"><input type="checkbox" name="featured" /><span class="switch__ui" aria-hidden="true"></span><span>{a.featuredLabel}</span></label>
           <p class="small muted">{a.featuredHelp}</p>
