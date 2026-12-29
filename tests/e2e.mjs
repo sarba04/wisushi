@@ -38,12 +38,12 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.goto(base + '/');
   await p.evaluate(() => sessionStorage.removeItem('wt-cart'));
   await p.reload();
-  await p.waitForSelector('.ct__row [data-cart-add="crunchy-truite-avocat"]', { state: 'visible' });
+  await p.waitForSelector('[data-cart-add="crunchy-truite-avocat"]', { state: 'visible' });
   ok(await p.isVisible('.hd__cart') && await p.isHidden('[data-cart-badge]'), 'En-tête : accès « Ma commande », sans compteur quand elle est vide');
-  await p.click('.ct__row [data-cart-add="crunchy-truite-avocat"]');
-  ok(await p.isVisible('.ct__row [data-cart-inc="crunchy-truite-avocat"]'), 'Carte : « Ajouter à ma commande » devient un sélecteur de quantité');
-  await p.click('.ct__row [data-cart-inc="crunchy-truite-avocat"]');
-  ok((await p.textContent('.ct__row [data-cart-count="crunchy-truite-avocat"]')) === '2', 'Carte : quantité affichée');
+  await p.click('[data-cart-add="crunchy-truite-avocat"]');
+  ok(await p.isVisible('[data-cart-inc="crunchy-truite-avocat"]'), 'Carte : « Ajouter à ma commande » devient un sélecteur de quantité');
+  await p.click('[data-cart-inc="crunchy-truite-avocat"]');
+  ok((await p.textContent('[data-cart-count="crunchy-truite-avocat"]')) === '2', 'Carte : quantité affichée');
   ok((await p.textContent('[data-cart-badge]')) === '2', 'En-tête : compteur à 2');
   // Ouverture du tiroir depuis l'en-tête
   await p.click('.hd__cart');
@@ -67,12 +67,12 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.click('#cart-drawer [data-close-drawer]');
   await p.waitForTimeout(500);
   // Bouton flottant : ouvre « Ma commande » quand elle contient quelque chose
-  await p.click(`.ct__row [data-cart-add="${A.id}"]`, { force: true });
+  await p.click(`[data-cart-add="${A.id}"]`, { force: true });
   const fl = p.locator('[data-floating-wa]');
   ok((await fl.getAttribute('data-open-drawer')) === 'cart-drawer' && (await fl.textContent()).includes(`${A.price} DH`), 'Bouton flottant : « Ma commande · 160 DH » ouvre le tiroir');
   const sum = await p.textContent('[data-cart-summary]');
   ok(sum.includes('1 création') && sum.includes(`${A.price} DH`), 'Carte : récapitulatif « Voir ma commande »', `→ ${sum}`);
-  await p.click(`.ct__row [data-cart-dec="${A.id}"]`, { force: true });
+  await p.click(`[data-cart-dec="${A.id}"]`, { force: true });
   ok((await fl.getAttribute('href')).startsWith('https://wa.me/') && await p.isHidden('[data-cart-summary]'), 'Commande vide : le bouton flottant redevient le lien WhatsApp général');
   await p.close();
 }
@@ -166,20 +166,21 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   ok(await p.evaluate(() => document.documentElement.classList.contains('intro-done')), 'Ouverture : « Passer » la termine');
   await p.reload();
   ok(!(await p.evaluate(() => document.documentElement.classList.contains('has-intro'))), 'Ouverture : une seule fois par session');
-  const n = await p.$$eval('.hx__item:not(.hx__item--all)', (s) => s.length);
-  ok(n === N, `Hero : carte express, ${N} créations commandables — ${n}`);
-  const order = siteOrder.filter((x) => !/epuise/.test(x.badge || '')); // le bandeau ne montre que les créations commandables
-  const names = await p.$$eval('.hx__item-name', (e) => e.map((x) => x.textContent.trim()));
-  const prices = await p.$$eval('.hx__item-price', (e) => e.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
-  ok(names.join('|') === order.map((x) => x.name).join('|'), `Hero : ordre et noms du bandeau → ${names.join(', ')}`);
-  ok(prices.every((pr, i) => pr === `${order[i].price} DH`), `Hero : prix du bandeau → ${prices.join(', ')}`);
-  const first = order[0].id;
-  await p.click(`.hx__item [data-cart-add="${first}"]`);
-  ok((await p.textContent(`.ct__row [data-cart-count="${first}"]`)).trim() === '1', 'Hero : « Ajouter » du bandeau met à jour la commande');
-  await p.click('.hx__all');
-  await p.waitForTimeout(1500);
-  const top = await p.evaluate(() => document.querySelector('#menu').getBoundingClientRect().top);
-  ok(top >= 0 && top < 200, `Hero : « Toute la carte » mène au menu — ${top | 0}px`);
+  const n = await p.$$eval('[data-slide]', (s) => s.length);
+  ok(n === N, `Hero : carte du moment, ${N} créations — ${n}`);
+  await p.waitForTimeout(5600);
+  const idx = await p.$$eval('[data-slide]', (s) => s.findIndex((x) => x.hasAttribute('data-active')));
+  ok(idx === 1, 'Hero : passage automatique à la diapositive suivante');
+  await p.click('[data-slide-toggle]');
+  await p.mouse.move(10, 300);
+  await p.waitForTimeout(5600);
+  const idx2 = await p.$$eval('[data-slide]', (s) => s.findIndex((x) => x.hasAttribute('data-active')));
+  ok(idx2 === 1, 'Hero : le bouton pause arrête le défilement');
+  await p.click('[data-slide-go="2"]');
+  const name = await p.$eval('[data-slide][data-active] .hx__cap-name', (e) => e.textContent.trim());
+  const price = await p.$eval('[data-slide][data-active] .hx__cap-price', (e) => e.textContent.trim());
+  const H = siteOrder.filter((x) => !/epuise/.test(x.badge || ''))[2]; // le hero ne montre que les créations commandables
+  ok(name === H.name && price === `${H.price} DH`, `Hero : repère cliquable → ${name} · ${price}`);
   await p.close();
 }
 

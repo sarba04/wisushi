@@ -58,7 +58,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     {gallery.length > 1 && <div class="ct__gal-bar" aria-hidden="true"><span data-gal-bar></span></div>}
     </div>
 
-    <div class="ct__menu print-frame" id="menu" aria-labelledby="ct-menu-title">
+    <div class="ct__menu" aria-labelledby="ct-menu-title">
       {/* En-tête éditorial : label, titre, phrase d'introduction, renvoi discret vers la carte complète sur WhatsApp. */}
       <header class="ct__mhead" data-reveal>
         <div class="ct__mhead-title">
@@ -243,7 +243,7 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   }
 
   /* ===== Le menu : carte typographique. Aucune photo par création ; le nom domine, le prix s'aligne à droite. ===== */
-  .ct__menu { scroll-margin-top: calc(var(--header-h) + var(--space-5)); --price-col: 10.5rem; max-width: 1040px; margin: clamp(88px, 11vw, 168px) auto 0; }
+  .ct__menu { --price-col: 10.5rem; max-width: 1040px; margin: clamp(88px, 11vw, 168px) auto 0; }
 
   /* En-tête : label + titre à gauche, introduction et renvoi WhatsApp à droite, sur un filet fin. */
   .ct__mhead { display: grid; gap: var(--space-4); padding-bottom: var(--space-5); border-bottom: var(--hairline) solid var(--brun-900); position: relative; }
@@ -266,7 +266,6 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 
   /* Une création. Mobile : nom | prix, puis pièces, composition, actions. Ordinateur : nom ……… prix, puis texte | actions sous le prix. */
   .ct__list { display: grid; margin: 0; padding: 0; list-style: none; }
-  .ct__row:last-child { border-bottom: 0; padding-bottom: 0; }
   .ct__row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'flag' 'line' 'info' 'actions';
     row-gap: var(--space-2); padding: var(--space-6) 0 var(--space-5); border-bottom: var(--hairline) solid var(--rule);
     scroll-margin-top: calc(var(--header-h) + var(--space-10, 80px)); }

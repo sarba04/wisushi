@@ -81,19 +81,3 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   background: url('/assets/ambiance/texture-kraft.webp') center / cover;
   mix-blend-mode: overlay; opacity: 0.22;
 }
-
-/* Cadre « carte imprimée » : double filet sable (le second en retrait) et angles marqués.
-   Sert aux blocs qui doivent se lire comme une carte de restaurant (le menu, le bloc de commande). */
-.print-frame { --pf-line: color-mix(in srgb, var(--sable-300) 85%, transparent); --pf-inset: 8px; --pf-pad: clamp(20px, 4vw, 64px);
-  position: relative; padding: var(--pf-pad); border: var(--hairline) solid var(--pf-line); }
-.print-frame::before { content: ''; position: absolute; inset: var(--pf-inset); pointer-events: none;
-  border: var(--hairline) solid color-mix(in srgb, var(--sable-300) 45%, transparent); }
-.print-frame::after { content: ''; position: absolute; inset: -5px; pointer-events: none; --c: var(--brun-900); --l: 18px; --w: 1.5px;
-  background:
-    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 0 0 / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 100% 0 / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 0 100% / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--w), linear-gradient(var(--c), var(--c)) 100% 100% / var(--w) var(--l);
-  background-repeat: no-repeat; }
-[data-theme='dark'] .print-frame::after, .print-frame--dark::after { --c: var(--sable-300); }
-@media (max-width: 767px) { .print-frame { --pf-inset: 6px; --pf-pad: 20px 18px; } }

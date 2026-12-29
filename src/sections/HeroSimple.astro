@@ -5,7 +5,7 @@
  * Mobile : la photo en bandeau horizontal sous l'en-tête ; le titre chevauche son bord bas, puis l'accroche,
  *          les actions, les faits et la carte du moment, sur fond brun.
  * Ordinateur : la photo couvre tout l'écran ; un voile brun à gauche et en bas porte le titre, l'accroche et les actions ;
- *          la carte express (toutes les créations, nom · prix · ajout) ferme la page.
+ *          la carte du moment est posée en bas à droite ; les faits ferment la page.
  * Photo : 'hero' dans src/lib/image.ts (les mains qui étalent l'attiéké sur la nori, en horizontal). Jamais de visage.
  *
  * Mouvement : la photo se dévoile de bas en haut et dézoome, le titre arrive ligne par ligne, légère profondeur au pointeur.
@@ -17,8 +17,7 @@ import Icon from '../components/Icon.astro';
 import { t, lines, d } from '../content/i18n';
 import { photoSrc, photoSrcset, photoSize } from '../lib/image';
 import { getOrderableProducts } from '../lib/products';
-import { site, hasWhatsApp } from '../config/site';
-import CartControl from '../components/CartControl.astro';
+import { site } from '../config/site';
 
 const live = await getOrderableProducts(); // épuisés exclus, vedettes en premier
 const shown = live; // texte seul : la photo n'est plus requise
@@ -60,25 +59,43 @@ const facts = [
       </div>
     </div>
 
-    {/* Carte express (inspiration « tasting bar ») : toutes les créations en une ligne, nom · prix · ajout. Données réelles uniquement. */}
-    <nav class="hx__band" aria-label={t('hero.bandLabel')}>
-      <p class="hx__band-head"><span class="hx__band-title" set:html={t('hero.bandTitle')} /><span class="hx__band-facts">{facts.join(' · ')}</span></p>
-      <ol class="hx__band-list" role="list" style={`--n:${shown.length}`}>
-        {shown.map((p, i) => (
-          <li class="hx__item" style={`--i:${i}`} data-featured={p.featured ? '' : undefined}>
-            <a class="hx__item-link" href={`#creation-${p.id}`}>
-              {p.featured && <span class="hx__item-feat">{t('carte.featured')}</span>}
-              <span class="hx__item-name">{p.name}</span>
-              <span class="hx__item-meta"><span>{t('signatures.pieces', { n: p.pieces })}</span><span class="hx__item-price tabular">{p.price}<small> {p.currency}</small></span></span>
+    <ul class="hx__facts" role="list">
+      {facts.map((f, i) => <li style={`--i:${i}`}>{f}</li>)}
+    </ul>
+
+    {shown.length > 0 && (
+      <div class="hx__menu" data-slides role="region" aria-roledescription="carrousel" aria-label={t('hero.slidesLabel')}>
+        <p class="hx__menu-head" aria-hidden="true"><span>{t('hero.menuLabel')}</span><span class="tabular">{t('hero.menuCount', { n: shown.length })}</span></p>
+        <div class="hx__track" data-slide-live aria-live="off">
+          {shown.map((p, i) => (
+            <div class="hx__slide" data-slide {...(i === 0 ? { 'data-active': '' } : { inert: true })}
+              role="group" aria-roledescription="diapositive" aria-label={t('hero.slideLabel', { n: i + 1, total: shown.length })}>
+            <a class="hx__link" href={`#creation-${p.id}`}>
+              <span class="hx__info">
+                {p.featured && <span class="hx__feat">{t('carte.featured')}</span>}
+                <span class="hx__cap-text">{p.pieces} pièces</span>
+                <span class="hx__cap-name">{p.name}</span>
+                <span class="hx__cap-price tabular">{p.price} {p.currency}</span>
+                <span class="hx__cap-go">{t('hero.productView')}<Icon name="arrow" size={16} /></span>
+              </span>
             </a>
-            {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
-          </li>
-        ))}
-        <li class="hx__item hx__item--all">
-          <a class="hx__all" href="#menu"><span set:html={t('hero.bandAll')} /><Icon name="arrow-down" size={18} /></a>
-        </li>
-      </ol>
-    </nav>
+            </div>
+          ))}
+        </div>
+        <div class="hx__controls" data-slide-controls hidden>
+          <div class="hx__dots">
+            {shown.map((p, i) => (
+              <button type="button" class="hx__dot" data-slide-go={i} aria-label={t('hero.slideGo', { name: p.name })} {...(i === 0 ? { 'aria-current': 'true' } : {})}><span class="hx__dot-fill"></span></button>
+            ))}
+          </div>
+          <button type="button" class="hx__toggle" data-slide-toggle aria-label={t('hero.pause')} data-label-pause={t('hero.pause')} data-label-play={t('hero.play')}>
+            <svg class="hx__ico-pause" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <svg class="hx__ico-play" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+          </button>
+        </div>
+      </div>
+    )}
+
   </div>
 </section>
 
@@ -91,6 +108,66 @@ const facts = [
     new MutationObserver((_, o) => { if (h.classList.contains('intro-done')) { o.disconnect(); fn(); } })
       .observe(h, { attributes: true, attributeFilter: ['class'] });
   };
+
+  /* — La carte du moment : défilement automatique, accessible et économe — */
+  const root = document.querySelector<HTMLElement>('[data-slides]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-slide-go]')];
+    const toggle = root.querySelector<HTMLButtonElement>('[data-slide-toggle]')!;
+    const liveRegion = root.querySelector<HTMLElement>('[data-slide-live]')!;
+    let index = 0;
+    let userPaused = reduce; // mouvement réduit : rien ne défile tout seul
+    let hover = false, focus = false, visible = true;
+    const preload = (s?: HTMLElement) => s?.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+
+    const state = () => {
+      root.toggleAttribute('data-paused', userPaused || hover || focus || !visible || document.hidden);
+      toggle.setAttribute('aria-label', userPaused ? toggle.dataset.labelPlay! : toggle.dataset.labelPause!);
+      toggle.toggleAttribute('data-playing', !userPaused);
+      liveRegion.setAttribute('aria-live', userPaused ? 'polite' : 'off');
+    };
+    const go = (n: number) => {
+      const prev = index;
+      index = (n + slides.length) % slides.length;
+      if (index === prev) return;
+      slides.forEach((s, k) => {
+        s.toggleAttribute('data-active', k === index);
+        s.toggleAttribute('data-prev', k === prev);
+        s.inert = k !== index;
+      });
+      dots.forEach((dot, k) => {
+        if (k === index) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
+        dot.toggleAttribute('data-done', k < index);
+      });
+      const fill = dots[index]?.firstElementChild as HTMLElement | null;
+      if (fill) { fill.style.animation = 'none'; void fill.offsetWidth; fill.style.animation = ''; }
+      preload(slides[(index + 1) % slides.length]);
+    };
+    dots.forEach((dot, k) => dot.firstElementChild?.addEventListener('animationend', () => { if (k === index) go(index + 1); }));
+    dots.forEach((dot, k) => dot.addEventListener('click', () => { preload(slides[k]); go(k); }));
+    toggle.addEventListener('click', () => { userPaused = !userPaused; state(); });
+    root.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') { hover = true; state(); } });
+    root.addEventListener('pointerleave', () => { hover = false; state(); });
+    root.addEventListener('focusin', () => { focus = true; state(); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { focus = false; state(); } });
+    document.addEventListener('visibilitychange', state);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; state(); }, { threshold: 0.2 }).observe(root);
+    root.querySelector('.hx__dots')?.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
+      e.preventDefault();
+      go(index + (k === 'ArrowRight' ? 1 : -1));
+      dots[index].focus();
+    });
+    root.querySelector<HTMLElement>('[data-slide-controls]')!.hidden = false;
+    root.setAttribute('data-ready', '');
+    root.setAttribute('data-wait', '');
+    whenIntroDone(() => root.removeAttribute('data-wait'));
+    state();
+    const later = () => setTimeout(() => preload(slides[1]), 1200);
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+  }
 
   /* — Profondeur au pointeur (desktop, pointeur fin) : le panneau suit, l'image glisse à l'opposé — */
   const frame = document.querySelector<HTMLElement>('[data-tilt]');
@@ -117,7 +194,7 @@ const facts = [
   .hx { position: relative; isolation: isolate; overflow: clip; background: var(--brun-950); color: var(--ivoire-100); --hx-dur: 4.6s;
     /* Le hero passe sous l'en-tête transparent : la photo commence en haut de l'écran. */
     margin-top: calc(-1 * var(--header-h)); }
-  .hx__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .hx__grid { position: relative; display: grid; }
 
   /* La photo plein écran */
   .hx__visual { position: relative; grid-row: 1; margin: 0; height: calc(var(--header-h) + 72vw); }
@@ -150,47 +227,59 @@ const facts = [
 
   /* Phrase d'accroche (quoi / comment / pourquoi nous) et faits */
   .hx__lede { max-width: 34em; margin: 0; font-size: var(--fs-body); line-height: 1.55; color: var(--sable-200); text-wrap: pretty; }
-  /* ——— Carte express : un bandeau à filets fins, comme une carte de dégustation ——— */
-  .hx__band { position: relative; z-index: 3; min-width: 0; margin: var(--space-6) var(--page-margin) var(--space-8); }
-  .hx__band-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-3); }
-  .hx__band-title { font-family: var(--font-display); font-weight: 500; font-size: 1.375rem; line-height: 1.1; color: var(--ivoire-100); }
-  .hx__band-title :global(em) { color: var(--sable-300); }
-  .hx__band-facts { font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sable-300); }
-  .hx__band-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 72%); margin: 0 calc(-1 * var(--page-margin)); padding: 0 var(--page-margin);
-    list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-margin); scrollbar-width: none; }
-  .hx__band-list::-webkit-scrollbar { display: none; }
-  .hx__item { position: relative; display: grid; align-content: space-between; gap: var(--space-4); min-height: 148px; padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
-    scroll-snap-align: start; border: var(--hairline) solid rgb(214 180 138 / 0.32); background: rgb(38 20 10 / 0.72); }
-  .hx__item + .hx__item { border-left: 0; }
-  .hx__item-link { display: grid; gap: 6px; color: inherit; text-decoration: none; }
-  .hx__item-link::after { content: ''; position: absolute; inset: 0; z-index: 0; }
-  .hx__item :global(.cc) { position: relative; z-index: 1; justify-self: start; --h: 40px; }
-  .hx__item :global(.cc__add) { width: auto; padding-inline: 12px 14px; border-radius: 999px; border-color: rgb(247 233 216 / 0.45); color: var(--ivoire-100); font-size: 0.8125rem; }
-  .hx__item :global(.cc__step) { width: 120px; border-radius: 999px; background: var(--ivoire-100); color: var(--brun-900); }
-  .hx__item-feat { justify-self: start; font-family: var(--font-display); font-style: italic; font-size: 1rem; line-height: 1; color: var(--orange-500); }
-  .hx__item-name { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 1.05; color: var(--ivoire-100); text-wrap: balance;
-    background: linear-gradient(var(--orange-500), var(--orange-500)) 0 100% / 0 1px no-repeat; transition: background-size var(--dur-ui) var(--ease-out); justify-self: start; }
-  .hx__item-meta { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font-size: var(--fs-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sable-300); }
-  .hx__item-price { font-family: var(--font-display); font-size: 1.375rem; letter-spacing: 0; text-transform: none; color: var(--ivoire-100); }
-  .hx__item-price small { font-family: var(--font-text); font-size: 0.625rem; font-weight: 600; letter-spacing: 0.12em; color: var(--sable-300); }
-  .hx__item[data-featured]::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--orange-500); }
-  .hx__item-link:hover .hx__item-name { background-size: 100% 1px; }
-  .hx__item-link:focus-visible { outline: none; }
-  .hx__item:has(.hx__item-link:focus-visible) { outline: 2px solid var(--orange-500); outline-offset: -2px; }
-  .hx__item--all { padding: 0; background: var(--ivoire-100); border-color: var(--ivoire-100); min-width: 0; }
-  .hx__all { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); height: 100%; padding: var(--space-4);
-    color: var(--brun-900); text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.375rem; line-height: 1.1; }
-  .hx__all :global(em) { font-style: italic; }
-  .hx__all :global(svg) { flex: none; color: var(--orange-text); transition: transform var(--dur-micro) var(--ease-out); }
-  .hx__all:hover { background: var(--ivoire-50); }
-  .hx__all:hover :global(svg) { transform: translateY(3px); }
-  .hx__all:focus-visible { outline: 2px solid var(--ivoire-100); outline-offset: -4px; }
+  .hx__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-6) var(--page-margin) 0; list-style: none;
+    font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sable-300); }
+  .hx__facts li { display: flex; align-items: center; gap: var(--space-4); }
+  .hx__facts li + li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--orange-500); }
+
+  /* La carte du moment */
+  .hx__menu { position: relative; z-index: 3; margin: var(--space-5) var(--page-margin) var(--space-8); padding: var(--space-4);
+    border: var(--hairline) solid rgb(214 180 138 / 0.28); border-radius: var(--radius-card);
+    background: linear-gradient(160deg, rgb(58 31 15 / 0.92), rgb(38 20 10 / 0.92)); }
+  .hx__menu-head { display: flex; justify-content: space-between; margin: 0 0 var(--space-3); font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sable-300); }
+  .hx__menu-head span:first-child { color: var(--ivoire-100); }
+  .hx__track { display: grid; }
+  .hx__slide { grid-area: 1 / 1; }
+  /* Texte seul (demande du client) : aucune photo n'est rattachée au nom d'une création. */
+  .hx__link { display: grid; color: inherit; text-decoration: none; }
+  .hx__slide:not([data-active]):not([data-prev]) { visibility: hidden; }
+  .hx__slide[data-active] { z-index: 2; }
+  .hx__info { display: grid; gap: 2px; justify-items: start; }
+  .hx__feat { display: inline-flex; align-items: center; justify-self: start; width: fit-content; min-height: 26px; margin-bottom: 4px; padding: 2px 18px 3px 10px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); background: var(--orange-500); color: var(--brun-900);
+    font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.0625rem; line-height: 1; }
+  .hx__cap-text { font-size: var(--fs-eyebrow); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sable-300); }
+  .hx__cap-name { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.05; }
+  .hx__cap-price { margin-top: 2px; font-weight: 600; color: var(--ivoire-100); }
+  .hx__cap-go { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; font-size: var(--fs-small); color: var(--sable-200); }
+  .hx__cap-go :global(svg) { transition: transform var(--dur-micro) var(--ease-out); }
+  .hx__link:hover .hx__cap-go :global(svg) { transform: translateX(4px); }
+  .hx__link:hover .hx__cap-name { text-decoration: underline; text-decoration-color: var(--orange-500); text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
+  .hx__link:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 4px; border-radius: 4px; }
+
+  .hx__controls { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+  .hx__controls[hidden] { display: none; }
+  .hx__dots { flex: 1; display: flex; gap: 6px; }
+  .hx__dot { flex: 1; position: relative; height: var(--tap); min-width: 24px; padding: 0; background: none; border: 0; cursor: pointer; }
+  .hx__dot::before, .hx__dot-fill { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; }
+  .hx__dot::before { background: rgb(247 233 216 / 0.22); }
+  .hx__dot-fill { background: var(--orange-500); transform: scaleX(0); transform-origin: left; }
+  .hx__dot[data-done] .hx__dot-fill, .hx__dot[aria-current] .hx__dot-fill { transform: scaleX(1); }
+  .hx__menu[data-ready] .hx__dot[aria-current] .hx__dot-fill { animation: hx-fill var(--hx-dur) linear both; }
+  .hx__menu[data-ready]:is([data-paused], [data-wait]) .hx__dot[aria-current] .hx__dot-fill { animation-play-state: paused; }
+  .hx__dot:focus-visible, .hx__toggle:focus-visible { outline: 2px solid var(--orange-500); outline-offset: 2px; }
+  .hx__toggle { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%;
+    border: var(--hairline) solid rgb(247 233 216 / 0.35); background: none; color: var(--ivoire-100); cursor: pointer;
+    transition: background var(--dur-micro) var(--ease-out); }
+  .hx__toggle:hover { background: rgb(247 233 216 / 0.08); }
+  .hx__ico-play, .hx__toggle[data-playing] .hx__ico-pause { display: block; }
+  .hx__ico-pause, .hx__toggle[data-playing] .hx__ico-play { display: none; }
 
   /* Petites tablettes : la photo garde la hauteur de l'écran, les repères passent sur trois colonnes. */
   @media (min-width: 640px) and (max-width: 1023px) {
     .hx__copy { max-width: 40rem; }
     .hx__ctas { grid-template-columns: auto auto; justify-content: start; }
-    .hx__band-list { grid-auto-columns: minmax(240px, 44%); }
+    .hx__menu { max-width: 34rem; }
   }
 
   /* ———————————————— Ordinateur : la photo plein cadre ———————————————— */
@@ -217,10 +306,12 @@ const facts = [
     .hx__lede { max-width: 30rem; font-size: 1.125rem; color: var(--ivoire-100); }
     .hx__ctas { grid-template-columns: auto auto; justify-content: start; }
 
-    .hx__copy { grid-column: 1 / 9; }
-    .hx__band { grid-column: 1 / -1; grid-row: 2; margin: 0 0 var(--space-7); }
-    .hx__band-list { grid-auto-flow: initial; grid-template-columns: repeat(var(--n), minmax(0, 1fr)) minmax(0, 0.8fr); margin: 0; padding: 0; overflow: visible;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .hx__facts { position: relative; z-index: 3; grid-column: 1 / -1; grid-row: 2; padding: var(--space-5) 0 var(--space-6);
+      border-top: var(--hairline) solid rgb(214 180 138 / 0.3); }
+    .hx__menu { grid-column: 9 / 13; grid-row: 1; align-self: end; justify-self: end; width: min(100%, 340px); margin: 0 0 var(--space-8); padding: var(--space-4);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgb(38 20 10 / 0.7);
+      box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55); }
+    .hx__cap-name { font-size: 1.9rem; }
   }
 
   /* ———————————————— Mouvement ———————————————— */
@@ -232,10 +323,15 @@ const facts = [
   :global(html.motion)  .hx__eyebrow { animation: hx-fade 0.9s var(--ease-out) 0.25s both; }
   :global(html.motion) .hx__ctas { animation: hx-fade 0.9s var(--ease-out) 0.75s both; }
   :global(html.motion) .hx__lede { animation: hx-fade 0.9s var(--ease-out) 0.62s both; }
-  :global(html.motion) .hx__band-head { animation: hx-fade 0.9s var(--ease-out) 0.85s both; }
-  :global(html.motion) .hx__item { animation: hx-rise 1s var(--ease-out) both; animation-delay: calc(0.95s + var(--i, 4) * 0.07s); }
-  :global(html.has-intro:not(.intro-done)) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__band-head, .hx__item) {
+  :global(html.motion) .hx__facts { animation: hx-fade 0.9s var(--ease-out) 0.95s both; }
+  :global(html.motion) .hx__menu { animation: hx-rise 1.1s var(--ease-out) 0.9s both; }
+  :global(html.has-intro:not(.intro-done)) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__facts, .hx__menu) {
     animation-play-state: paused; }
+
+  /* Carte du moment : l'image se dévoile en volet, le texte monte. */
+  .hx__menu[data-ready] .hx__slide[data-active] .hx__info > * { animation: hx-fade 0.6s var(--ease-out) both; animation-delay: calc(0.15s + var(--k, 0) * 0.06s); }
+  .hx__menu[data-ready] .hx__slide[data-prev] { animation: hx-out 0.5s var(--ease-out) both; }
+  .hx__info > :nth-child(2) { --k: 1; } .hx__info > :nth-child(3) { --k: 2; } .hx__info > :nth-child(4) { --k: 3; }
 
   @keyframes hx-unveil { from { clip-path: inset(18% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes hx-zoom { from { transform: scale(1.16); } }
@@ -248,7 +344,9 @@ const facts = [
   @keyframes hx-out { to { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(html) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__band-head, .hx__item) { animation: none !important; }
+    :global(html) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__facts, .hx__menu, .hx__info > *) { animation: none !important; }
+    .hx__menu[data-ready] .hx__slide[data-active] { animation: hx-cross 0.2s linear both; }
     .hx__frame, .hx__pic { transform: none; }
+    @keyframes hx-cross { from { opacity: 0; } }
   }
 </style>
