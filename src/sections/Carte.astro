@@ -19,18 +19,6 @@ import { getGallery } from '../lib/gallery';
 const items = await getAvailableProducts();
 const gallery = await getGallery();
 const waGeneral = buildWhatsAppLink();
-/* Rubriques : uniquement celles saisies dans /admin (aucune n'est inventée). Ordre = ordre d'apparition. */
-const groups: { name: string; slug: string; items: typeof items }[] = [];
-for (const p of items) {
-  const name = p.category ?? '';
-  let g = groups.find((x) => x.name === name);
-  if (!g) groups.push((g = { name, slug: name ? `rubrique-${name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` : 'rubrique-carte', items: [] }));
-  g.items.push(p);
-}
-const named = groups.filter((g) => g.name);
-const showCats = named.length >= 2;
-const countLabel = (n: number) => { const [one, many] = t('carte.catCount').split('|'); return (n > 1 ? many : one).replace('{n}', String(n)); };
-let rowIndex = 0;
 const prices = items.map((p) => p.price);
 const min = Math.min(...prices), max = Math.max(...prices);
 const samePieces = items.every((p) => p.pieces === items[0]?.pieces);
@@ -70,21 +58,14 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     {gallery.length > 1 && <div class="ct__gal-bar" aria-hidden="true"><span data-gal-bar></span></div>}
     </div>
 
-    {/* Passage de la sélection photographique à la carte complète : filet, monogramme officiel, filet. */}
-    <div class="ct__break" aria-hidden="true">
-      <span class="ct__break-rule rule-draw" data-reveal-rule></span>
-      <img src="/assets/brand/03_monogramme_WT.svg" alt="" width="40" height="40" class="ct__break-mark" loading="lazy" />
-      <span class="ct__break-rule ct__break-rule--r rule-draw" data-reveal-rule></span>
-    </div>
-
     <div class="ct__menu" aria-labelledby="ct-menu-title">
-      {/* En-tête éditorial : grand titre à gauche ; introduction et renvoi WhatsApp dans une colonne à droite. */}
-      <header class="ct__mhead">
+      {/* En-tête éditorial : label, titre, phrase d'introduction, renvoi discret vers la carte complète sur WhatsApp. */}
+      <header class="ct__mhead" data-reveal>
         <div class="ct__mhead-title">
-          <p class="eyebrow ct__mkicker" data-reveal {...d('carte.menuKicker')}>{t('carte.menuKicker')}</p>
-          <h3 class="ct__mtitle" id="ct-menu-title" data-reveal="lines"><span class="line"><span set:html={t('carte.menuTitle')} /></span></h3>
+          <p class="eyebrow ct__mkicker" {...d('carte.menuKicker')}>{t('carte.menuKicker')}</p>
+          <h3 class="ct__mtitle" id="ct-menu-title" set:html={t('carte.menuTitle')} />
         </div>
-        <div class="ct__mhead-aside" data-reveal style="--i:2">
+        <div class="ct__mhead-aside">
           <p class="ct__mintro" {...d('carte.menuIntro')}>{t('carte.menuIntro')}</p>
           {waGeneral && (
             <a class="ct__mwa" href={waGeneral} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="menu" data-product="general" {...d('carte.menuWa')}>
@@ -94,77 +75,56 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
         </div>
       </header>
 
-      {showCats && (
-        <nav class="ct__cats" aria-label={t('carte.catNav')} data-cats>
-          <ul class="ct__cats-list" role="list">
-            {named.map((g, i) => (
-              <li><a class="ct__cat" href={`#${g.slug}`} data-cat-link={g.slug} aria-current={i === 0 ? 'true' : undefined}>
-                <span>{g.name}</span><sup class="tabular">{g.items.length}</sup>
-              </a></li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
-      {/* En-têtes de colonnes (ordinateur) : la carte se lit comme un tableau imprimé. */}
-      <p class="ct__cols" aria-hidden="true"><span>{t('carte.colName')}</span><span>{t('carte.colPieces')}</span><span>{t('carte.colPrice')}</span><span></span></p>
-
-      {groups.map((g) => (
-        <section class="ct__group" id={g.slug} data-cat-group={g.slug} aria-labelledby={g.name ? `${g.slug}-t` : 'ct-menu-title'}>
-          {g.name && (
-            <header class="ct__ghead" data-reveal>
-              <h4 class="ct__gname" id={`${g.slug}-t`}>{g.name}</h4>
-              <span class="ct__gcount">{countLabel(g.items.length)}</span>
-            </header>
-          )}
-          <ol class="ct__list" role="list">
-            {g.items.map((p) => {
-              const wa = buildWhatsAppLink(p);
-              const i = rowIndex++;
-              return (
-              <li class="ct__row" style={`--i:${i % 4}`} data-sold-out={p.soldOut ? '' : undefined} data-featured={p.featured ? '' : undefined}
-                id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
-                <StatusBadges featured={p.featured} soldOut={p.soldOut} size="sm" class="ct__flag" />
-                <h5 class="ct__name" id={`ct-${p.id}`}>
-                  <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
-                  {p.featured && (
-                    <svg class="ct__swash" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M3 15.5C58 9.2 132 6.4 214 6.9c66 .4 128 2.6 183 5.6l-1.4 4.1c-58-2.4-118-3.9-182-3.7-80 .3-150 3.4-208 8.2z" fill="currentColor" />
-                    </svg>
-                  )}
-                </h5>
-                <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
-                <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
-                {p.description && (
-                  <div class="ct__compo" data-compo>
-                    <div class="ct__desc-wrap" id={`desc-${p.id}`} data-compo-body>
-                      <p class="ct__desc">{p.description}</p>
-                    </div>
-                    <button type="button" class="ct__more" data-compo-toggle aria-controls={`desc-${p.id}`} aria-expanded="false" hidden
-                      data-more={t('carte.compoMore')} data-less={t('carte.compoLess')}>
-                      <span data-compo-label>{t('carte.compoMore')}</span><span class="ct__more-ico" aria-hidden="true"></span>
-                    </button>
-                  </div>
+      <ol class="ct__list" role="list">
+        {items.map((p, i) => {
+          const wa = buildWhatsAppLink(p);
+          return (
+          <li class="ct__row" style={`--i:${i}`} data-sold-out={p.soldOut ? '' : undefined} data-featured={p.featured ? '' : undefined}
+            id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
+            <StatusBadges featured={p.featured} soldOut={p.soldOut} size="sm" class="ct__flag" />
+            <div class="ct__line">
+              <h4 class="ct__name" id={`ct-${p.id}`}>
+                <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
+                {p.featured && (
+                  <svg class="ct__swash" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M3 15.5C58 9.2 132 6.4 214 6.9c66 .4 128 2.6 183 5.6l-1.4 4.1c-58-2.4-118-3.9-182-3.7-80 .3-150 3.4-208 8.2z" fill="currentColor" />
+                  </svg>
                 )}
-                {p.soldOut ? (
-                  <p class="ct__out">{t('carte.soldOutNote')}</p>
-                ) : (
-                  <div class="ct__actions">
-                    {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
-                    {wa && (
-                      <a class="ct__direct" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="card" data-product={p.id}
-                        aria-label={t('signatures.orderAria', { name: p.name })}>
-                        <Icon name="whatsapp" size={15} /><span>{t('carte.orderShort')}</span>
-                      </a>
-                    )}
+              </h4>
+              <span class="ct__leader" aria-hidden="true"></span>
+              <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
+            </div>
+            <div class="ct__info">
+              <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
+              {p.description && (
+                <div class="ct__compo" data-compo>
+                  <div class="ct__desc-wrap" id={`desc-${p.id}`} data-compo-body>
+                    <p class="ct__desc">{p.description}</p>
                   </div>
+                  <button type="button" class="ct__more" data-compo-toggle aria-controls={`desc-${p.id}`} aria-expanded="false" hidden
+                    data-more={t('carte.compoMore')} data-less={t('carte.compoLess')}>
+                    <span data-compo-label>{t('carte.compoMore')}</span><span class="ct__more-ico" aria-hidden="true"></span>
+                  </button>
+                </div>
+              )}
+            </div>
+            {p.soldOut ? (
+              <p class="ct__out">{t('carte.soldOutNote')}</p>
+            ) : (
+              <div class="ct__actions">
+                {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
+                {wa && (
+                  <a class="ct__direct" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="card" data-product={p.id}
+                    aria-label={t('signatures.orderAria', { name: p.name })}>
+                    <Icon name="whatsapp" size={16} /><span>{t('carte.orderShort')}</span>
+                  </a>
                 )}
-              </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
+              </div>
+            )}
+          </li>
+          );
+        })}
+      </ol>
     </div>
 
     <div class="ct__foot">
@@ -237,10 +197,8 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .ct__kicker { color: var(--orange-text); }
   .ct__title { margin: var(--space-3) 0 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(3rem, 8vw, 7.5rem); line-height: 0.92; letter-spacing: -0.03em; }
   .ct__title :global(em) { color: var(--orange-text); }
-  /* Faits clés en petites capitales, séparés par des filets fins (lecture « fiche technique »). */
-  .ct__meta { display: flex; flex-wrap: wrap; margin: 0; font: 500 0.75rem / 1.3 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
-  .ct__meta span { padding: var(--space-2) var(--space-4); border-left: var(--hairline) solid var(--sable-300); }
-  .ct__meta span:first-child { padding-left: 0; border-left: 0; }
+  .ct__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--fs-small); color: var(--fg-muted); }
+  .ct__meta span + span::before { content: '· '; }
   .ct__lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-top: var(--space-5); }
   .ct__intro { max-width: 56ch; color: var(--fg-muted); }
   .ct__share, .pd__share { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4);
@@ -284,138 +242,106 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .ct__gallery[data-shots='5'] .ct__shot:nth-child(5) { grid-column: 3 / 11; grid-row: 5 / 7; }
   }
 
-  /* ===== La carte complète : composition typographique, lue comme une carte imprimée. =====
-     Ordinateur : 4 colonnes fixes (création | pièces | prix | action) → prix toujours sur la même verticale.
-     Mobile : nom | prix, puis pièces, composition, actions. */
-  .ct__break { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-5); margin: clamp(88px, 11vw, 168px) 0 0; }
-  .ct__break-rule { height: var(--hairline); background: var(--brun-900); transform-origin: right; }
-  .ct__break-rule--r { transform-origin: left; }
-  .ct__break-mark { width: 40px; height: 40px; }
+  /* ===== Le menu : carte typographique. Aucune photo par création ; le nom domine, le prix s'aligne à droite. ===== */
+  .ct__menu { --price-col: 10.5rem; max-width: 1040px; margin: clamp(88px, 11vw, 168px) auto 0; }
 
-  .ct__menu { --c-pieces: 7rem; --c-price: 7.5rem; --c-act: 10.5rem; --bleed: 12px; max-width: 1080px; margin: clamp(56px, 7vw, 104px) auto 0; }
-
-  /* En-tête : titre très présent, colonne d'introduction alignée sur sa ligne de base. */
-  .ct__mhead { display: grid; gap: var(--space-4); padding-bottom: clamp(32px, 4vw, 56px); }
-  .ct__mkicker { margin: 0 0 var(--space-3); color: var(--orange-text); }
-  .ct__mtitle { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(3.25rem, 8.5vw, 7rem); line-height: 0.9; letter-spacing: -0.03em; }
+  /* En-tête : label + titre à gauche, introduction et renvoi WhatsApp à droite, sur un filet fin. */
+  .ct__mhead { display: grid; gap: var(--space-4); padding-bottom: var(--space-5); border-bottom: var(--hairline) solid var(--brun-900); position: relative; }
+  .ct__mhead::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 56px; height: 2px; background: var(--orange-500); }
+  .ct__mkicker { margin: 0 0 var(--space-2); color: var(--orange-text); }
+  .ct__mtitle { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.5rem, 5.2vw, 4.25rem); line-height: 0.95; letter-spacing: -0.02em; }
   .ct__mtitle :global(em) { font-style: italic; }
-  .ct__mintro { margin: 0; max-width: 38ch; font-size: var(--fs-small); line-height: 1.65; color: var(--fg-muted); }
+  .ct__mintro { margin: 0; max-width: 40ch; font-size: var(--fs-small); line-height: 1.6; color: var(--fg-muted); }
   .ct__mwa { display: inline; padding-block: 12px; color: var(--fg); font: 500 var(--fs-small) / 1.5 var(--font-text);
     text-decoration: underline; text-decoration-color: var(--sable-300); text-underline-offset: 0.35em; text-decoration-thickness: 1px;
     transition: text-decoration-color var(--dur-micro) var(--ease-out); }
+  .ct__mwa :global(svg) { display: inline-block; vertical-align: -0.15em; margin-left: 4px; }
   .ct__mwa:hover { text-decoration-color: var(--orange-500); }
-  .ct__mwa :global(svg) { display: inline-block; vertical-align: -0.15em; margin-left: 4px; color: var(--orange-text); transition: transform var(--dur-micro) var(--ease-out); }
+  .ct__mwa :global(svg) { flex: none; color: var(--orange-text); transition: transform var(--dur-micro) var(--ease-out); }
   .ct__mwa:hover :global(svg) { transform: translate(2px, -2px); }
   @media (min-width: 768px) {
-    .ct__mhead { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); align-items: end; column-gap: var(--space-8); }
-    .ct__mhead-aside { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-3) 0 0.5em var(--space-5); border-left: var(--hairline) solid var(--sable-300); }
+    .ct__mhead { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); align-items: end; column-gap: var(--space-8); padding-bottom: var(--space-6); }
+    .ct__mhead-aside { display: grid; gap: var(--space-2); justify-items: start; padding-bottom: 0.4em; }
   }
 
-  /* Navigation des rubriques : texte seul, le filet orange (motif du logo) marque la rubrique lue. Collante, défilable au pouce. */
-  .ct__cats { position: sticky; top: calc(var(--header-h) - 1px); z-index: 5; margin-inline: calc(var(--bleed) * -1); padding-inline: var(--bleed);
-    background: var(--ivoire-50); border-block: var(--hairline) solid var(--rule); transition: top var(--dur-ui) var(--ease-out); }
-  :global(.hd[data-hidden]) ~ :global(main) .ct__cats { top: 0; }
-  .ct__cats-list { display: flex; gap: var(--space-6); margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-  .ct__cats-list::-webkit-scrollbar { display: none; }
-  .ct__cat { position: relative; display: inline-flex; align-items: baseline; gap: 6px; min-height: 52px; padding-top: 16px; white-space: nowrap; scroll-snap-align: start;
-    color: var(--fg-muted); font: 500 0.8125rem / 1 var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }
-  .ct__cat sup { font-size: 0.625rem; letter-spacing: 0; color: var(--orange-text); }
-  .ct__cat::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--orange-500); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-ui) var(--ease-out); }
-  .ct__cat:hover, .ct__cat[aria-current='true'] { color: var(--fg); }
-  .ct__cat[aria-current='true']::after { transform: scaleX(1); }
-
-  /* Rubrique : grand titre italique + décompte, sur un filet brun. */
-  .ct__group { scroll-margin-top: calc(var(--header-h) + 64px); }
-  .ct__group + .ct__group { margin-top: clamp(24px, 3vw, 40px); }
-  .ct__ghead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: clamp(40px, 5vw, 64px) 0 var(--space-3); border-bottom: var(--hairline) solid var(--brun-900); }
-  .ct__gname { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1; letter-spacing: -0.01em; }
-  .ct__gcount { font: 500 0.6875rem / 1 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); white-space: nowrap; }
-
-  /* En-têtes de colonnes : uniquement sur ordinateur. */
-  .ct__cols { display: none; }
-
-  /* Une création. */
+  /* Une création. Mobile : nom | prix, puis pièces, composition, actions. Ordinateur : nom ……… prix, puis texte | actions sous le prix. */
   .ct__list { display: grid; margin: 0; padding: 0; list-style: none; }
-  .ct__row { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'flag flag' 'name price' 'pieces pieces' 'compo compo' 'act act';
-    column-gap: var(--space-4); row-gap: var(--space-2); padding: var(--space-6) 0 var(--space-5); border-bottom: var(--hairline) solid var(--rule);
-    scroll-margin-top: calc(var(--header-h) + 72px); }
-  /* Fond de survol / de sélection, débordant légèrement de la colonne pour ne pas coller au texte. */
-  .ct__row::before { content: ''; position: absolute; inset: -1px calc(var(--bleed) * -1) 0; z-index: -1; background: var(--ivoire-100); opacity: 0; transition: opacity var(--dur-ui) var(--ease-out); }
-  .ct__row::after { content: ''; position: absolute; left: calc(var(--bleed) * -1); top: var(--space-5); bottom: var(--space-5); width: 2px; background: var(--orange-500);
-    transform: scaleY(0); transform-origin: top; transition: transform 0.6s var(--ease-out); }
-  .ct__row:has([data-cart-ui][data-active])::before { opacity: 1; }
-  .ct__row:has([data-cart-ui][data-active])::after { transform: scaleY(1); }
-
+  .ct__row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'flag' 'line' 'info' 'actions';
+    row-gap: var(--space-2); padding: var(--space-6) 0 var(--space-5); border-bottom: var(--hairline) solid var(--rule);
+    scroll-margin-top: calc(var(--header-h) + var(--space-10, 80px)); }
   .ct__row > :global(.ct__flag) { grid-area: flag; margin-bottom: var(--space-1); }
   .ct__row:not([data-featured]):not([data-sold-out]) > :global(.ct__flag) { display: none; }
-  .ct__name { grid-area: name; position: relative; justify-self: start; margin: 0; font-family: var(--font-display); font-weight: 500;
-    font-size: clamp(1.75rem, 2.8vw, 2.375rem); line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
+  .ct__line { grid-area: line; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-4); }
+  .ct__name { position: relative; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+    line-height: 1.08; letter-spacing: -0.012em; text-wrap: balance; }
   .ct__name-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
-  .ct__name-btn::after { content: ''; position: absolute; inset: -8px 0; }
-  .ct__price { grid-area: price; align-self: baseline; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.5rem, 2.2vw, 1.875rem); line-height: 1; white-space: nowrap; text-align: right; }
-  .ct__price small { font-family: var(--font-text); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; color: var(--orange-text); }
-  .ct__pieces { grid-area: pieces; margin: 0; font: 500 0.75rem / 1.2 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
+  .ct__name-btn::after { content: ''; position: absolute; inset: -8px 0; } /* cible tactile confortable */
+  .ct__leader { display: none; }
+  .ct__price { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1; white-space: nowrap; text-align: right; }
+  .ct__price small { font-family: var(--font-text); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; color: var(--orange-text); }
+  .ct__info { grid-area: info; display: grid; gap: var(--space-2); }
+  .ct__pieces { margin: 0; font: 500 0.75rem / 1.2 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
 
-  /* Composition : deux lignes estompées, dépliage fluide (le texte complet reste dans la page). */
-  .ct__compo { grid-area: compo; display: grid; justify-items: start; gap: var(--space-1); margin-top: var(--space-1); }
-  .ct__desc-wrap { max-width: 56ch; overflow: hidden; transition: max-height 0.5s var(--ease-out); }
+  /* Composition : deux lignes qui s'estompent, puis dépliage fluide à la demande (le texte complet reste dans la page). */
+  .ct__compo { display: grid; justify-items: start; gap: var(--space-1); }
+  .ct__desc-wrap { --clamp: calc(2 * 1.6em); max-width: 58ch; overflow: hidden; transition: max-height 0.5s var(--ease-out); }
   .ct__desc { margin: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--fg-muted); }
-  :global(html.motion) .ct__compo[data-clamped]:not([data-open]) .ct__desc-wrap { max-height: calc(2 * 1.6em); -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+  :global(html.motion) .ct__compo[data-clamped]:not([data-open]) .ct__desc-wrap { max-height: var(--clamp); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
   .ct__more { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0; border: 0; background: none; cursor: pointer;
-    color: var(--fg); font: 600 0.6875rem / 1 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; }
+    color: var(--fg); font: 600 0.75rem / 1 var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; }
   .ct__more-ico { position: relative; width: 10px; height: 10px; }
-  .ct__more-ico::before, .ct__more-ico::after { content: ''; position: absolute; left: 0; top: 4.5px; width: 10px; height: 1px; background: var(--orange-500); transition: transform var(--dur-ui) var(--ease-out); }
+  .ct__more-ico::before, .ct__more-ico::after { content: ''; position: absolute; left: 0; top: 4.5px; width: 10px; height: 1px; background: var(--orange-500);
+    transition: transform var(--dur-ui) var(--ease-out); }
   .ct__more-ico::after { transform: rotate(90deg); }
   .ct__more[aria-expanded='true'] .ct__more-ico::after { transform: rotate(0); }
+  .ct__more:hover [data-compo-label] { text-decoration: underline; text-decoration-color: var(--orange-500); text-underline-offset: 0.35em; }
 
-  /* Actions : « Ajouter » compact, commande directe en lien discret. */
-  .ct__actions { grid-area: act; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); }
+  /* Actions : « Ajouter » compact + commande directe en lien discret. */
+  .ct__actions { grid-area: actions; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); }
   .ct__actions :global(.cc) { --h: 40px; }
-  .ct__actions :global(.cc__add) { width: auto; gap: 6px; padding-inline: 12px 16px; border-color: var(--brun-900); border-radius: var(--radius-btn); font-size: 0.8125rem; letter-spacing: 0.02em; }
-  .ct__actions :global(.cc__add svg) { transition: transform var(--dur-ui) var(--ease-out); }
-  .ct__actions :global(.cc__step) { width: 128px; border-radius: var(--radius-btn); }
-  .ct__direct { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--fg-muted); font: 500 0.8125rem / 1 var(--font-text); text-decoration: none; }
-  .ct__direct span { text-decoration: underline; text-decoration-color: var(--sable-300); text-underline-offset: 0.35em; text-decoration-thickness: 1px; transition: text-decoration-color var(--dur-micro) var(--ease-out); }
+  .ct__actions :global(.cc__add) { width: auto; padding-inline: 14px 16px; border-radius: 999px; font-size: 0.875rem; }
+  .ct__actions :global(.cc__step) { width: 132px; border-radius: 999px; }
+  .ct__actions :global(.cc__btn) { border-radius: 999px; }
+  .ct__direct { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--fg-muted); font: 500 0.875rem / 1 var(--font-text); text-decoration: none; }
+  .ct__direct span { text-decoration: underline; text-decoration-color: var(--sable-300); text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
+  .ct__direct :global(svg) { color: var(--brun-700); }
   .ct__direct:hover { color: var(--fg); }
   .ct__direct:hover span { text-decoration-color: var(--orange-500); }
-  .ct__out { grid-area: act; display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; margin: var(--space-1) 0 0;
+  .ct__out { grid-area: actions; display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; margin: var(--space-1) 0 0;
     font-family: var(--font-display); font-style: italic; font-size: 1.125rem; color: var(--brun-700); }
   .ct__out::before { content: ''; width: 24px; height: var(--hairline); background: var(--sable-300); }
 
-  /* En vedette : plus d'air, nom plus grand, trait de pinceau sous le nom. */
-  .ct__row[data-featured] { padding-block: var(--space-7) var(--space-6); }
-  .ct__row[data-featured] .ct__name { font-size: clamp(2rem, 3.6vw, 3rem); padding-bottom: 0.12em; }
+  /* En vedette : plus d'air, nom un cran plus grand, trait de pinceau tracé sous le nom. Pas de carte colorée. */
+  .ct__row[data-featured] { padding-block: var(--space-8) var(--space-6); }
+  .ct__row[data-featured] .ct__name { font-size: clamp(1.875rem, 3.4vw, 2.875rem); padding-bottom: 0.12em; }
+  .ct__row[data-featured] + .ct__row:not([data-featured]) { border-top: var(--hairline) solid var(--brun-900); margin-top: -1px; }
   .ct__swash { position: absolute; left: -0.04em; bottom: -0.12em; width: min(100%, 12em); height: 0.3em; color: var(--orange-500); pointer-events: none;
     clip-path: inset(0 0 0 0); transition: clip-path 1.1s var(--ease-out) 0.25s; }
   :global(html.motion) .ct__row[data-in='false'] .ct__swash { clip-path: inset(0 100% 0 0); }
 
   /* Épuisé : tout reste lisible, un ton plus bas. */
-  .ct__row[data-sold-out] :is(.ct__name, .ct__price, .ct__price small) { color: var(--brun-700); }
+  .ct__row[data-sold-out] .ct__name, .ct__row[data-sold-out] .ct__price, .ct__row[data-sold-out] .ct__price small { color: var(--brun-700); }
 
   @media (hover: hover) {
-    .ct__row:hover::before { opacity: 0.7; }
+    .ct__row { transition: background-color var(--dur-ui) var(--ease-out); }
     .ct__name-btn { background: linear-gradient(var(--orange-500), var(--orange-500)) 0 100% / 0 1px no-repeat; transition: background-size var(--dur-ui) var(--ease-out); }
     .ct__row:not([data-featured]) .ct__name-btn:hover { background-size: 100% 1px; }
-    .ct__actions :global(.cc__add:hover svg) { transform: rotate(90deg); }
+    .ct__row:hover .ct__leader { border-color: var(--orange-500); }
   }
 
-  @media (min-width: 900px) {
-    .ct__menu { --bleed: 20px; }
-    .ct__cols, .ct__row { grid-template-columns: minmax(0, 1fr) var(--c-pieces) var(--c-price) var(--c-act); column-gap: var(--space-5); }
-    .ct__cols { display: grid; margin: var(--space-6) 0 0; padding-bottom: var(--space-2); border-bottom: var(--hairline) solid var(--brun-900);
-      font: 500 0.6875rem / 1 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
-    .ct__cols span:nth-child(3) { text-align: right; }
-    .ct__cats + .ct__cols { margin-top: var(--space-5); }
-    /* Avec rubriques, chaque rubrique porte déjà son filet : l'en-tête de colonnes passe au-dessus, sans filet. */
-    .ct__menu:has(.ct__ghead) .ct__cols { display: none; }
-    .ct__row { grid-template-areas: 'flag flag flag flag' 'name pieces price act' 'compo compo . act'; align-items: baseline; row-gap: var(--space-2); padding-block: var(--space-6); }
-    .ct__pieces { align-self: baseline; }
-    .ct__actions { flex-direction: column; align-items: flex-end; align-self: start; justify-self: end; gap: 2px; margin-top: 0; }
+  @media (min-width: 768px) {
+    .ct__row { grid-template-columns: minmax(0, 1fr) var(--price-col); grid-template-areas: 'flag flag' 'line line' 'info actions'; column-gap: var(--space-8);
+      padding-block: var(--space-7, 40px) var(--space-6); }
+    .ct__line { grid-template-columns: auto minmax(var(--space-6), 1fr) auto; }
+    .ct__leader { display: block; align-self: end; margin-bottom: 0.32em; border-bottom: 1.5px dotted var(--sable-300); transition: border-color var(--dur-ui) var(--ease-out); }
+    .ct__actions { flex-direction: column; align-items: flex-end; justify-content: start; align-self: start; gap: 0; margin-top: 0; }
     .ct__out { justify-self: end; align-self: start; margin-top: 0; font-size: 1rem; white-space: nowrap; }
     .ct__out::before { width: 16px; }
+    .ct__meta { display: grid; justify-items: end; text-align: right; }
+    .ct__meta span + span::before { content: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .ct__desc-wrap, .ct__swash, .ct__more-ico::before, .ct__more-ico::after, .ct__row::before, .ct__row::after, .ct__cat::after { transition: none; } }
+  
+  @media (prefers-reduced-motion: reduce) { .ct__desc-wrap, .ct__swash, .ct__more-ico::before, .ct__more-ico::after { transition: none; } }
 
   .ct__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
   .ct__note { max-width: 60ch; font-size: var(--fs-small); color: var(--fg-muted); }
@@ -489,25 +415,6 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 </style>
 
 <script>
-  /* Rubriques : la rubrique lue est soulignée par le filet ; la barre fait défiler le lien actif dans le champ. */
-  const cats = document.querySelector<HTMLElement>('[data-cats]');
-  if (cats && 'IntersectionObserver' in window) {
-    const links = [...cats.querySelectorAll<HTMLAnchorElement>('[data-cat-link]')];
-    const setActive = (slug: string) => links.forEach((a) => {
-      const on = a.dataset.catLink === slug;
-      if (on) { a.setAttribute('aria-current', 'true'); a.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
-      else a.removeAttribute('aria-current');
-    });
-    const seen = new Map<string, boolean>();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => seen.set((e.target as HTMLElement).dataset.catGroup!, e.isIntersecting));
-      const first = links.find((a) => seen.get(a.dataset.catLink!));
-      if (first && first.getAttribute('aria-current') !== 'true') setActive(first.dataset.catLink!);
-    }, { rootMargin: '-35% 0px -55% 0px' });
-    document.querySelectorAll<HTMLElement>('[data-cat-group]').forEach((g) => io.observe(g));
-    links.forEach((a) => a.addEventListener('click', () => setActive(a.dataset.catLink!)));
-  }
-
   /* Composition : estompée à deux lignes, dépliée en douceur (le bouton n'apparaît que si le texte dépasse). */
   const compos = [...document.querySelectorAll<HTMLElement>('[data-compo]')];
   const measure = () => compos.forEach((c) => {

@@ -470,9 +470,7 @@
     "featuredLabel": "Mettre en vedette",
     "featuredHelp": "Présentée en premier sur la carte et dans le hero, avec la mention « En vedette ».",
     "tagSoldOut": "Épuisé",
-    "tagFeatured": "En vedette",
-    "categoryLabel": "Rubrique de la carte (facultatif)",
-    "categoryHelp": "Ex. « Crunchy Selection ». Les créations d'une même rubrique sont regroupées sur la carte ; dès deux rubriques, une navigation apparaît."
+    "tagFeatured": "En vedette"
   },
   "cart": {
     "title": "Ma commande",
@@ -567,13 +565,7 @@
     "menuTitle": "Le <em>menu</em>",
     "menuIntro": "[À VALIDER] Nos créations du moment, à réunir en une seule commande.",
     "menuWa": "[À VALIDER] La carte complète, manioc et riz, sur WhatsApp",
-    "orderShort": "Commander",
-    "catNav": "Rubriques de la carte",
-    "catCount": "{n} création|{n} créations",
-    "added": "Ajouté à votre commande",
-    "colName": "Création",
-    "colPieces": "Pièces",
-    "colPrice": "Prix"
+    "orderShort": "Commander"
   },
   "galerie": {
     "eyebrow": "En images",

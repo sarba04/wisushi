@@ -371,9 +371,6 @@ export async function initAdmin() {
   const renderProducts = () => {
     plist.textContent = '';
     products.forEach((p, i) => plist.append(productEl(p, i)));
-    // Propose les rubriques déjà utilisées (saisie libre).
-    const cats = [...new Set(products.map((p) => parseBadge(p.badge).category).filter(Boolean))];
-    $('[data-cat-list]').replaceChildren(...cats.map((c) => Object.assign(document.createElement('option'), { value: c })));
   };
 
   const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'creation';
@@ -402,7 +399,6 @@ export async function initAdmin() {
     const st = parseBadge(p.badge);
     ($<HTMLInputElement>(`input[name=stock][value=${st.soldOut ? 'out' : 'in'}]`, li)).checked = true;
     field<HTMLInputElement>('featured').checked = st.featured;
-    field<HTMLInputElement>('category').value = st.category;
     const soldOut = () => $<HTMLInputElement>('input[name=stock][value=out]', li).checked;
     field<HTMLInputElement>('image_alt').value = p.image_alt;
     const focal = field<HTMLInputElement>('focal_point');
@@ -440,7 +436,7 @@ export async function initAdmin() {
         name, price, pieces,
         available: field<HTMLInputElement>('available').checked,
         description: field<HTMLTextAreaElement>('description').value.trim(),
-        badge: makeBadge({ soldOut: soldOut(), featured: field<HTMLInputElement>('featured').checked, category: field<HTMLInputElement>('category').value }),
+        badge: makeBadge({ soldOut: soldOut(), featured: field<HTMLInputElement>('featured').checked }),
         image_alt: field<HTMLInputElement>('image_alt').value.trim(),
         focal_point: focal.value,
       };
