@@ -72,7 +72,8 @@ const facts = [
               role="group" aria-roledescription="diapositive" aria-label={t('hero.slideLabel', { n: i + 1, total: shown.length })}>
             <a class="hx__link" href={`#creation-${p.id}`}>
               <span class="hx__info">
-                <span class="hx__cap-text">{p.featured ? `${t('carte.featured')} · ` : ''}{p.pieces} pièces</span>
+                {p.featured && <span class="hx__feat"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92z" fill="currentColor" /></svg>{t('carte.featured')}</span>}
+                <span class="hx__cap-text">{p.pieces} pièces</span>
                 <span class="hx__cap-name">{p.name}</span>
                 <span class="hx__cap-price tabular">{p.price} {p.currency}</span>
                 <span class="hx__cap-go">{t('hero.productView')}<Icon name="arrow" size={16} /></span>
@@ -244,6 +245,8 @@ const facts = [
   .hx__slide:not([data-active]):not([data-prev]) { visibility: hidden; }
   .hx__slide[data-active] { z-index: 2; }
   .hx__info { display: grid; gap: 2px; justify-items: start; }
+  .hx__feat { display: inline-flex; align-self: start; justify-self: start; align-items: center; gap: 5px; width: fit-content; min-height: 24px; padding: 0 10px 0 8px; border-radius: 999px;
+    background: var(--orange-500); color: var(--brun-900); font: 600 11px/1 var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; }
   .hx__cap-text { font-size: var(--fs-eyebrow); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sable-300); }
   .hx__cap-name { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.05; }
   .hx__cap-price { margin-top: 2px; font-weight: 600; color: var(--ivoire-100); }

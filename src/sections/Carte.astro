@@ -9,6 +9,7 @@
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Icon from '../components/Icon.astro';
 import CartControl from '../components/CartControl.astro';
+import StatusBadges from '../components/StatusBadges.astro';
 import { t, d, lines } from '../content/i18n';
 import { hasWhatsApp, site } from '../config/site';
 import { productSrc, productSrcset } from '../lib/image';
@@ -56,8 +57,8 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     <p class="eyebrow ct__menu-head" data-reveal><span>{t('carte.menuLabel')}</span><span {...d('carte.menuMore')}>{t('carte.menuMore')}</span></p>
     <ol class="ct__list" role="list">
       {items.map((p, i) => (
-        <li class="ct__row" style={`--i:${i}`} data-sold-out={p.soldOut ? '' : undefined} id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
-          {p.featured && <p class="ct__flag eyebrow"><span class="ct__flag-rule" aria-hidden="true"></span>{t('carte.featured')}</p>}
+        <li class="ct__row" style={`--i:${i}`} data-sold-out={p.soldOut ? '' : undefined} data-featured={p.featured ? '' : undefined} id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
+          <StatusBadges featured={p.featured} soldOut={p.soldOut} class="ct__flag" />
           <div class="ct__line">
             <h3 class="ct__name" id={`ct-${p.id}`}>
               <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
@@ -101,7 +102,8 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
         <article class="pd__panel" data-theme="light">
           <button type="button" class="pd__close" data-pd-close aria-label={t('carte.close')}><Icon name="close" size={22} /></button>
           <div class="pd__body">
-            <p class="eyebrow pd__kicker">{p.featured ? t('carte.featured') : t('carte.eyebrow')}</p>
+            <p class="eyebrow pd__kicker">{t('carte.eyebrow')}</p>
+            <StatusBadges featured={p.featured} soldOut={p.soldOut} class="pd__badges" />
             <h2 class="pd__name" id={`pd-${p.id}-title`}>{p.name}</h2>
             <p class="pd__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
             {p.description && <p class="pd__desc">{p.description}</p>}
@@ -139,14 +141,23 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 </section>
 
 <style>
-  .ct__flag { grid-area: flag; display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); color: var(--orange-text); }
-  .ct__flag-rule { display: block; width: 24px; height: var(--rule-weight, 2px); background: var(--orange-500); }
-  .ct__row[data-sold-out] .ct__name-btn, .ct__row[data-sold-out] .ct__price { color: var(--brun-700); }
-  .ct__row:has(> .ct__flag) { grid-template-areas: 'flag' 'line' 'info' 'actions'; }
+  .ct__row > :global(.ct__flag) { grid-area: flag; margin-bottom: var(--space-1); }
+  /* En vedette : fond tonal plus chaud, filet orange à gauche — la ligne se détache du menu. */
+  .ct__row[data-featured] { position: relative; margin-block: var(--space-3); padding-inline: var(--space-5); border: var(--hairline) solid var(--orange-500);
+    border-radius: var(--radius-card); background: linear-gradient(100deg, var(--ivoire-100), var(--ivoire-50) 70%); }
+  .ct__row[data-featured]::before { content: ''; position: absolute; left: -1px; top: var(--space-5); bottom: var(--space-5); width: 4px; border-radius: 0 4px 4px 0; background: var(--orange-500); }
+  .ct__row[data-featured] .ct__leader { border-bottom-color: var(--orange-500); opacity: 0.5; }
+  /* Épuisé : tout le contenu passe en retrait, la pastille brune reste nette. */
+  .ct__row[data-sold-out] { background: repeating-linear-gradient(135deg, transparent 0 14px, rgb(214 180 138 / 0.12) 14px 15px); }
+  .ct__row[data-sold-out]:not([data-featured]) { padding-inline: var(--space-3); }
+  .ct__row[data-sold-out] .ct__name-btn, .ct__row[data-sold-out] .ct__price, .ct__row[data-sold-out] .ct__price small { color: var(--brun-700); }
+  .ct__row[data-sold-out] .ct__leader { opacity: 0.4; }
+  :is(.ct__row[data-featured], .ct__row[data-sold-out]) { grid-template-areas: 'flag' 'line' 'info' 'actions'; }
   .ct__out { grid-area: actions; justify-content: center; }
-  @media (min-width: 768px) { .ct__row:has(> .ct__flag) { grid-template-areas: 'flag flag' 'line line' 'info actions'; } .ct__out { justify-self: end; } }
-  .ct__out, .pd__out { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: var(--hairline) dashed var(--sable-300);
-    border-radius: var(--radius-btn); font-size: var(--fs-small); font-weight: 500; letter-spacing: 0.04em; color: var(--brun-700); }
+  @media (min-width: 768px) { :is(.ct__row[data-featured], .ct__row[data-sold-out]) { grid-template-areas: 'flag flag' 'line line' 'info actions'; } .ct__out { justify-self: end; } }
+  .ct__out, .pd__out { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: var(--hairline) solid var(--brun-900);
+    border-radius: var(--radius-btn); background: var(--ivoire-50); font-size: var(--fs-small); font-weight: 600; letter-spacing: 0.04em; color: var(--brun-900); }
+  .pd__panel :global(.pd__badges) { margin-top: var(--space-3); }
   .ct { position: relative; overflow: clip; background: var(--ivoire-50); }
   .ct__wrap { position: relative; max-width: 1180px; }
   .ct__kicker { display: flex; align-items: center; gap: var(--space-3); }

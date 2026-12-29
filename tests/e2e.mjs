@@ -7,10 +7,14 @@ let fails = 0;
 // Créations en ligne : lues dans Supabase comme au build (le client peut en ajouter depuis l'admin), sinon products.json.
 const SB = 'https://qzyqwhrdqgrphjaonqjn.supabase.co';
 const ANON = (await import('node:fs')).readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8').match(/eyJ[\w.-]+/)[0];
-const products = await fetch(`${SB}/rest/v1/products?select=id,name,pieces,available,badge&available=eq.true&order=sort_order`, { headers: { apikey: ANON } })
+const products = await fetch(`${SB}/rest/v1/products?select=id,name,pieces,price,available,badge&available=eq.true&order=sort_order`, { headers: { apikey: ANON } })
   .then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => createRequire(import.meta.url)('../src/data/products.json').filter((x) => x.available));
 const N = products.filter((x) => !/epuise/.test(x.badge || '')).length; // commandables
 const NV = products.length; // visibles (épuisés compris)
+// Ordre du site : en vedette d'abord. A = première création commandable ; NEXT = celle qui la suit sur la carte.
+const siteOrder = [...products.filter((x) => /vedette/.test(x.badge || '')), ...products.filter((x) => !/vedette/.test(x.badge || ''))];
+const A = siteOrder.find((x) => !/epuise/.test(x.badge || ''));
+const NEXT = siteOrder[(siteOrder.indexOf(A) + 1) % siteOrder.length];
 const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'} ${label} ${extra}`); if (!cond) fails++; };
 
 // 1. Liens WhatsApp
@@ -63,12 +67,12 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.click('#cart-drawer [data-close-drawer]');
   await p.waitForTimeout(500);
   // Bouton flottant : ouvre « Ma commande » quand elle contient quelque chose
-  await p.click('[data-cart-add="crunchy-thon-avocat"]', { force: true });
+  await p.click(`[data-cart-add="${A.id}"]`, { force: true });
   const fl = p.locator('[data-floating-wa]');
-  ok((await fl.getAttribute('data-open-drawer')) === 'cart-drawer' && (await fl.textContent()).includes('160 DH'), 'Bouton flottant : « Ma commande · 160 DH » ouvre le tiroir');
+  ok((await fl.getAttribute('data-open-drawer')) === 'cart-drawer' && (await fl.textContent()).includes(`${A.price} DH`), 'Bouton flottant : « Ma commande · 160 DH » ouvre le tiroir');
   const sum = await p.textContent('[data-cart-summary]');
-  ok(sum.includes('1 création') && sum.includes('160 DH'), 'Carte : récapitulatif « Voir ma commande »', `→ ${sum}`);
-  await p.click('[data-cart-dec="crunchy-thon-avocat"]', { force: true });
+  ok(sum.includes('1 création') && sum.includes(`${A.price} DH`), 'Carte : récapitulatif « Voir ma commande »', `→ ${sum}`);
+  await p.click(`[data-cart-dec="${A.id}"]`, { force: true });
   ok((await fl.getAttribute('href')).startsWith('https://wa.me/') && await p.isHidden('[data-cart-summary]'), 'Commande vide : le bouton flottant redevient le lien WhatsApp général');
   await p.close();
 }
@@ -175,7 +179,8 @@ const ok = (cond, label, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}
   await p.click('[data-slide-go="2"]');
   const name = await p.$eval('[data-slide][data-active] .hx__cap-name', (e) => e.textContent.trim());
   const price = await p.$eval('[data-slide][data-active] .hx__cap-price', (e) => e.textContent.trim());
-  ok(name === 'Makis Thon Frit Avocat' && price === '110 DH', `Hero : repère cliquable → ${name} · ${price}`);
+  const H = siteOrder.filter((x) => !/epuise/.test(x.badge || ''))[2]; // le hero ne montre que les créations commandables
+  ok(name === H.name && price === `${H.price} DH`, `Hero : repère cliquable → ${name} · ${price}`);
   await p.close();
 }
 
@@ -224,17 +229,17 @@ for (const w of [375, 393, 412, 768]) {
 {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(base + '/', { waitUntil: 'networkidle' });
-  await p.click('#creation-crunchy-thon-avocat .ct__name-btn');
+  await p.click(`#creation-${A.id} .ct__name-btn`);
   await p.waitForTimeout(900);
-  ok(await p.evaluate(() => document.querySelector('#pd-crunchy-thon-avocat').open && !!document.activeElement?.closest('#pd-crunchy-thon-avocat')), 'Fiche produit : ouverture + focus dans la fiche');
-  await p.click('#pd-crunchy-thon-avocat [data-cart-add]');
-  ok((await p.textContent('#creation-crunchy-thon-avocat [data-cart-count]')) === '1', 'Fiche produit : ajout répercuté sur la carte');
-  await p.click('#pd-crunchy-thon-avocat .pd__go--next');
+  ok(await p.evaluate((id) => document.querySelector(`#pd-${id}`).open && !!document.activeElement?.closest(`#pd-${id}`), A.id), 'Fiche produit : ouverture + focus dans la fiche');
+  await p.click(`#pd-${A.id} [data-cart-add]`);
+  ok((await p.textContent(`#creation-${A.id} [data-cart-count]`)) === '1', 'Fiche produit : ajout répercuté sur la carte');
+  await p.click(`#pd-${A.id} .pd__go--next`);
   await p.waitForTimeout(500);
-  ok(await p.evaluate(() => !document.querySelector('#pd-crunchy-thon-avocat').open && document.querySelector('#pd-makis-thon-frit-avocat').open), 'Fiche produit : création suivante');
+  ok(await p.evaluate(([a, n]) => !document.querySelector(`#pd-${a}`).open && document.querySelector(`#pd-${n}`).open, [A.id, NEXT.id]), 'Fiche produit : création suivante');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(600);
-  ok(await p.evaluate(() => ![...document.querySelectorAll('dialog[data-pd]')].some((d) => d.open) && document.activeElement?.textContent.trim() === 'Makis Thon Frit Avocat'), 'Fiche produit : Échap + retour du focus');
+  ok(await p.evaluate((n) => ![...document.querySelectorAll('dialog[data-pd]')].some((d) => d.open) && document.activeElement?.textContent.trim() === n, NEXT.name), 'Fiche produit : Échap + retour du focus');
   await p.close();
 }
 
@@ -245,7 +250,7 @@ for (const w of [375, 393, 412, 768]) {
   ok((await p.$$('.mn__item')).length === NV, `Menu digital : ${NV} créations`);
   const wa = await p.$$eval('.mn__item a[href^="https://wa.me"]', (as) => as.length);
   ok(wa === N, 'Menu digital : un lien WhatsApp par création');
-  await p.click('#m-crunchy-thon-avocat [data-cart-add]');
+  await p.click(`#m-${A.id} [data-cart-add]`);
   ok(await p.isVisible('.mn__cart'), 'Menu digital : barre « Ma commande » après ajout');
   ok((await p.getAttribute('.mn__credit a', 'href')) === 'https://agencemeem.com/', 'Menu digital : signature Meem');
   await p.goto(base + '/menu?c=makis-truite-frite-avocat', { waitUntil: 'networkidle' });
