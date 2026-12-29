@@ -1,10 +1,11 @@
 ---
 /**
- * S2 — La carte, en deux temps (demande du client, réunion de déc. 2026) :
- * 1) une galerie d'aperçus, SANS nom, gérée à part dans /admin (src/lib/gallery.ts) : aucune photo n'est rattachée à une création ;
- * 2) le menu, en liste : nom, pièces, prix, composition (si renseignée), « Ajouter » et « Commander ».
+ * S2 — La carte, en deux temps :
+ * 1) l'ouverture : le titre géant traverse la première photo de la galerie, les autres sont composées autour ;
+ *    photos SANS nom, gérées à part dans /admin (src/lib/gallery.ts), aucune n'est rattachée à une création ;
+ * 2) la carte typographique : sommaire des rubriques, puis nom, prix, pièces, composition, « Ajouter » et « Commander ».
  * Le nom ouvre la fiche de la création (texte seul). Sans JS : seul le lien WhatsApp direct est présent.
- * Données : products.json (ou back office).
+ * Données : back office (ou products.json).
  */
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Icon from '../components/Icon.astro';
@@ -18,7 +19,25 @@ import { getAvailableProducts } from '../lib/products';
 import { getGallery } from '../lib/gallery';
 const items = await getAvailableProducts();
 const gallery = await getGallery();
+const shots = gallery.slice(0, 6);
+const [lead, ...rest] = shots;
+const title = lines('carte.title').join(' ');
 const waGeneral = buildWhatsAppLink();
+/* Rubriques : les données n'en contiennent pas ; elles sont lues dans les noms (« Crunchy … », « Makis … »).
+   Un premier mot partagé par au moins deux créations forme une rubrique ; les autres créations viennent à la fin. */
+const family = (name: string) => name.trim().split(/\s+/)[0];
+const shared = (f: string) => items.filter((p) => family(p.name) === f).length > 1;
+const groups: { name: string; slug: string; items: typeof items }[] = [];
+for (const p of items) {
+  const f = family(p.name), name = shared(f) ? f : '';
+  let g = groups.find((x) => x.name === name);
+  if (!g) groups.push((g = { name, slug: `carte-${name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-') || 'autres'}`, items: [] }));
+  g.items.push(p);
+}
+groups.sort((a, b) => Number(!a.name) - Number(!b.name));
+if (groups.length > 1) groups.filter((g) => !g.name).forEach((g) => (g.name = t('carte.others')));
+const named = groups.filter((g) => g.name);
+const Name = named.length ? 'h4' : 'h3';
 const prices = items.map((p) => p.price);
 const min = Math.min(...prices), max = Math.max(...prices);
 const samePieces = items.every((p) => p.pieces === items[0]?.pieces);
@@ -31,100 +50,113 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
 ---
 <section class="ct section" id="carte" data-theme="light" aria-labelledby="ct-title" data-signatures data-share-tpl={shareTpl}>
   <div class="container ct__wrap">
-    <header class="ct__head">
-      <div>
-        <p class="eyebrow ct__kicker" data-reveal><span class="ct__chap rule-draw" data-reveal-rule aria-hidden="true"></span>{t('carte.eyebrow')}</p>
-        <h2 class="ct__title" id="ct-title" data-reveal="lines">{lines('carte.title').map((l, i) => <span class="line" style={`--l:${i}`}><span set:html={l} /></span>)}</h2>
-      </div>
-      <p class="ct__meta" data-reveal style="--i:3">{meta.map((m) => <span>{m}</span>)}</p>
-    </header>
-    <div class="ct__lead" data-reveal style="--i:4">
-      <p class="ct__intro">{t('carte.intro')}</p>
-      <button type="button" class="ct__share" data-share hidden data-share-url={menuUrl} data-share-title={t('carte.shareTitle')}
-        data-share-text={t('carte.shareText', { n: items.length, price: min })}>
-        <Icon name="share" size={18} /><span>{t('carte.share')}</span>
-      </button>
-    </div>
+    <p class="eyebrow ct__kicker" data-reveal><span class="ct__chap rule-draw" data-reveal-rule aria-hidden="true"></span>{t('carte.eyebrow')}</p>
 
-    <div class="ct__gal" data-gal>
-    <div class="ct__gallery" aria-hidden="true" data-reveal="open" data-shots={Math.min(gallery.length, 6)}>
-      {gallery.slice(0, 6).map((g, i) => (
-        <figure class="ct__shot rv-child" style={`--i:${i}`}>
-          <img src={productSrc(g.src, 800)} srcset={productSrcset(g.src)} sizes="(min-width: 1024px) 24vw, (min-width: 768px) 40vw, 72vw"
-            alt="" width="800" height="1000" loading="lazy" decoding="async" style={`--fp:${g.focal}`} />
+    {/* Ouverture : le titre traverse la première photo. Le même titre est répété DANS la photo, en ivoire et masqué par son cadre :
+        les lettres changent donc de couleur exactement au bord de l'image. Toutes les mesures sont en cqw (largeur de la scène). */}
+    <div class="ct__stage" data-reveal="stage" data-shots={shots.length}>
+      <h2 class="ct__title" id="ct-title"><span class="ct__title-in" set:html={title} /></h2>
+      {lead && (
+        <figure class="ct__shot ct__shot--1">
+          <img src={productSrc(lead.src, 800)} srcset={productSrcset(lead.src)} sizes="(min-width: 900px) 42vw, 72vw"
+            alt="" width="800" height="1000" loading="lazy" decoding="async" style={`--fp:${lead.focal}`} />
+          <span class="ct__title ct__title--over" aria-hidden="true"><span class="ct__title-in" set:html={title} /></span>
         </figure>
-      ))}
-    </div>
-    {gallery.length > 1 && <div class="ct__gal-bar" aria-hidden="true"><span data-gal-bar></span></div>}
+      )}
+      <ul class="ct__facts" role="list">{meta.map((m) => <li>{m}</li>)}</ul>
+      <div class="ct__lead">
+        <p class="ct__intro">{t('carte.intro')}</p>
+        <button type="button" class="ct__link ct__share" data-share hidden data-share-url={menuUrl} data-share-title={t('carte.shareTitle')}
+          data-share-text={t('carte.shareText', { n: items.length, price: min })}>
+          <Icon name="share" size={16} /><span>{t('carte.share')}</span>
+        </button>
+      </div>
+      {rest.length > 0 && (
+        <div class="ct__strip" data-gal>
+          {rest.map((g, i) => (
+            <figure class={`ct__shot ct__shot--${i + 2}`} style={`--i:${i + 1}`}>
+              <img src={productSrc(g.src, 800)} srcset={productSrcset(g.src)} sizes="(min-width: 900px) 28vw, 72vw"
+                alt="" width="800" height="1000" loading="lazy" decoding="async" style={`--fp:${g.focal}`} />
+            </figure>
+          ))}
+        </div>
+      )}
+      {rest.length > 1 && <div class="ct__gal-bar" aria-hidden="true"><span data-gal-bar></span></div>}
     </div>
 
-    <div class="ct__menu" aria-labelledby="ct-menu-title">
-      {/* En-tête éditorial : label, titre, phrase d'introduction, renvoi discret vers la carte complète sur WhatsApp. */}
-      <header class="ct__mhead" data-reveal>
-        <div class="ct__mhead-title">
-          <p class="eyebrow ct__mkicker" {...d('carte.menuKicker')}>{t('carte.menuKicker')}</p>
-          <h3 class="ct__mtitle" id="ct-menu-title" set:html={t('carte.menuTitle')} />
-        </div>
-        <div class="ct__mhead-aside">
-          <p class="ct__mintro" {...d('carte.menuIntro')}>{t('carte.menuIntro')}</p>
+    <div class="ct__menu">
+      <aside class="ct__side">
+        {named.length > 1 && (
+          <nav class="ct__index" aria-label={t('carte.catNav')} data-cats>
+            <ul role="list">
+              {groups.map((g, i) => (
+                <li><a class="ct__cat" href={`#${g.slug}`} data-cat-link={g.slug} aria-current={i === 0 ? 'true' : undefined}>{g.name}</a></li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <div class="ct__aside" data-reveal>
+          <p class="ct__intro" {...d('carte.menuIntro')}>{t('carte.menuIntro')}</p>
           {waGeneral && (
-            <a class="ct__mwa" href={waGeneral} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="menu" data-product="general" {...d('carte.menuWa')}>
-              <span>{t('carte.menuWa')}</span><Icon name="arrow-up-right" size={16} />
+            <a class="ct__link" href={waGeneral} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="menu" data-product="general" {...d('carte.menuWa')}>
+              <span>{t('carte.menuWa')}</span>
+            </a>
+          )}
+          {hasWhatsApp && (
+            <a class="ct__summary ct__summary--side" href="#ma-commande" data-open-drawer="cart-drawer" data-cart-summary hidden data-tpl={summaryTpl}>
+              <span data-cart-summary-text></span><Icon name="arrow" size={18} />
             </a>
           )}
         </div>
-      </header>
+      </aside>
 
-      <ol class="ct__list" role="list">
-        {items.map((p, i) => {
-          const wa = buildWhatsAppLink(p);
-          return (
-          <li class="ct__row" style={`--i:${i}`} data-sold-out={p.soldOut ? '' : undefined} data-featured={p.featured ? '' : undefined}
-            id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
-            <StatusBadges featured={p.featured} soldOut={p.soldOut} size="sm" class="ct__flag" />
-            <div class="ct__line">
-              <h4 class="ct__name" id={`ct-${p.id}`}>
-                <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
-                {p.featured && (
-                  <svg class="ct__swash" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M3 15.5C58 9.2 132 6.4 214 6.9c66 .4 128 2.6 183 5.6l-1.4 4.1c-58-2.4-118-3.9-182-3.7-80 .3-150 3.4-208 8.2z" fill="currentColor" />
-                  </svg>
-                )}
-              </h4>
-              <span class="ct__leader" aria-hidden="true"></span>
-              <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span>{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></p>
-            </div>
-            <div class="ct__info">
-              <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
-              {p.description && (
-                <div class="ct__compo" data-compo>
-                  <div class="ct__desc-wrap" id={`desc-${p.id}`} data-compo-body>
-                    <p class="ct__desc">{p.description}</p>
-                  </div>
-                  <button type="button" class="ct__more" data-compo-toggle aria-controls={`desc-${p.id}`} aria-expanded="false" hidden
-                    data-more={t('carte.compoMore')} data-less={t('carte.compoLess')}>
-                    <span data-compo-label>{t('carte.compoMore')}</span><span class="ct__more-ico" aria-hidden="true"></span>
-                  </button>
-                </div>
-              )}
-            </div>
-            {p.soldOut ? (
-              <p class="ct__out">{t('carte.soldOutNote')}</p>
-            ) : (
-              <div class="ct__actions">
-                {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
-                {wa && (
-                  <a class="ct__direct" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="card" data-product={p.id}
-                    aria-label={t('signatures.orderAria', { name: p.name })}>
-                    <Icon name="whatsapp" size={16} /><span>{t('carte.orderShort')}</span>
-                  </a>
-                )}
-              </div>
+      <div class="ct__groups">
+        {groups.map((g) => (
+          <section class="ct__group" id={g.slug} data-cat-group={g.slug} aria-labelledby={g.name ? `${g.slug}-t` : 'ct-title'}>
+            {g.name && (
+              <h3 class="ct__gname" id={`${g.slug}-t`} data-reveal="lines">
+                <span class="ct__grule rule-draw" data-reveal-rule aria-hidden="true"></span>
+                <span class="line"><span>{g.name}</span></span>
+                <span class="ct__grule ct__grule--end rule-draw" data-reveal-rule aria-hidden="true"></span>
+              </h3>
             )}
-          </li>
-          );
-        })}
-      </ol>
+            <ul class="ct__list" role="list">
+              {g.items.map((p, i) => {
+                const wa = buildWhatsAppLink(p);
+                return (
+                  <li class="ct__row" style={`--i:${i}`} data-sold-out={p.soldOut ? '' : undefined} data-featured={p.featured ? '' : undefined}
+                    id={`creation-${p.id}`} data-sig-item={p.id} aria-labelledby={`ct-${p.id}`}>
+                    <div class="ct__head">
+                      <Name class="ct__name" id={`ct-${p.id}`}>
+                        <button type="button" class="ct__name-btn" data-pd-open={p.id} aria-haspopup="dialog">{p.name}</button>
+                      </Name>
+                      <StatusBadges featured={p.featured} size="sm" class="ct__flag" />
+                    </div>
+                    <p class="ct__price tabular"><span class="sr-only">{t('signatures.priceLabel')} : </span><span class="ct__price-in">{p.price.toLocaleString('fr-FR')}<small> {p.currency}</small></span></p>
+                    <div class="ct__info">
+                      <p class="ct__pieces">{t('signatures.pieces', { n: p.pieces })}</p>
+                      {p.description && <p class="ct__desc">{p.description}</p>}
+                    </div>
+                    {p.soldOut ? (
+                      <p class="ct__out">{t('carte.soldOutNote')}</p>
+                    ) : (
+                      <div class="ct__actions">
+                        {wa && (
+                          <a class="ct__direct" href={wa} target="_blank" rel="noopener" data-track="whatsapp_click" data-placement="card" data-product={p.id}
+                            aria-label={t('signatures.orderAria', { name: p.name })}>
+                            <Icon name="whatsapp" size={16} /><span>{t('carte.order')}</span>
+                          </a>
+                        )}
+                        {hasWhatsApp && <CartControl id={p.id} name={p.name} />}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
 
     <div class="ct__foot">
@@ -190,162 +222,179 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
   .pd__out::before { content: ''; width: 28px; height: var(--hairline); background: var(--brun-700); }
   .pd__panel :global(.pd__badges) { margin-top: var(--space-3); }
   .ct { position: relative; overflow: clip; background: var(--ivoire-50); }
-  .ct__wrap { position: relative; max-width: 1180px; }
-  .ct__kicker { display: flex; align-items: center; gap: var(--space-3); }
+  .ct__wrap { position: relative; }
+  .ct__kicker { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--orange-text); }
   .ct__chap { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); }
-  .ct__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
-  .ct__kicker { color: var(--orange-text); }
-  .ct__title { margin: var(--space-3) 0 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(3rem, 8vw, 7.5rem); line-height: 0.92; letter-spacing: -0.03em; }
-  .ct__title :global(em) { color: var(--orange-text); }
-  .ct__meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--fs-small); color: var(--fg-muted); }
-  .ct__meta span + span::before { content: '· '; }
-  .ct__lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-top: var(--space-5); }
-  .ct__intro { max-width: 56ch; color: var(--fg-muted); }
-  .ct__share, .pd__share { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4);
+  .ct__intro { max-width: 34ch; margin: 0; color: var(--fg-muted); font-size: var(--fs-small); line-height: 1.65; }
+  /* Lien de texte : pas de boîte, un filet dessous qui passe du sable à l'orange. */
+  .ct__link { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--fg); font: 500 var(--fs-small) / 1.5 var(--font-text); text-align: left; text-decoration: none; }
+  .ct__link span { text-decoration: underline; text-decoration-color: var(--sable-400); text-decoration-thickness: 1px; text-underline-offset: 0.35em;
+    transition: text-decoration-color var(--dur-micro) var(--ease-out); }
+  .ct__link:hover span { text-decoration-color: var(--orange-500); }
+  .pd__share { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4);
     border: var(--hairline) solid var(--rule); border-radius: 999px; background: transparent; color: var(--fg); font: 500 var(--fs-small) / 1 var(--font-text);
     cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
-  .pd__share { justify-self: start; }
-  @media (hover: hover) { .ct__share:hover, .pd__share:hover { border-color: var(--orange-500); background: var(--ivoire-100); } }
+  @media (hover: hover) { .pd__share:hover { border-color: var(--orange-500); background: var(--ivoire-100); } }
 
-  /* Galerie : sans nom, sans texte. Mobile : bande défilante aux formats alternés + filet de progression.
-     Ordinateur : composition de magazine sur 12 colonnes, formats et hauteurs volontairement inégaux. */
-  .ct__gal { margin-top: var(--space-8); }
-  .ct__gallery { display: flex; align-items: flex-end; gap: var(--space-3); margin: 0 calc(-1 * var(--page-margin)); padding: 0 var(--page-margin);
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-margin); scrollbar-width: none; overscroll-behavior-x: contain; }
-  .ct__gallery::-webkit-scrollbar { display: none; }
-  .ct__shot { position: relative; flex: none; width: 76%; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card);
-    background: var(--brun-900); scroll-snap-align: start; }
-  .ct__shot:nth-child(3n + 2) { width: 64%; aspect-ratio: 1; }
-  .ct__shot:nth-child(3n) { width: 86%; aspect-ratio: 4 / 3; }
-  .ct__shot > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform-origin: var(--fp);
-    transition: transform 1.4s var(--ease-out); }
-  @media (hover: hover) { .ct__shot:hover > img:first-child { transform: scale(1.04); } }
-  .ct__gal-bar { position: relative; height: 2px; margin-top: var(--space-5); background: var(--rule); overflow: hidden; }
-  .ct__gal-bar span { position: absolute; inset: 0; background: var(--orange-500); transform-origin: left; transform: scaleX(var(--p, 0.2)); transition: transform 0.2s linear; }
-  @media (min-width: 768px) { .ct__shot { width: 46%; } .ct__shot:nth-child(3n + 2) { width: 38%; } .ct__shot:nth-child(3n) { width: 56%; } }
-  @media (min-width: 1024px) {
+  /* ===== 1. Ouverture : titre géant et photos. ===== */
+  .ct__stage { container-type: inline-size; position: relative; margin-top: var(--space-6); }
+  .ct__title { position: absolute; left: -0.03em; top: 0; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 29cqw;
+    line-height: 0.86; letter-spacing: -0.035em; white-space: nowrap; color: var(--fg); overflow: clip; overflow-clip-margin: 0.05em; padding: 0 0.06em 0.12em 0; }
+  .ct__title-in { display: block; }
+  .ct__title :global(em) { font-style: italic; }
+  .ct__shot { position: relative; margin: 0; overflow: hidden; background: var(--brun-900); }
+  .ct__shot > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fp); transform-origin: var(--fp); transition: transform 1.4s var(--ease-out); }
+  @media (hover: hover) { .ct__shot:hover > img { transform: scale(1.035); } }
+
+  .ct__shot--1 { margin-left: 34cqw; width: calc(66cqw + var(--page-margin)); aspect-ratio: 4 / 5; }
+  .ct__title--over { left: calc(-34cqw - 0.03em); color: var(--ivoire-100); }
+  .ct__facts { position: absolute; left: 0; top: calc((66cqw + var(--page-margin)) * 1.25); width: 29cqw; margin: 0; padding: 0; list-style: none; transform: translateY(-100%); }
+  .ct__facts li { padding-top: var(--space-2); border-top: var(--hairline) solid var(--sable-300); font: 500 0.8125rem / 1.45 var(--font-text); color: var(--fg); }
+  .ct__facts li + li { margin-top: var(--space-3); }
+  .ct__lead { display: grid; justify-items: start; gap: var(--space-2); margin-top: var(--space-6); }
+
+  /* Autres photos, mobile : bande au doigt, formats inégaux alignés en bas, filet de progression. */
+  .ct__strip { display: flex; align-items: flex-end; gap: var(--space-3); margin: var(--space-6) calc(-1 * var(--page-margin)) 0; padding: 0 var(--page-margin);
+    overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--page-margin); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .ct__strip::-webkit-scrollbar { display: none; }
+  .ct__strip .ct__shot { flex: none; width: 46cqw; aspect-ratio: 4 / 5; scroll-snap-align: start; }
+  .ct__strip .ct__shot--3 { width: 36cqw; }
+  .ct__strip .ct__shot--5 { width: 56cqw; }
+  .ct__strip .ct__shot--6 { width: 78cqw; aspect-ratio: 3 / 2; }
+  .ct__gal-bar { position: relative; height: 2px; margin-top: var(--space-4); background: var(--rule); overflow: hidden; }
+  .ct__gal-bar span { position: absolute; inset: 0; background: var(--orange-500); transform-origin: left; transform: scaleX(var(--p, 0.2)); }
+
+  /* Ordinateur : trois verticales (0, 33, 56) et une même gouttière de 4, tout le reste est du vide. */
+  @media (min-width: 900px) {
+    .ct__stage { aspect-ratio: 100 / 89.75; margin-top: var(--space-7); }
+    .ct__stage[data-shots='0'] { aspect-ratio: 100 / 44; } .ct__stage[data-shots='1'] { aspect-ratio: 100 / 55; } .ct__stage[data-shots='2'] { aspect-ratio: 100 / 55; }
+    .ct__stage[data-shots='3'] { aspect-ratio: 100 / 84; } .ct__stage[data-shots='4'] { aspect-ratio: 100 / 89.75; }
+    .ct__title { font-size: 25cqw; }
+    .ct__strip { display: contents; }
     .ct__gal-bar { display: none; }
-    .ct__gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: clamp(88px, 8.4vw, 124px); gap: var(--gutter);
-      margin: 0; padding: 0; overflow: visible; align-items: stretch; }
-    .ct__shot, .ct__shot:nth-child(n) { width: auto; aspect-ratio: auto; min-height: 0; }
-    .ct__shot > img:first-child { position: absolute; inset: 0; }
-    .ct__shot:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 5; }
-    .ct__shot:nth-child(2) { grid-column: 6 / 10; grid-row: 1 / 3; }
-    .ct__shot:nth-child(3) { grid-column: 10 / 13; grid-row: 2 / 5; }
-    .ct__shot:nth-child(4) { grid-column: 6 / 10; grid-row: 3 / 5; }
-    .ct__shot:nth-child(5) { grid-column: 2 / 6; grid-row: 5 / 8; }
-    .ct__shot:nth-child(6) { grid-column: 7 / 13; grid-row: 5 / 7; }
-    /* Moins de 4 photos : simple rangée décalée. */
-    .ct__gallery[data-shots='1'], .ct__gallery[data-shots='2'], .ct__gallery[data-shots='3'] { grid-auto-rows: auto; }
-    .ct__gallery:is([data-shots='1'], [data-shots='2'], [data-shots='3']) .ct__shot { grid-row: auto; grid-column: span 4; aspect-ratio: 4 / 5; }
-    /* Cinq photos : la dernière occupe toute la bande basse, décalée. */
-    .ct__gallery[data-shots='5'] .ct__shot:nth-child(5) { grid-column: 3 / 11; grid-row: 5 / 7; }
+    .ct__stage .ct__shot { position: absolute; margin: 0; }
+    .ct__stage .ct__shot--1 { left: 56cqw; top: 0; width: 44cqw; }
+    .ct__title--over { left: calc(-56cqw - 0.03em); }
+    .ct__stage .ct__shot--2 { left: 33cqw; top: 29cqw; width: 19cqw; }
+    .ct__stage .ct__shot--3 { left: 56cqw; top: 59cqw; width: 20cqw; }
+    .ct__stage .ct__shot--4 { left: 80cqw; top: 64.75cqw; width: 20cqw; }
+    .ct__stage .ct__shot--5 { left: 33cqw; top: 56.75cqw; width: 19cqw; }
+    .ct__stage .ct__shot--6 { left: 0; top: 56.75cqw; width: 29cqw; }
+    .ct__facts { top: 29cqw; width: 29cqw; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); transform: none; }
+    .ct__facts li + li { margin-top: 0; }
+    .ct__lead { position: absolute; left: 0; top: calc(29cqw + 72px); width: 29cqw; margin: 0; }
   }
 
-  /* ===== Le menu : carte typographique. Aucune photo par création ; le nom domine, le prix s'aligne à droite. ===== */
-  .ct__menu { --price-col: 10.5rem; max-width: 1040px; margin: clamp(88px, 11vw, 168px) auto 0; }
+  /* Entrée : la photo s'ouvre, le titre monte, brun et ivoire ensemble. */
+  :global(html.motion) .ct__stage[data-reveal='stage'] { transition: none; opacity: 1; transform: none; }
+  :global(html.motion) .ct__title-in { transition: transform 1.2s var(--ease-out) 0.1s; }
+  :global(html.motion) .ct__stage[data-in='false'] .ct__title-in { transform: translateY(110%); }
+  :global(html.motion) .ct__stage .ct__shot { transition: clip-path 1.2s var(--ease-out); transition-delay: calc(var(--i, 0) * 0.07s); clip-path: inset(0); }
+  :global(html.motion) .ct__stage[data-in='false'] .ct__shot { clip-path: inset(100% 0 0 0); }
 
-  /* En-tête : label + titre à gauche, introduction et renvoi WhatsApp à droite, sur un filet fin. */
-  .ct__mhead { display: grid; gap: var(--space-4); padding-bottom: var(--space-5); border-bottom: var(--hairline) solid var(--brun-900); position: relative; }
-  .ct__mhead::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 56px; height: 2px; background: var(--orange-500); }
-  .ct__mkicker { margin: 0 0 var(--space-2); color: var(--orange-text); }
-  .ct__mtitle { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.5rem, 5.2vw, 4.25rem); line-height: 0.95; letter-spacing: -0.02em; }
-  .ct__mtitle :global(em) { font-style: italic; }
-  .ct__mintro { margin: 0; max-width: 40ch; font-size: var(--fs-small); line-height: 1.6; color: var(--fg-muted); }
-  .ct__mwa { display: inline; padding-block: 12px; color: var(--fg); font: 500 var(--fs-small) / 1.5 var(--font-text);
-    text-decoration: underline; text-decoration-color: var(--sable-300); text-underline-offset: 0.35em; text-decoration-thickness: 1px;
-    transition: text-decoration-color var(--dur-micro) var(--ease-out); }
-  .ct__mwa :global(svg) { display: inline-block; vertical-align: -0.15em; margin-left: 4px; }
-  .ct__mwa:hover { text-decoration-color: var(--orange-500); }
-  .ct__mwa :global(svg) { flex: none; color: var(--orange-text); transition: transform var(--dur-micro) var(--ease-out); }
-  .ct__mwa:hover :global(svg) { transform: translate(2px, -2px); }
-  @media (min-width: 768px) {
-    .ct__mhead { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); align-items: end; column-gap: var(--space-8); padding-bottom: var(--space-6); }
-    .ct__mhead-aside { display: grid; gap: var(--space-2); justify-items: start; padding-bottom: 0.4em; }
-  }
+  /* ===== 2. La carte : sommaire à gauche, créations à droite. ===== */
+  .ct__menu { margin-top: clamp(72px, 10vw, 152px); }
+  .ct__side { display: contents; }
 
-  /* Une création. Mobile : nom | prix, puis pièces, composition, actions. Ordinateur : nom ……… prix, puis texte | actions sous le prix. */
-  .ct__list { display: grid; margin: 0; padding: 0; list-style: none; }
-  .ct__row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'flag' 'line' 'info' 'actions';
-    row-gap: var(--space-2); padding: var(--space-6) 0 var(--space-5); border-bottom: var(--hairline) solid var(--rule);
-    scroll-margin-top: calc(var(--header-h) + var(--space-10, 80px)); }
-  .ct__row > :global(.ct__flag) { grid-area: flag; margin-bottom: var(--space-1); }
-  .ct__row:not([data-featured]):not([data-sold-out]) > :global(.ct__flag) { display: none; }
-  .ct__line { grid-area: line; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-4); }
-  .ct__name { position: relative; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.625rem, 2.6vw, 2.25rem);
-    line-height: 1.08; letter-spacing: -0.012em; text-wrap: balance; }
+  .ct__index { position: sticky; z-index: 5; top: var(--header-h); margin-inline: calc(-1 * var(--page-margin)); padding-inline: var(--page-margin);
+    background: var(--ivoire-50); border-bottom: var(--hairline) solid var(--rule); transition: top var(--dur-ui) var(--ease-out); }
+  :global(.hd[data-hidden]) ~ :global(main) .ct__index { top: 0; }
+  .ct__index ul { display: flex; gap: var(--space-6); margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .ct__index ul::-webkit-scrollbar { display: none; }
+  .ct__cat { position: relative; display: flex; align-items: center; min-height: 52px; white-space: nowrap; color: var(--fg-muted); text-decoration: none;
+    font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 1; transition: color var(--dur-micro) var(--ease-out); }
+  .ct__cat::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--rule-weight); background: var(--orange-500);
+    transform: scaleX(0); transform-origin: left; transition: transform var(--dur-ui) var(--ease-out); }
+  .ct__cat:hover, .ct__cat[aria-current='true'] { color: var(--fg); }
+  .ct__cat[aria-current='true']::after { transform: none; }
+
+  .ct__aside { display: grid; justify-items: start; gap: var(--space-2); margin-top: var(--space-6); }
+  .ct__aside .ct__summary--side { display: none; }
+
+  /* Titre de rubrique : il interrompt un filet, jamais au même endroit d'une rubrique à l'autre. */
+  .ct__group { scroll-margin-top: calc(var(--header-h) + var(--space-7)); padding-top: clamp(56px, 7vw, 104px); }
+  .ct__gname { display: flex; align-items: flex-end; gap: clamp(12px, 1.6vw, 24px); margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 500;
+    font-size: clamp(4rem, 9.5vw, 8.5rem); line-height: 0.95; letter-spacing: -0.03em; }
+  .ct__gname .line { flex: none; padding: 0 0.06em 0.24em 0; margin-bottom: -0.24em; }
+  .ct__grule { flex: 0 0 7%; height: var(--hairline); margin-bottom: 0.235em; background: var(--brun-900); }
+  .ct__grule--end { flex: 1 1 0; }
+  .ct__group:nth-child(even) .ct__grule:not(.ct__grule--end) { flex-basis: 26%; }
+
+  .ct__list { margin: clamp(12px, 2vw, 28px) 0 0; padding: 0; list-style: none; }
+  .ct__row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); row-gap: var(--space-3);
+    grid-template-areas: 'head price' 'info info' 'act act'; align-items: start; padding: var(--space-6) 0 var(--space-5);
+    border-bottom: var(--hairline) solid var(--rule); scroll-margin-top: calc(var(--header-h) + var(--space-8)); }
+  /* Dans la commande : le filet de séparation devient orange, tracé de gauche à droite. */
+  .ct__row::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: var(--rule-weight); background: var(--orange-500);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease-out); }
+  .ct__row:has([data-cart-ui][data-active])::after { transform: none; }
+
+  .ct__head { grid-area: head; transition: transform var(--dur-ui) var(--ease-out); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+  .ct__name { position: relative; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.04;
+    letter-spacing: -0.018em; text-wrap: balance; }
   .ct__name-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
-  .ct__name-btn::after { content: ''; position: absolute; inset: -8px 0; } /* cible tactile confortable */
-  .ct__leader { display: none; }
-  .ct__price { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1; white-space: nowrap; text-align: right; }
-  .ct__price small { font-family: var(--font-text); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; color: var(--orange-text); }
+  .ct__name-btn::after { content: ''; position: absolute; inset: -8px 0; }
+  .ct__price { grid-area: price; margin: 0; overflow: clip; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.04;
+    letter-spacing: -0.01em; white-space: nowrap; text-align: right; color: var(--orange-text); }
+  .ct__price-in { display: block; transition: transform 0.9s var(--ease-out); transition-delay: calc(0.2s + var(--i, 0) * 0.08s); }
+  .ct__price small { font: 500 0.75rem / 1 var(--font-text); letter-spacing: 0.06em; }
   .ct__info { grid-area: info; display: grid; gap: var(--space-2); }
-  .ct__pieces { margin: 0; font: 500 0.75rem / 1.2 var(--font-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-muted); }
+  .ct__pieces { margin: 0; font: 500 0.9375rem / 1.6 var(--font-text); color: var(--fg); }
+  .ct__desc { max-width: 52ch; margin: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; }
 
-  /* Composition : deux lignes qui s'estompent, puis dépliage fluide à la demande (le texte complet reste dans la page). */
-  .ct__compo { display: grid; justify-items: start; gap: var(--space-1); }
-  .ct__desc-wrap { --clamp: calc(2 * 1.6em); max-width: 58ch; overflow: hidden; transition: max-height 0.5s var(--ease-out); }
-  .ct__desc { margin: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--fg-muted); }
-  :global(html.motion) .ct__compo[data-clamped]:not([data-open]) .ct__desc-wrap { max-height: var(--clamp); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
-  .ct__more { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0; border: 0; background: none; cursor: pointer;
-    color: var(--fg); font: 600 0.75rem / 1 var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; }
-  .ct__more-ico { position: relative; width: 10px; height: 10px; }
-  .ct__more-ico::before, .ct__more-ico::after { content: ''; position: absolute; left: 0; top: 4.5px; width: 10px; height: 1px; background: var(--orange-500);
-    transition: transform var(--dur-ui) var(--ease-out); }
-  .ct__more-ico::after { transform: rotate(90deg); }
-  .ct__more[aria-expanded='true'] .ct__more-ico::after { transform: rotate(0); }
-  .ct__more:hover [data-compo-label] { text-decoration: underline; text-decoration-color: var(--orange-500); text-underline-offset: 0.35em; }
-
-  /* Actions : « Ajouter » compact + commande directe en lien discret. */
-  .ct__actions { grid-area: actions; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); }
-  .ct__actions :global(.cc) { --h: 40px; }
-  .ct__actions :global(.cc__add) { width: auto; padding-inline: 14px 16px; border-radius: 999px; font-size: 0.875rem; }
-  .ct__actions :global(.cc__step) { width: 132px; border-radius: 999px; }
-  .ct__actions :global(.cc__btn) { border-radius: 999px; }
-  .ct__direct { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--fg-muted); font: 500 0.875rem / 1 var(--font-text); text-decoration: none; }
-  .ct__direct span { text-decoration: underline; text-decoration-color: var(--sable-300); text-underline-offset: 0.35em; text-decoration-thickness: 1px; }
-  .ct__direct :global(svg) { color: var(--brun-700); }
+  /* Actions. « Ajouter » : une touche biseautée, comme celle du monogramme ; elle devient − n + une fois la création choisie. */
+  .ct__actions { --bevel: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); grid-area: act; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); min-height: 48px; }
+  .ct__actions :global(.cc) { --h: 48px; margin-left: auto; }
+  .ct__actions :global(.cc__add) { flex-direction: row-reverse; gap: var(--space-3); padding: 0; border: 0; color: var(--fg); font-size: 1rem; }
+  .ct__actions :global(.cc__add:hover) { background: none; color: var(--fg); }
+  .ct__actions :global(.cc__add svg) { box-sizing: border-box; width: 56px; height: 44px; padding: 13px 21px 13px 17px; background: var(--brun-900); color: var(--ivoire-100);
+    clip-path: var(--bevel); transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+  .ct__actions :global(.cc__step) { position: relative; isolation: isolate; width: 148px; padding-right: 8px; background: none; }
+  .ct__actions :global(.cc__step)::before { content: ''; position: absolute; z-index: -1; inset: 2px 0; background: var(--brun-900); clip-path: var(--bevel); }
+  .ct__direct { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); color: var(--fg-muted); font: 500 0.9375rem / 1 var(--font-text); text-decoration: none; }
+  .ct__direct span { text-decoration: underline; text-decoration-color: var(--sable-400); text-decoration-thickness: 1px; text-underline-offset: 0.35em; transition: text-decoration-color var(--dur-micro) var(--ease-out); }
   .ct__direct:hover { color: var(--fg); }
   .ct__direct:hover span { text-decoration-color: var(--orange-500); }
-  .ct__out { grid-area: actions; display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; margin: var(--space-1) 0 0;
-    font-family: var(--font-display); font-style: italic; font-size: 1.125rem; color: var(--brun-700); }
-  .ct__out::before { content: ''; width: 24px; height: var(--hairline); background: var(--sable-300); }
 
-  /* En vedette : plus d'air, nom un cran plus grand, trait de pinceau tracé sous le nom. Pas de carte colorée. */
-  .ct__row[data-featured] { padding-block: var(--space-8) var(--space-6); }
-  .ct__row[data-featured] .ct__name { font-size: clamp(1.875rem, 3.4vw, 2.875rem); padding-bottom: 0.12em; }
-  .ct__row[data-featured] + .ct__row:not([data-featured]) { border-top: var(--hairline) solid var(--brun-900); margin-top: -1px; }
-  .ct__swash { position: absolute; left: -0.04em; bottom: -0.12em; width: min(100%, 12em); height: 0.3em; color: var(--orange-500); pointer-events: none;
-    clip-path: inset(0 0 0 0); transition: clip-path 1.1s var(--ease-out) 0.25s; }
-  :global(html.motion) .ct__row[data-in='false'] .ct__swash { clip-path: inset(0 100% 0 0); }
+  /* Épuisé : tout reste lisible ; la mention prend la place des actions. */
+  .ct__row[data-sold-out] :is(.ct__name, .ct__price) { color: var(--brun-700); }
+  .ct__out { grid-area: act; display: flex; align-items: center; min-height: 48px; margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.5rem; line-height: 1; color: var(--orange-text); }
 
-  /* Épuisé : tout reste lisible, un ton plus bas. */
-  .ct__row[data-sold-out] .ct__name, .ct__row[data-sold-out] .ct__price, .ct__row[data-sold-out] .ct__price small { color: var(--brun-700); }
+  /* En vedette : un cran plus grand, plus d'air. */
+  .ct__row[data-featured] .ct__name { font-size: clamp(2.125rem, 4.2vw, 3.75rem); }
 
   @media (hover: hover) {
-    .ct__row { transition: background-color var(--dur-ui) var(--ease-out); }
-    .ct__name-btn { background: linear-gradient(var(--orange-500), var(--orange-500)) 0 100% / 0 1px no-repeat; transition: background-size var(--dur-ui) var(--ease-out); }
-    .ct__row:not([data-featured]) .ct__name-btn:hover { background-size: 100% 1px; }
-    .ct__row:hover .ct__leader { border-color: var(--orange-500); }
+    .ct__row:not([data-sold-out]):hover .ct__head { transform: translateX(10px); }
+    .ct__actions :global(.cc__add:hover svg) { background: var(--orange-500); color: var(--brun-900); }
   }
 
   @media (min-width: 768px) {
-    .ct__row { grid-template-columns: minmax(0, 1fr) var(--price-col); grid-template-areas: 'flag flag' 'line line' 'info actions'; column-gap: var(--space-8);
-      padding-block: var(--space-7, 40px) var(--space-6); }
-    .ct__line { grid-template-columns: auto minmax(var(--space-6), 1fr) auto; }
-    .ct__leader { display: block; align-self: end; margin-bottom: 0.32em; border-bottom: 1.5px dotted var(--sable-300); transition: border-color var(--dur-ui) var(--ease-out); }
-    .ct__actions { flex-direction: column; align-items: flex-end; justify-content: start; align-self: start; gap: 0; margin-top: 0; }
-    .ct__out { justify-self: end; align-self: start; margin-top: 0; font-size: 1rem; white-space: nowrap; }
-    .ct__out::before { width: 16px; }
-    .ct__meta { display: grid; justify-items: end; text-align: right; }
-    .ct__meta span + span::before { content: none; }
+    /* Colonne d'actions de largeur fixe : ouvrir le sélecteur − n + ne déplace rien. */
+    .ct__row { grid-template-columns: minmax(0, 1fr) 8.5rem 7rem; grid-template-areas: 'head head price' 'info act act'; column-gap: var(--space-7); row-gap: var(--space-4); padding-block: var(--space-7) var(--space-6); }
+    .ct__row[data-featured] { padding-block: var(--space-8) var(--space-7); }
+    .ct__actions, .ct__out { justify-content: flex-end; }
   }
-  
-  @media (prefers-reduced-motion: reduce) { .ct__desc-wrap, .ct__swash, .ct__more-ico::before, .ct__more-ico::after { transition: none; } }
+  @media (min-width: 1280px) { .ct__info { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-5); } }
+  @media (min-width: 1024px) {
+    .ct__menu { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: var(--gutter); }
+    .ct__menu .ct__group:first-child { padding-top: 0; }
+    .ct__side { position: sticky; top: calc(var(--header-h) + var(--space-6)); align-self: start; display: grid; gap: var(--space-6); }
+    .ct__index { position: static; margin: 0; padding: 0; background: none; border: 0; }
+    .ct__index ul { display: grid; justify-items: start; gap: var(--space-1); overflow: visible; }
+    .ct__cat { min-height: var(--tap); font-size: 1.875rem; }
+    .ct__cat::after { bottom: -2px; }
+    .ct__aside { margin: 0; }
+    .ct__aside .ct__intro { max-width: 26ch; }
+    .ct__aside .ct__link { max-width: 26ch; }
+    .ct__aside .ct__summary--side { display: flex; width: 100%; margin-top: var(--space-4); text-wrap: balance; }
+    .ct__foot { margin-left: calc(25% + var(--gutter) * 0.75); }
+    .ct__foot .ct__summary { display: none; }
+  }
 
   .ct__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
   .ct__note { max-width: 60ch; font-size: var(--fs-small); color: var(--fg-muted); }
-  .ct__summary { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-5);
+  .ct__summary { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-5);
     border-radius: var(--radius-btn); background: var(--brun-900); color: var(--ivoire-100); font-weight: 600; font-size: var(--fs-small); text-decoration: none; }
 
   /* — Fiche produit — mobile : feuille qui monte du bas ; ordinateur : fenêtre centrée, image à gauche. — */
@@ -408,50 +457,37 @@ const summaryTpl = JSON.stringify({ text: t('signatures.summary'), one: t('signa
     .pd__panel, .pd__body > * { transition: opacity 0.2s linear !important; transform: none !important; }
   }
 
-  /* Entrée des lignes du menu : chacune monte à son tour. */
+  /* Entrée des lignes : chacune monte à son tour, le prix sort de son masque juste après. */
   :global(html.motion) .ct__row[data-in='false'] { opacity: 0; transform: translateY(28px); }
+  :global(html.motion) .ct__row[data-in='false'] .ct__price-in { transform: translateY(110%); }
   :global(html.motion) .ct__row { transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 0.08s); }
-  @media (prefers-reduced-motion: reduce) { .ct__shot > img:first-child { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ct__shot > img, .ct__row::after, .ct__head, .ct__cat::after { transition: none; }
+    :global(html.motion) :is(.ct__title-in, .ct__price-in, .ct__stage .ct__shot) { transition: none; transform: none !important; clip-path: none !important; }
+  }
 </style>
 
 <script>
-  /* Composition : estompée à deux lignes, dépliée en douceur (le bouton n'apparaît que si le texte dépasse). */
-  const compos = [...document.querySelectorAll<HTMLElement>('[data-compo]')];
-  const measure = () => compos.forEach((c) => {
-    if (c.hasAttribute('data-open')) return;
-    const body = c.querySelector<HTMLElement>('[data-compo-body]')!;
-    const btn = c.querySelector<HTMLButtonElement>('[data-compo-toggle]')!;
-    c.removeAttribute('data-clamped');
-    body.style.maxHeight = '';
-    const line = parseFloat(getComputedStyle(body.firstElementChild!).lineHeight) || 24;
-    const over = body.scrollHeight > line * 2 + 2;
-    c.toggleAttribute('data-clamped', over);
-    btn.hidden = !over;
-  });
-  compos.forEach((c) => {
-    const body = c.querySelector<HTMLElement>('[data-compo-body]')!;
-    const btn = c.querySelector<HTMLButtonElement>('[data-compo-toggle]')!;
-    btn.addEventListener('click', () => {
-      const open = !c.hasAttribute('data-open');
-      if (open) {
-        body.style.maxHeight = `${body.getBoundingClientRect().height}px`;
-        c.setAttribute('data-open', '');
-        requestAnimationFrame(() => { body.style.maxHeight = `${body.scrollHeight}px`; });
-      } else {
-        body.style.maxHeight = `${body.scrollHeight}px`;
-        requestAnimationFrame(() => { c.removeAttribute('data-open'); body.style.maxHeight = ''; });
-      }
-      btn.setAttribute('aria-expanded', String(open));
-      btn.querySelector('[data-compo-label]')!.textContent = open ? btn.dataset.less! : btn.dataset.more!;
+  /* Sommaire : la rubrique lue est soulignée ; sur mobile, son lien reste dans le champ. */
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-cat-link]')];
+  if (links.length) {
+    const seen = new Set<string>();
+    const setActive = (slug: string) => links.forEach((a) => {
+      if (a.dataset.catLink !== slug) return a.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'true');
+      const ul = a.closest('ul')!;
+      ul.scrollTo({ left: a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
     });
-  });
-  measure();
-  let rz = 0;
-  addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(measure); }, { passive: true });
-  document.fonts?.ready.then(measure);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { const k = (e.target as HTMLElement).dataset.catGroup!; if (e.isIntersecting) seen.add(k); else seen.delete(k); });
+      const first = links.find((a) => seen.has(a.dataset.catLink!));
+      if (first && !first.hasAttribute('aria-current')) setActive(first.dataset.catLink!);
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('[data-cat-group]').forEach((g) => io.observe(g));
+  }
 
-  /* Galerie mobile : le filet orange suit le défilement. */
-  const gal = document.querySelector<HTMLElement>('[data-gal] .ct__gallery');
+  /* Photos, mobile : le filet orange suit le défilement. */
+  const gal = document.querySelector<HTMLElement>('[data-gal]');
   const bar = document.querySelector<HTMLElement>('[data-gal-bar]');
   if (gal && bar) {
     const upd = () => {

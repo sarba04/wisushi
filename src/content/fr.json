@@ -533,8 +533,8 @@
     "reviewLink": "Laisser un avis"
   },
   "carte": {
-    "eyebrow": "La carte",
-    "title": "Nos *créations*.",
+    "eyebrow": "WITISUSHI / Le menu",
+    "title": "La *carte.*",
     "meta": "{pieces} pièces par création\n{min} à {max} DH",
     "metaMixed": "De {min} à {max} DH",
     "intro": "Choisissez vos créations, ajoutez-les à votre commande, puis envoyez-la en un seul message WhatsApp.",
@@ -553,19 +553,13 @@
     "shareOneText": "{name} chez WITISUSHI : {pieces} pièces, {price} DH.",
     "copied": "Lien copié : vous pouvez le coller où vous voulez.",
     "copyFail": "Copiez ce lien : {url}",
-    "menuLabel": "Le menu",
-    "composition": "Composition :",
-    "menuMore": "[À VALIDER] Sélection du moment · la carte complète, manioc et riz, sur WhatsApp",
     "soldOut": "Épuisé",
     "soldOutNote": "Épuisé pour le moment",
     "featured": "En vedette",
-    "compoMore": "Composition",
-    "compoLess": "Réduire",
-    "menuKicker": "[À VALIDER] Sélection du moment",
-    "menuTitle": "Le <em>menu</em>",
     "menuIntro": "[À VALIDER] Nos créations du moment, à réunir en une seule commande.",
     "menuWa": "[À VALIDER] La carte complète, manioc et riz, sur WhatsApp",
-    "orderShort": "Commander"
+    "catNav": "Rubriques de la carte",
+    "others": "Et aussi"
   },
   "galerie": {
     "eyebrow": "En images",
