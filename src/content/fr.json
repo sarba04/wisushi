@@ -38,8 +38,8 @@
   },
   "hero": {
     "eyebrow": "Sushi au manioc",
-    "title": "[À VALIDER] Le sushi,\nroulé *au manioc*.",
-    "subtitle": "[À VALIDER] Ici, l'attiéké, le manioc en semoule, remplace le riz : étalé à la main sur la nori, puis roulé avec précision par un chef diplômé. Vous choisissez, vous commandez en un message.",
+    "title": "Des sushis *au manioc*,\ndignes des\nmeilleures tables.",
+    "subtitle": "Nous créons les meilleures variétés de sushis à base de semoule de manioc au monde.",
     "ctaSecondary": "Découvrir la carte",
     "imageAlt": "Quatre pièces de sushi WITISUSHI sur une ardoise noire, avec une sauce blanche et un trait de coulis rouge",
     "tagFrom": "4 créations · dès {price} DH",
@@ -72,7 +72,11 @@
     "menuCount": "En ce moment",
     "edge": "Sushi au manioc",
     "eyebrowJa": "キャッサバ寿司",
-    "eyebrowJaLabel": "Sushi au manioc, en japonais"
+    "eyebrowJaLabel": "Sushi au manioc, en japonais",
+    "badgeRank": "1<sup>er</sup>",
+    "badgeTitle": "créateur au monde",
+    "badgeOf": "de sushis au manioc",
+    "badgeLabel": "Premier créateur au monde de sushis au manioc"
   },
   "concept": {
     "number": "02",

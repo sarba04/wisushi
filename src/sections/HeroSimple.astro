@@ -46,6 +46,13 @@ const facts = [
       </div>
     </figure>
 
+    {/* Affirmation de la marque, en étiquette d'appellation (cadre à double filet, touche biseautée du logo). */}
+    <p class="hx__badge">
+      <span class="sr-only">{t('hero.badgeLabel')}</span>
+      <span class="hx__badge-rank" aria-hidden="true" set:html={t('hero.badgeRank')} />
+      <span class="hx__badge-text" aria-hidden="true"><span class="hx__badge-title">{t('hero.badgeTitle')}</span><span class="hx__badge-of">{t('hero.badgeOf')}</span></span>
+    </p>
+
     <div class="hx__copy" data-hero-content>
       <p class="eyebrow hx__eyebrow"><span class="hx__rule" aria-hidden="true"></span>{t('hero.eyebrow')}<span class="hx__ja" lang="ja" title={t('hero.eyebrowJaLabel')}>{t('hero.eyebrowJa')}</span></p>
       <h1 class="hx__title" id="hero-title" {...d('hero.title')}>
@@ -197,7 +204,7 @@ const facts = [
   .hx__grid { position: relative; display: grid; }
 
   /* La photo plein écran */
-  .hx__visual { position: relative; grid-row: 1; margin: 0; height: calc(var(--header-h) + 72vw); }
+  .hx__visual { position: relative; grid-area: 1 / 1; margin: 0; height: calc(var(--header-h) + 72vw); }
   .hx__frame { position: absolute; inset: 0; overflow: hidden; background: var(--brun-900); }
   .hx__par { position: absolute; inset: 0; }
   .hx__pic { position: absolute; inset: -6% 0; display: block; }
@@ -208,6 +215,18 @@ const facts = [
       linear-gradient(180deg, rgb(38 20 10 / 0.62) 0%, rgb(38 20 10 / 0) 22%),
       linear-gradient(180deg, rgb(38 20 10 / 0) 55%, var(--brun-950) 100%); }
 
+  /* Étiquette « 1er créateur au monde » : cadre à double filet, rang sur la touche orange biseautée du logo. */
+  .hx__badge { position: relative; z-index: 3; grid-area: 1 / 1; align-self: start; justify-self: start; display: flex; align-items: stretch; width: fit-content;
+    margin: calc(var(--header-h) + var(--space-3)) 0 0 var(--page-margin); padding: 5px; background: rgb(38 20 10 / 0.82);
+    border: var(--hairline) solid var(--sable-300); outline: var(--hairline) solid rgb(214 180 138 / 0.4); outline-offset: 3px; }
+  .hx__badge-rank { display: grid; grid-auto-flow: column; align-content: center; padding: 0 20px 4px 12px; background: var(--orange-500); color: var(--brun-900);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    font-family: var(--font-display); font-weight: 600; font-size: 2.5rem; line-height: 1; font-variant-numeric: lining-nums; }
+  .hx__badge-rank :global(sup) { align-self: start; margin: 0.22em 0 0 0.06em; font-size: 0.44em; font-style: italic; line-height: 1; }
+  .hx__badge-text { display: grid; align-content: center; gap: 4px; padding: 7px 14px 8px 10px; }
+  .hx__badge-title { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.375rem; line-height: 1; color: var(--ivoire-100); white-space: nowrap; }
+  .hx__badge-of { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.16em; line-height: 1.2; text-transform: uppercase; color: var(--sable-300); white-space: nowrap; }
+
   /* Le texte, posé sur le bas de la photo */
   .hx__copy { position: relative; z-index: 3; grid-row: 2; display: grid; gap: var(--space-5);
     margin-top: -2.4rem; padding: 0 var(--page-margin) var(--space-4); }
@@ -215,9 +234,9 @@ const facts = [
   /* Le nom en japonais, demandé par le client : même ligne, sans majuscules ni interlettrage (inutiles en kana). */
   .hx__ja { font-family: var(--font-sans); letter-spacing: 0.08em; text-transform: none; font-weight: 400; color: var(--sable-300); padding-left: var(--space-3); border-left: var(--hairline) solid currentColor; }
   .hx__rule { display: block; width: 36px; height: var(--rule-weight); background: var(--orange-500); transform-origin: left; }
-  .hx__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(3.1rem, 14vw, 5rem); line-height: 0.92;
+  .hx__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.6rem, 12vw, 5rem); line-height: 0.94;
     letter-spacing: -0.03em; text-wrap: balance; text-shadow: 0 1px 14px rgb(38 20 10 / 0.5); }
-  .hx__title .line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .hx__title .line { display: block; overflow: hidden; padding-bottom: 0.24em; margin-bottom: -0.24em; }
   .hx__title .line > span { display: block; }
   .hx__title :global(em) { color: var(--orange-500); font-weight: 500; }
   .hx__ctas { display: grid; gap: var(--space-3); }
@@ -298,13 +317,21 @@ const facts = [
       linear-gradient(180deg, rgb(38 20 10 / 0.55) 0%, rgb(38 20 10 / 0) 18%, rgb(38 20 10 / 0) 60%, rgb(38 20 10 / 0.88) 100%); }
 
     .hx__copy { grid-column: 1 / 8; grid-row: 1; align-self: end; margin: 0; padding: 0 0 var(--space-8); gap: var(--space-6); }
-    .hx__title { font-size: clamp(4.25rem, 8vw, 7.4rem); line-height: 0.88; letter-spacing: -0.035em; text-wrap: initial; }
+    .hx__title { font-size: clamp(3.75rem, 6vw, 5.75rem); line-height: 0.94; letter-spacing: -0.035em; text-wrap: initial; }
     .hx__title .line { white-space: nowrap; }
     .hx__title .line:nth-child(2) { padding-left: 0.5em; }
     .hx__title { text-shadow: 0 2px 28px rgb(38 20 10 / 0.75); }
     .hx__title :global(em) { text-shadow: 0 2px 22px rgb(38 20 10 / 0.95), 0 0 2px rgb(38 20 10 / 0.6); }
     .hx__lede { max-width: 30rem; font-size: 1.125rem; color: var(--ivoire-100); }
-    .hx__ctas { grid-template-columns: auto auto; justify-content: start; }
+    /* Les deux boutons passent à la ligne plutôt que de se tronquer (écrans de 1024 px). */
+    .hx__ctas { display: flex; flex-wrap: wrap; }
+    .hx__ctas :global(.btn) { flex: none; }
+
+    .hx__badge { grid-column: 9 / 13; justify-self: end; margin: var(--space-3) 4px 0 0; }
+    .hx__badge-rank { font-size: 3.25rem; padding: 0 24px 6px 14px; }
+    .hx__badge-title { font-size: 1.75rem; }
+    .hx__badge-of { font-size: 0.75rem; }
+    .hx__badge-text { gap: 6px; padding: 11px 18px 12px 12px; }
 
     .hx__facts { position: relative; z-index: 3; grid-column: 1 / -1; grid-row: 2; padding: var(--space-5) 0 var(--space-6);
       border-top: var(--hairline) solid rgb(214 180 138 / 0.3); }
@@ -323,9 +350,10 @@ const facts = [
   :global(html.motion)  .hx__eyebrow { animation: hx-fade 0.9s var(--ease-out) 0.25s both; }
   :global(html.motion) .hx__ctas { animation: hx-fade 0.9s var(--ease-out) 0.75s both; }
   :global(html.motion) .hx__lede { animation: hx-fade 0.9s var(--ease-out) 0.62s both; }
+  :global(html.motion) .hx__badge { animation: hx-fade 0.9s var(--ease-out) 0.85s both; }
   :global(html.motion) .hx__facts { animation: hx-fade 0.9s var(--ease-out) 0.95s both; }
   :global(html.motion) .hx__menu { animation: hx-rise 1.1s var(--ease-out) 0.9s both; }
-  :global(html.has-intro:not(.intro-done)) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__facts, .hx__menu) {
+  :global(html.has-intro:not(.intro-done)) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__badge, .hx__facts, .hx__menu) {
     animation-play-state: paused; }
 
   /* Carte du moment : l'image se dévoile en volet, le texte monte. */
@@ -335,7 +363,7 @@ const facts = [
 
   @keyframes hx-unveil { from { clip-path: inset(18% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes hx-zoom { from { transform: scale(1.16); } }
-  @keyframes hx-line { from { transform: translateY(108%); } }
+  @keyframes hx-line { from { transform: translateY(128%); } }
   @keyframes hx-rule { from { transform: scaleX(0); } }
   @keyframes hx-fade { from { opacity: 0; transform: translateY(14px); } }
   @keyframes hx-rise { from { opacity: 0; transform: translateY(40px); } }
@@ -344,7 +372,7 @@ const facts = [
   @keyframes hx-out { to { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(html) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__facts, .hx__menu, .hx__info > *) { animation: none !important; }
+    :global(html) .hx :is(.hx__frame, .hx__pic img, .line > span, .hx__rule, .hx__eyebrow, .hx__ctas, .hx__lede, .hx__badge, .hx__facts, .hx__menu, .hx__info > *) { animation: none !important; }
     .hx__menu[data-ready] .hx__slide[data-active] { animation: hx-cross 0.2s linear both; }
     .hx__frame, .hx__pic { transform: none; }
     @keyframes hx-cross { from { opacity: 0; } }

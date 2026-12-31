@@ -12,7 +12,8 @@ Légende : ⛔ bloquant pour la mise en ligne · ⚠️ nécessaire avant valida
 ## Refonte « manioc » (5 déc. 2026) : ce qui reste à fournir
 - ⚠️ **Photo réelle de manioc pour le hero.** Le téléchargement depuis les banques d'images est bloqué dans l'environnement de développement. Le hero est horizontal et plein cadre (voir demandes du 13 déc.) ; l'ouverture dessine une racine en grains (illustration, pas une photo). Dès que `public/assets/photos/manioc-hero-*.webp` existe (`python3 scripts/etalonner-photo.py <photo> manioc-hero`), l'ouverture l'utilise automatiquement. Pas de manioc généré. Voir `docs/PROMPTS_IA.md`.
 - ⚠️ **Liens TikTok et Facebook** : `PUBLIC_TIKTOK_URL`, `PUBLIC_FACEBOOK_URL` (Instagram : reçu et en place). Les icônes sont déjà affichées (pied de page, menu digital), inactives tant que le lien manque.
-- ⚠️ Accroche du hero et ses trois repères (quoi / comment / pourquoi) : [À VALIDER], voir § 5.
+- ✅ Accroche, sous-titre et étiquette « 1er créateur au monde de sushis au manioc » du hero : textes fournis par le client (31 déc. 2026).
+- ⚠️ **Justificatif du « 1er créateur au monde »** (et de « meilleures variétés … au monde ») : à conserver par le client (date des premières créations, dépôt, article…). L'étiquette est une affirmation de la marque, pas une certification d'un organisme.
 - ℹ️ Les vraies photos de `public/assets/photos/` ont été étalonnées (lumière studio chaude, fonds neutralisés) sans modifier le contenu des assiettes. Originaux dans l'historique git (commit précédant « Hero manioc »).
 
 ## ✅ Reçu
@@ -78,8 +79,6 @@ Visibles surlignés en jaune avec `?draft=1`, en développement local uniquement
 |---|---|
 | `meta.title` | WITISUSHI — Sushi au manioc, à Marrakech |
 | `meta.description` | Des sushis où l'attiéké, semoule de manioc, remplace le riz. Découvrez la carte, puis commandez en un message WhatsApp. |
-| `hero.title` | Le sushi, / roulé *au manioc*. |
-| `hero.subtitle` (quoi, comment, pourquoi nous, en une phrase) | Ici, l'attiéké, le manioc en semoule, remplace le riz : étalé à la main sur la nori, puis roulé avec précision par un chef diplômé. Vous choisissez, vous commandez en un message. |
 | `hero.maniocAlt` | Racines de manioc fraîches, dont une coupée qui laisse voir sa chair blanche (à ajuster selon la vraie photo) |
 | `hero.folio` | Carnet n° 01 |
 | `order.ticketNote` | Le total est indicatif : nous le confirmons avec vous sur WhatsApp. |
